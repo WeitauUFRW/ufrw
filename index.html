@@ -445,6 +445,13 @@
 
   /* v4.3: Buchungs-Sprint (Modul 9, eingebettet) */
   body.mod-sprint .action-bar, body.mod-sprint #levelPills, body.mod-sprint .controls-bar > div:first-child > strong, body.mod-sprint #exampleCodeBadge, body.mod-sprint .controls-bar button { display: none !important; }
+  .goal-row { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 0.84rem; font-weight: 600; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 8px; }
+  .goal-row b { color: var(--primary); }
+  .goal-row .gbar { flex: 1; min-width: 120px; height: 8px; background: var(--pill-bg); border-radius: 99px; overflow: hidden; }
+  .goal-row .gbar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .35s; }
+  .goal-row .gchip { padding: 2px 9px; border-radius: 99px; background: var(--pill-bg); white-space: nowrap; }
+  .goal-row .gchip.ok { background: #16a34a; color: #fff; }
+  .goal-row.done { color: #16a34a; }
   #sprintFrame { width: 100%; border: 0; border-radius: 16px; display: block; min-height: 640px; background: #0a120e; }
   /* v4.3: Schularbeit-Modus */
   body.exam .module-grid, body.exam #levelPills, body.exam #studentProgressCard, body.exam .merkbox,
@@ -822,7 +829,7 @@
       <span style="font-size:1.35rem;">🏆</span>
       <div style="flex:1;">
         <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:700; color:var(--primary); margin-bottom:4px;">
-          <span title="Gemeistert = ohne Musterlösung mind. 80 %">Mein Lernstand</span>
+          <span title="Gemeistert = ohne Musterlösung mind. die Schwelle (Standard 80 %)">Mein Lernstand</span>
           <span style="display:inline-flex; gap:8px; align-items:center;"><span id="rankChip" class="rank-chip"></span><span id="progressSummaryText">0 / 8 Module gemeistert</span></span>
         </div>
         <div style="width:100%; height:9px; background:var(--pill-bg); border-radius:99px; overflow:hidden;">
@@ -831,6 +838,7 @@
       </div>
     </div>
     <div id="moduleBadgesRow" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"></div>
+    <div id="goalRow" class="goal-row"></div>
   </div>
   <!-- Steuerung & Modulauswahl -->
   <div class="card no-print exam-hide">
@@ -964,6 +972,15 @@
         <button class="btn-outline" onclick="saveWebAppUrl()">💾 URL speichern</button>
       </div>
       <div id="testStatus" style="margin-top:6px; font-size:0.85rem; font-weight:600;"></div>
+    </div>
+    <div class="info-box">
+      <strong>🎯 Übungsziel (Mitarbeit)</strong> – zählt nur ohne Musterlösung. Gilt für alle Schüler, sobald gespeichert.
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; font-size:0.88rem;">
+        Jedes Modul mind. <input type="number" id="zielSchwelle" min="10" max="100" step="5" style="width:70px;"> %
+        · Buchungs-Sprint mind. <input type="number" id="zielSprint" min="0" max="99" style="width:64px;"> Punkte
+        <button class="btn-primary" onclick="saveZiel()">💾 Übungsziel speichern</button>
+      </div>
+      <div id="zielStatus" style="margin-top:6px; font-size:0.85rem; font-weight:600;"></div>
     </div>
     <div class="info-box">
       <strong>📝 Schularbeit-Link erzeugen</strong> (ohne Musterlösung, ohne Hinweise, mit Zeitlimit, nur eine Abgabe)
@@ -1527,6 +1544,7 @@ window.addEventListener("message", ev => {
   const d = ev.data || {};
   if (d.type === "ufrw-sprint-h") { const f = document.getElementById("sprintFrame"); if (f) f.style.height = Math.max(640, d.h) + "px"; }
   if (d.type === "ufrw-sprint") {
+    if (d.zeit && d.score > getSprintBest()) { localStorage.setItem("ufrw_sprintbest", String(d.score)); renderStudentProgress(); }
     const name = state.student || "Gast";
     const sp = splitStudent(name);
     const total = d.r + d.w;
@@ -4305,6 +4323,10 @@ function copyShareUrl() {
 }
 function openTeacherModal() {
   document.getElementById("webAppUrlInput").value = state.webAppUrl;
+  const z = getZiel();
+  document.getElementById("zielSchwelle").value = z.schwelle;
+  document.getElementById("zielSprint").value = z.sprint;
+  document.getElementById("zielStatus").textContent = "";
   const box = document.getElementById("localLogBox");
   if (state.logs.length === 0) {
     box.innerHTML = "<em>Noch keine Ergebnisse in diesem Browser gespeichert.</em>";
@@ -4420,6 +4442,27 @@ function getMasteryData() {
     return {};
   }
 }
+// Übungsziel (Mitarbeit): Schwellen kommen aus der Ergebnis-Tabelle (Blatt „Einstellungen“), sonst Standard
+const ZIEL_STANDARD = { schwelle: 80, sprint: 15 };
+function getZiel() {
+  try { const z = JSON.parse(localStorage.getItem("ufrw_ziel") || "null"); if (z && z.schwelle > 0 && z.sprint >= 0) return z; } catch (e) {}
+  return { ...ZIEL_STANDARD };
+}
+function setZiel(z) { localStorage.setItem("ufrw_ziel", JSON.stringify({ schwelle: Number(z.schwelle), sprint: Number(z.sprint) })); renderStudentProgress(); }
+function getSprintBest() { return Number(localStorage.getItem("ufrw_sprintbest")) || 0; }
+function loadZiel() {
+  if (!state.webAppUrl || !/^https:\/\/script\.google\.com\//.test(state.webAppUrl)) return;
+  fetch(state.webAppUrl, { method: "GET" }).then(r => r.json()).then(j => {
+    if (j && Number(j.schwelle) > 0 && Number(j.sprint) >= 0) setZiel(j);
+  }).catch(() => {});
+}
+function saveZiel() {
+  const schwelle = Math.min(100, Math.max(10, Number(document.getElementById("zielSchwelle").value) || ZIEL_STANDARD.schwelle));
+  const sprint = Math.min(99, Math.max(0, Number(document.getElementById("zielSprint").value) || 0));
+  setZiel({ schwelle, sprint });
+  sendToGoogleSheet({ mode: "Einstellungen", schwelle, sprint, student: "LEHRER", version: "v4.3" });
+  document.getElementById("zielStatus").textContent = `✔ Gespeichert: jedes Modul ≥ ${schwelle} %, Sprint ≥ ${sprint} Punkte. Die Schüler sehen das beim nächsten Öffnen.`;
+}
 function updateStudentMastery(modNum, pct, solUsed) {
   const data = getMasteryData();
   const key = "m" + modNum;
@@ -4444,9 +4487,10 @@ function renderStudentProgress() {
 
   let masteredCount = 0;
   let badgesHtml = "";
+  const ziel = getZiel();
   for (let i = 1; i <= 8; i++) {
     const info = data["m" + i];
-    if (info && info.mastered) {
+    if (info && (info.bestPct || 0) >= ziel.schwelle) {
       masteredCount++;
       badgesHtml += `<span title="Modul ${i}: Gemeistert (Bestwert ${info.bestPct} %)" class="mbadge done" onclick="setModule(${i})">🏅 M${i} · ${info.bestPct}%</span>`;
     } else if (info && info.attempts > 0) {
@@ -4466,12 +4510,24 @@ function renderStudentProgress() {
   const chip = document.getElementById("rankChip");
   if (chip) chip.innerHTML = `${rank} <span class="xp">${xp} XP</span>`;
   bar.style.width = Math.round((masteredCount / 8) * 100) + "%";
+  // Übungsziel-Zeile
+  const g = document.getElementById("goalRow");
+  if (g) {
+    const sb = getSprintBest(), spOk = sb >= ziel.sprint, done = masteredCount === 8 && spOk;
+    const teile = 9, erreicht = masteredCount + (spOk ? 1 : 0);
+    g.classList.toggle("done", done);
+    g.innerHTML = `<span>🎯 <b>Übungsziel:</b> ${masteredCount} von 8 Modulen ≥ ${ziel.schwelle} %</span>`
+      + `<span class="gbar"><i style="width:${Math.round(erreicht / teile * 100)}%"></i></span>`
+      + `<span class="gchip ${spOk ? "ok" : ""}" onclick="setModule(9)" style="cursor:pointer;">⚡ Sprint ${sb} / ${ziel.sprint}</span>`
+      + (done ? `<span class="gchip ok">✔ erreicht</span>` : ``);
+  }
 }
 
 (function init() {
   const savedTheme = localStorage.getItem("ufrw_theme") || "night";
   setTheme(savedTheme);
   renderStudentProgress();
+  loadZiel();
   const hash = window.location.hash.replace("#", "").toUpperCase();
   // Lehrer-Bereich nur über …/#lehrer (merkt sich das Gerät)
   if (hash === "LEHRER") localStorage.setItem("ufrw_teacher", "1");
