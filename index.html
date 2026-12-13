@@ -442,6 +442,31 @@
   .result-banner.good { background: #d1fae5; border: 1.5px solid #059669; color: #064e3b; }
   .result-banner.warn { background: #fef3c7; border: 1.5px solid #d97706; color: #78350f; }
 
+
+  /* v4.3: Schularbeit-Modus */
+  body.exam .module-grid, body.exam #levelPills, body.exam #studentProgressCard, body.exam .merkbox,
+  body.exam .exam-hide, body.exam .fb-hint, body.exam .bk-msg, body.exam .sol-hint, body.exam .controls-bar > div:last-child, body.exam .controls-bar strong { display: none !important; }
+  body.exam input.ok, body.exam input.err, body.exam select.ok, body.exam select.err { background: inherit !important; border-color: #bcccdc !important; }
+  #examBar { display: none; position: sticky; top: 0; z-index: 900; padding: 10px 16px; font-weight: 800; background: #1b4332; color: #fff; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  body.exam #examBar { display: flex; }
+  #examTimer { font-family: monospace; font-size: 1.3rem; background: #ffd166; color: #1a1405; padding: 3px 12px; border-radius: 8px; }
+  #examTimer.low { background: #f87171; color: #fff; }
+  /* v4.3: Merkbox mit Mini-Beispiel (nur Bildschirm) */
+  details.merkbox { background: var(--card); border: 2px solid var(--accent); border-radius: 12px; margin-bottom: 14px; }
+  details.merkbox > summary { cursor: pointer; padding: 10px 14px; font-weight: 800; color: var(--primary); list-style: none; }
+  details.merkbox > summary::-webkit-details-marker { display: none; }
+  details.merkbox > summary::after { content: " ▾"; }
+  details.merkbox[open] > summary::after { content: " ▴"; }
+  .merk-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; padding: 0 14px 14px; font-size: 0.92rem; }
+  .merk-body ul { margin: 0; padding-left: 18px; }
+  .merk-body li { margin-bottom: 5px; }
+  .merk-ex { background: var(--info-bg); border-radius: 10px; padding: 10px 12px; }
+  .merk-ex h4 { margin: 0 0 6px; font-size: 0.9rem; color: var(--primary); }
+  .mini-t { display: inline-grid; grid-template-columns: 1fr 1fr; min-width: 210px; margin: 4px 8px 6px 0; font-size: 0.8rem; vertical-align: top; }
+  .mini-t > b { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; border-bottom: 2px solid var(--primary); padding: 0 4px 2px; }
+  .mini-t > div { padding: 3px 6px; font-variant-numeric: tabular-nums; }
+  .mini-t > div:nth-of-type(odd) { border-right: 2px solid var(--primary); }
+  .merk-ex code { background: transparent; font-weight: 700; }
   /* ===== v4.3: Rang, Abzeichen, Feier – alle Designs ===== */
   .rank-chip { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; background:var(--pill-bg); color:var(--primary); font-weight:800; font-size:0.8rem; border:1.5px solid var(--border); white-space:nowrap; }
   .rank-chip .xp { font-weight:600; color:var(--muted); }
@@ -756,9 +781,9 @@
       </select>
     </div>
     <span id="studentBadge" style="background:rgba(255,255,255,0.16); padding:6px 11px; border-radius:8px; font-size:0.85rem; cursor:pointer; font-weight:600;" onclick="openLoginModal()">👤 Gast</span>
-    <button class="btn-light" onclick="openQrModal()">📱 QR &amp; Link</button>
+    <button class="btn-light exam-hide" onclick="openQrModal()">📱 QR &amp; Link</button>
     <button class="btn-light" onclick="printWorksheet()">🖨️ Drucken</button>
-    <button class="btn-accent" onclick="openTeacherModal()">📊 Lehrer</button>
+    <button class="btn-accent exam-hide" onclick="openTeacherModal()">📊 Lehrer</button>
   </div>
 </header>
 
@@ -805,7 +830,7 @@
     <div id="moduleBadgesRow" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"></div>
   </div>
   <!-- Steuerung & Modulauswahl -->
-  <div class="card no-print">
+  <div class="card no-print exam-hide">
     <div class="controls-bar">
       <div>
         <strong style="font-size:0.88rem; color:var(--muted); display:block; margin-bottom:4px;">1. Schwierigkeitsstufe wählen:</strong>
@@ -870,14 +895,15 @@
   </div>
 
   <!-- Arbeitsbereich -->
+  <div id="examBar" class="no-print"><span id="examInfo">📝 Schularbeit</span><span id="examTimer">--:--</span></div>
   <div id="workspace"></div>
 
   <!-- Aktionsleiste -->
   <div class="card action-bar no-print" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
     <div style="display:flex; flex-wrap:wrap; gap:10px;">
-      <button class="btn-primary" onclick="checkAll()">✓ Alles prüfen &amp; Punkte senden</button>
-      <button class="btn-outline" onclick="toggleSolutions()">🔑 Musterlösung Ein/Aus</button>
-      <button class="btn-outline" onclick="renderWorkspace()">↺ Eingaben zurücksetzen</button>
+      <button class="btn-primary" id="checkBtn" onclick="checkAll()">✓ Alles prüfen &amp; Punkte senden</button>
+      <button class="btn-outline exam-hide" onclick="toggleSolutions()">🔑 Musterlösung Ein/Aus</button>
+      <button class="btn-outline exam-hide" onclick="renderWorkspace()">↺ Eingaben zurücksetzen</button>
     </div>
     <div style="font-size:0.84rem; color:var(--muted);">
       Hinweis: Kontenklasse <strong>1 (Vieh &amp; Vorräte)</strong> ruht unterjährig; <strong>0 (Anlagen)</strong> wird laufend bebucht!
@@ -927,6 +953,17 @@
         <button class="btn-outline" onclick="saveWebAppUrl()">💾 URL speichern</button>
       </div>
       <div id="testStatus" style="margin-top:6px; font-size:0.85rem; font-weight:600;"></div>
+    </div>
+    <div class="info-box">
+      <strong>📝 Schularbeit-Link erzeugen</strong> (ohne Musterlösung, ohne Hinweise, mit Zeitlimit, nur eine Abgabe)
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center;">
+        <select id="saMod" style="width:auto;"><option value="1">Modul 1</option><option value="2">Modul 2</option><option value="3">Modul 3</option><option value="4">Modul 4</option><option value="5">Modul 5</option><option value="6">Modul 6</option><option value="7" selected>Modul 7</option><option value="8">Modul 8</option></select>
+        <select id="saLvl" style="width:auto;"><option value="1">Stufe 1</option><option value="2" selected>Stufe 2</option><option value="3">Stufe 3</option></select>
+        <input type="number" id="saMin" value="50" min="5" max="200" style="width:80px;"> Min.
+        <label style="font-size:0.85rem;"><input type="checkbox" id="saMix" checked style="width:auto;"> jeder Schüler eigenes Beispiel</label>
+        <button class="btn-primary" onclick="makeExamLink()">Link erzeugen</button>
+      </div>
+      <div id="saOut" style="margin-top:8px; font-size:0.85rem; text-align:center;"></div>
     </div>
     <h4 style="margin:10px 0 6px;">Lokales Protokoll dieser Sitzung:</h4>
     <div id="localLogBox" style="max-height:180px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; padding:8px; font-size:0.84rem; background:#f8fafc;"></div>
@@ -1398,6 +1435,74 @@ function belegSelect(id, expected) {
 }
 
 // === RENDERING DER MODULE ===
+
+// v4.3: Merkbox mit Mini-Beispiel je Modul (Bildschirm; im Druck und im Schularbeit-Modus ausgeblendet)
+function miniT(title, soll, haben) {
+  const n = Math.max(soll.length, haben.length, 1);
+  let rows = "";
+  for (let i = 0; i < n; i++) rows += `<div>${soll[i] || "&nbsp;"}</div><div>${haben[i] || "&nbsp;"}</div>`;
+  return `<span class="mini-t"><b><span>S</span><span>${title}</span><span>H</span></b>${rows}</span>`;
+}
+const MERK = {
+  1: { t: "Inventur & Bilanz", rules: [
+      "<b>Vermögen (Aktiva):</b> Klasse 0 Anlagen, 1 Vieh & Vorräte, 2 Kassa, Bank, Forderungen.",
+      "<b>Fremdkapital (Passiva):</b> Klasse 3 Verbindlichkeiten.",
+      "<b>Eigenkapital = Vermögen − Fremdkapital.</b>",
+      "Gleiche Posten werden zu <b>einem</b> Konto zusammengezählt."],
+    ex: `Traktor 40.000 → <b>0 Maschinen</b><br>Bargeld 500 → <b>2 Kassa</b><br>Offene Lagerhaus-Rechnung 2.000 → <b>3 Verbindlichkeiten</b><br>Eigenkapital: 40.500 − 2.000 = <b>38.500</b>` },
+  2: { t: "Konten eröffnen über 9 EBK", rules: [
+      "Das <b>9 EBK</b> ist das Spiegelbild der Bilanz: Aktiva ins <b>Haben</b>, Passiva ins <b>Soll</b>.",
+      "Aktive Konten (0, 1, 2): Anfangsbestand (AB) im <b>Soll</b>.",
+      "Passive Konten (3, 9 Eigenkapital): AB im <b>Haben</b>."],
+    ex: `Bilanz: 2 Bank 5.000 (Aktiva)<br>${miniT("9 EBK", [""], ["2 Bank 5.000"])}${miniT("2 Bank", ["AB 5.000"], [""])}` },
+  3: { t: "Geschäftsfälle im T-Konto buchen", rules: [
+      "Jeder Fall kommt in <b>zwei Konten</b>: einmal Soll, einmal Haben, gleicher Betrag.",
+      "Aktives Konto: Zugang <b>Soll</b>, Abgang Haben. Passives Konto umgekehrt.",
+      "Aufwand (5–7) ins <b>Soll</b>, Ertrag (4) ins <b>Haben</b>.",
+      "<b>Klasse 1 ruht unterjährig:</b> Einkauf über 5–7, Verkauf über 4."],
+    ex: `(1) Futter bar bezahlt, 300 €, Beleg <b>K</b><br>${miniT("5-7 Betriebsaufwand", ["(1) 300"], [""])}${miniT("2 Kassa", [""], ["(1) 300"])}` },
+  4: { t: "AfA und Mehr-/Minderwerte", rules: [
+      "<b>AfA = Anschaffungswert ÷ Nutzungsdauer.</b> Kauf ab 01.07. → halbe Jahres-AfA.",
+      "AfA buchen: <b>5–7</b> im Soll, Anlagekonto (0) im Haben.",
+      "<b>Mehr-/Minderwert = Inventur 31.12. − Buchbestand.</b>",
+      "Selbst erzeugt über <b>4</b>, zugekauft über <b>5–7</b>."],
+    ex: `Mähwerk 12.000 €, 8 Jahre, Kauf im März → AfA 1.500<br>${miniT("5-7 Betriebsaufwand", ["(1) 1.500"], [""])}${miniT("0 Maschinen", ["AB 12.000"], ["(1) 1.500"])}<br>Vorräte selbst erzeugt: Buch 5.000, Inventur 5.600 → Mehrwert 600: 1 Vorräte Soll, 4 Betriebserträge Haben.` },
+  5: { t: "Erfolgskonten abschließen", rules: [
+      "Saldo auf der <b>kleineren Seite</b>, dann Summe auf beiden Seiten gleich.",
+      "Erfolgskonten (4, 5–7, 8) werden ins <b>9 GuV</b> abgeschlossen.",
+      "Erst der Saldo des 9 GuV geht ins <b>9 Eigenkapital</b>. 9 Privat geht direkt ins 9 Eigenkapital.",
+      "Gewinn: Saldo im 9 GuV steht im <b>Soll</b>."],
+    ex: `${miniT("9 GuV", ["5-7 15.000", "Saldo 5.000"], ["4 20.000", ""])}<br>Erträge 20.000 − Aufwand 15.000 = Gewinn 5.000 → ins 9 Eigenkapital (Haben).` },
+  6: { t: "Bestandskonten abschließen", rules: [
+      "Endbestand (EB) = Saldo auf der <b>kleineren Seite</b>.",
+      "Aktive Konten: EB steht im Haben → kommt ins <b>Soll</b> des 9 SBK.",
+      "Passive Konten: EB steht im Soll → kommt ins <b>Haben</b> des 9 SBK.",
+      "Probe: Summe Soll = Summe Haben im 9 SBK."],
+    ex: `${miniT("2 Bank", ["AB 6.000", "2.000"], ["3.000", "EB 5.000"])}<br>EB 5.000 → 9 SBK Soll.` },
+  7: { t: "Gesamtbeispiel – der Ablauf", rules: [
+      "1. Inventur → <b>Bilanz</b>  2. <b>9 EBK</b> und AB in den Konten",
+      "3. Geschäftsfälle und Abschlussfälle (AfA, Mehr-/Minderwert) <b>in den T-Konten buchen</b>",
+      "4. Erfolgskonten → <b>9 GuV</b> → 9 Eigenkapital, 9 Privat → 9 Eigenkapital",
+      "5. Bestandskonten → <b>9 SBK</b>, Probe Soll = Haben"],
+    ex: `Tipp: Hake jeden Fall (1), (2) … ab, sobald er in <b>beiden</b> Konten steht. Fehlt am Ende im 9 SBK ein Betrag, such den Fall, der nur einmal gebucht ist.` },
+  8: { t: "Saldieren in 4 Schritten", rules: [
+      "1. Beide Seiten zusammenzählen.",
+      "2. Größere Seite − kleinere Seite = <b>Saldo</b>.",
+      "3. Saldo auf der <b>kleineren Seite</b> eintragen.",
+      "4. Summe auf beiden Seiten in derselben Zeile (doppelt unterstrichen)."],
+    ex: `${miniT("2 Kassa", ["AB 2.000", "500"], ["800", "Saldo 1.700"])}<br>Soll 2.500, Haben 800 → Saldo 1.700 im Haben, Summe 2.500 auf beiden Seiten.` }
+};
+function merkboxHtml(m) {
+  const k = MERK[m];
+  if (!k || state.exam || state.level === 3) return ""; // Stufe 3 (Profi): ohne Hilfen
+  return `<details class="merkbox no-print"${state.level === 1 ? " open" : ""}>
+    <summary>💡 Merkbox: ${k.t}</summary>
+    <div class="merk-body">
+      <ul>${k.rules.map(r => `<li>${r}</li>`).join("")}</ul>
+      <div class="merk-ex"><h4>Mini-Beispiel</h4>${k.ex}</div>
+    </div>
+  </details>`;
+}
 function renderWorkspace() {
   state.solVisible = false;
   state.solUsed = isSolSeen(); // v4.3: Sperre gilt pro Modul + Beispiel-Nr. (auch nach Modulwechsel/Neuladen)
@@ -1425,6 +1530,7 @@ function renderWorkspace() {
   } else {
     ws.innerHTML = renderModule8(sc);
   }
+  ws.insertAdjacentHTML("afterbegin", merkboxHtml(state.module));
 }
 
 function renderModule1(sc) {
@@ -3868,6 +3974,10 @@ function showFbHint(el, txt) {
 }
 
 function checkAll() {
+  if (state.exam) {
+    if (state.exam.done) return;
+    if (!state.exam.auto && !confirm("Schularbeit jetzt abgeben? Danach kannst du nichts mehr ändern.")) return;
+  }
   const inputs = document.querySelectorAll("#workspace [data-exp]");
   document.querySelectorAll("#workspace .fb-hint").forEach(h => h.remove());
   let total = 0;
@@ -3915,7 +4025,7 @@ function checkAll() {
 
   const banner = document.getElementById("resultBanner");
   banner.className = "result-banner show " + (pct >= 75 ? "good" : "warn");
-  if (pct === 100 && !state.solUsed) celebrate();
+  if (pct === 100 && !state.solUsed && !state.exam) celebrate();
   banner.innerHTML = `
     Auswertung für <strong>${studentName}</strong> (${code}):
     <strong>${correct} von ${total} Feldern richtig (${pct} %)</strong>
@@ -3934,10 +4044,17 @@ function checkAll() {
     pct: pct + "%",
     points: points
   };
+  if (state.exam) {
+    entry.mode = "Schularbeit";
+    entry.dauer_min = Math.round((Date.now() - state.exam.start) / 60000);
+    banner.className = "result-banner show good";
+    banner.innerHTML = `✅ Schularbeit abgegeben (${new Date().toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })}). Dein Ergebnis bekommt deine Lehrkraft.`;
+  }
   state.logs.unshift(entry);
   localStorage.setItem("ufrw_logs", JSON.stringify(state.logs.slice(0, 100)));
-  updateStudentMastery(state.module, pct, state.solUsed);
+  if (!state.exam) updateStudentMastery(state.module, pct, state.solUsed);
   sendToGoogleSheet(entry);
+  if (state.exam) finishExam();
 }
 
 function sendToGoogleSheet(payload) {
@@ -4044,7 +4161,7 @@ function updateBadges() {
   document.getElementById("exampleCodeBadge").textContent = code;
   updatePrintMeta();
   document.getElementById("studentBadge").textContent = "👤 " + (state.student || "Gast (Klicken zum Anmelden)");
-  history.replaceState(null, "", "#" + code.toLowerCase());
+  if (!state.exam) history.replaceState(null, "", "#" + code.toLowerCase());
 }
 function setModule(m) {
   state.module = m;
@@ -4089,6 +4206,7 @@ function markSolSeen() {
   if (!list.includes(solKey())) { list.push(solKey()); localStorage.setItem("ufrw_solseen", JSON.stringify(list.slice(-500))); }
 }
 function toggleSolutions() {
+  if (state.exam) return;
   state.solVisible = !state.solVisible;
   if (state.solVisible) { state.solUsed = true; markSolSeen(); }
   document.body.classList.toggle("show-sol", state.solVisible);
@@ -4097,6 +4215,7 @@ function toggleSolutions() {
 
 // Modals
 function openLoginModal() {
+  if (document.body.classList.contains("exam")) return;
   document.getElementById("studentNameInput").value = state.student;
   document.getElementById("loginModal").classList.add("open");
 }
@@ -4108,6 +4227,7 @@ function saveStudentName() {
   }
   updateBadges();
   closeModal("loginModal");
+  if (state.exam && !document.body.classList.contains("exam") && state.student) startExam();
 }
 function openQrModal() {
   const url = shareUrl();
@@ -4156,6 +4276,64 @@ function celebrate() {
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 2300);
   }
+}
+
+// === v4.3: SCHULARBEIT-MODUS (Link #sa-m7-s2-50-x) ===
+function examKey() { return "ufrw_sa_" + state.exam.key + "_" + (state.student || "gast"); }
+function examLoad() { try { return JSON.parse(localStorage.getItem(examKey()) || "{}"); } catch (e) { return {}; } }
+function examSave(d) { localStorage.setItem(examKey(), JSON.stringify(d)); }
+function startExam() {
+  const ex = state.exam;
+  if (!state.student) { openLoginModal(); return; }
+  if (ex.mix) {
+    let h = 7;
+    for (const c of (state.student + ex.key).toLowerCase()) h = (h * 31 + c.charCodeAt(0)) % 1000003;
+    state.seed = 1000 + (h % 9000);
+  }
+  const d = examLoad();
+  if (!d.start) { d.start = Date.now(); examSave(d); }
+  ex.start = d.start; ex.done = !!d.done;
+  document.body.classList.add("exam");
+  state.module = ex.mod; state.level = ex.lvl;
+  renderWorkspace();
+  // Antworten wiederherstellen (z. B. nach Neuladen)
+  Object.entries(d.answers || {}).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+  document.getElementById("examInfo").textContent = `📝 Schularbeit · ${state.student} · Modul ${ex.mod} · Stufe ${ex.lvl} · Beispiel ${state.seed}`;
+  document.getElementById("checkBtn").textContent = "📤 Schularbeit abgeben";
+  if (ex.done) lockExam(); else { clearInterval(ex.timer); ex.timer = setInterval(tickExam, 1000); tickExam(); }
+}
+function tickExam() {
+  const ex = state.exam;
+  const left = Math.max(0, Math.round((ex.start + ex.min * 60000 - Date.now()) / 1000));
+  const t = document.getElementById("examTimer");
+  t.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+  t.classList.toggle("low", left <= 300);
+  if (left === 0 && !ex.done) { ex.auto = true; checkAll(); }
+}
+function finishExam() {
+  const d = examLoad(); d.done = true; examSave(d);
+  state.exam.done = true; lockExam();
+}
+function lockExam() {
+  clearInterval(state.exam.timer);
+  document.querySelectorAll("#workspace input, #workspace select").forEach(el => el.disabled = true);
+  document.getElementById("checkBtn").disabled = true;
+  document.getElementById("examTimer").textContent = "abgegeben";
+}
+document.addEventListener("input", e => {
+  if (!state.exam || state.exam.done || !e.target.id || !e.target.closest("#workspace")) return;
+  const d = examLoad(); d.answers = d.answers || {}; d.answers[e.target.id] = e.target.value; examSave(d);
+});
+document.addEventListener("change", e => {
+  if (!state.exam || state.exam.done || !e.target.id || !e.target.closest("#workspace")) return;
+  const d = examLoad(); d.answers = d.answers || {}; d.answers[e.target.id] = e.target.value; examSave(d);
+});
+function makeExamLink() {
+  const m = document.getElementById("saMod").value, l = document.getElementById("saLvl").value;
+  const min = Math.max(5, parseInt(document.getElementById("saMin").value, 10) || 50);
+  const mix = document.getElementById("saMix").checked;
+  const url = PUBLIC_URL + `#sa-m${m}-s${l}-${min}-${mix ? "x" + (Date.now() % 100000) : state.seed}`;
+  document.getElementById("saOut").innerHTML = `<div style="width:220px; margin:6px auto; background:#fff; padding:6px; border-radius:8px;">${qrSvg(url)}</div><input type="text" readonly value="${url}" style="font-family:monospace; font-size:0.8rem; text-align:center;" onclick="this.select()">`;
 }
 
 // Design-Theme Steuerung
@@ -4233,6 +4411,11 @@ function renderStudentProgress() {
   setTheme(savedTheme);
   renderStudentProgress();
   const hash = window.location.hash.replace("#", "").toUpperCase();
+  const sa = hash.match(/^SA-M([1-8])-S([1-3])-(\d{1,3})-(X\d+|\d{3,6})$/);
+  if (sa) {
+    state.exam = { mod: Number(sa[1]), lvl: Number(sa[2]), min: Number(sa[3]), mix: sa[4][0] === "X", key: hash };
+    if (!state.exam.mix) state.seed = Number(sa[4]);
+  }
   const m = hash.match(/^M([1-8])-S([1-3])-(\d{3,6})$/);
   if (m) {
     state.module = Number(m[1]);
@@ -4241,9 +4424,10 @@ function renderStudentProgress() {
     document.querySelectorAll(".mod-card").forEach(c => c.classList.toggle("active", Number(c.dataset.mod) === state.module));
     document.querySelectorAll("#levelPills .pill").forEach(p => p.classList.toggle("active", Number(p.dataset.level) === state.level));
   }
-  renderWorkspace();
-  if (!state.student) {
-    openLoginModal();
+  if (state.exam) { renderWorkspace(); startExam(); }
+  else {
+    renderWorkspace();
+    if (!state.student) openLoginModal();
   }
 })();
 </script>
