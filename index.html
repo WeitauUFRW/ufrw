@@ -783,7 +783,7 @@
     <span id="studentBadge" style="background:rgba(255,255,255,0.16); padding:6px 11px; border-radius:8px; font-size:0.85rem; cursor:pointer; font-weight:600;" onclick="openLoginModal()">👤 Gast</span>
     <button class="btn-light exam-hide" onclick="openQrModal()">📱 QR &amp; Link</button>
     <button class="btn-light" onclick="printWorksheet()">🖨️ Drucken</button>
-    <button class="btn-accent exam-hide" onclick="openTeacherModal()">📊 Lehrer</button>
+    <button class="btn-accent exam-hide" id="teacherBtn" style="display:none;" onclick="openTeacherModal()">📊 Lehrer</button>
   </div>
 </header>
 
@@ -917,9 +917,12 @@
 <div class="modal-backdrop" id="loginModal">
   <div class="modal">
     <h3>👋 Willkommen im UFRW-Buchungstrainer</h3>
-    <p style="font-size:0.9rem; color:var(--muted);">Bitte gib deine Klasse und deinen Namen/Kürzel ein, damit deine Übungsergebnisse korrekt zugeordnet werden können.</p>
-    <label style="font-weight:600; font-size:0.88rem;">Klasse &amp; Name (z. B. 2A-LukasM):</label>
-    <input type="text" id="studentNameInput" placeholder="z. B. 2A-AnnaS" style="margin:6px 0 14px;">
+    <p style="font-size:0.9rem; color:var(--muted);">Damit deine Ergebnisse bei deiner Lehrkraft richtig ankommen:</p>
+    <div style="display:grid; grid-template-columns: 110px 1fr; gap:10px; margin:6px 0 14px;">
+      <label style="font-weight:600; font-size:0.88rem;">Klasse<input type="text" id="studentClassInput" placeholder="2A" maxlength="4" style="margin-top:4px; text-transform:uppercase;"></label>
+      <label style="font-weight:600; font-size:0.88rem;">Vorname + 1. Buchstabe Nachname<input type="text" id="studentNameInput" placeholder="Simon H." maxlength="30" style="margin-top:4px;"></label>
+    </div>
+    <div id="loginErr" style="color:#dc2626; font-size:0.85rem; font-weight:600; margin:-6px 0 10px;"></div>
     <div style="display:flex; justify-content:flex-end; gap:8px;">
       <button class="btn-outline" onclick="closeModal('loginModal')">Abbrechen</button>
       <button class="btn-primary" onclick="saveStudentName()">Speichern &amp; Starten</button>
@@ -1512,6 +1515,7 @@ function renderWorkspace() {
 
   const sc = generateScenario(state.seed);
   const ws = document.getElementById("workspace");
+  state.renderedAt = Date.now();
 
   if (state.module === 1) {
     ws.innerHTML = renderModule1(sc);
@@ -4044,6 +4048,16 @@ function checkAll() {
     pct: pct + "%",
     points: points
   };
+  const sp = splitStudent(studentName);
+  entry.klasse = sp.klasse;
+  entry.name = sp.name;
+  entry.modul = state.module;
+  entry.stufe = state.level;
+  entry.prozent = pct;
+  entry.musterloesung = state.solUsed ? "ja" : "nein";
+  entry.mode = "Übung";
+  entry.dauer_min = Math.max(0, Math.round((Date.now() - (state.renderedAt || Date.now())) / 60000));
+  entry.version = "v4.3";
   if (state.exam) {
     entry.mode = "Schularbeit";
     entry.dauer_min = Math.round((Date.now() - state.exam.start) / 60000);
@@ -4214,17 +4228,27 @@ function toggleSolutions() {
 }
 
 // Modals
+function splitStudent(st) {
+  const m = (st || "").match(/^\s*(\d[A-Za-z]{0,2})\s*[-\s]\s*(.+)$/);
+  return m ? { klasse: m[1].toUpperCase(), name: m[2].trim() } : { klasse: "", name: (st || "").trim() };
+}
 function openLoginModal() {
   if (document.body.classList.contains("exam")) return;
-  document.getElementById("studentNameInput").value = state.student;
+  const sp = splitStudent(state.student);
+  document.getElementById("studentClassInput").value = sp.klasse;
+  document.getElementById("studentNameInput").value = sp.name;
+  document.getElementById("loginErr").textContent = "";
   document.getElementById("loginModal").classList.add("open");
 }
 function saveStudentName() {
-  const val = document.getElementById("studentNameInput").value.trim();
-  if (val) {
-    state.student = val;
-    localStorage.setItem("ufrw_student", val);
+  const kl = document.getElementById("studentClassInput").value.trim().toUpperCase();
+  const nm = document.getElementById("studentNameInput").value.trim().replace(/\s+/g, " ");
+  if (!/^\d[A-Z]{0,2}$/.test(kl) || nm.length < 2) {
+    document.getElementById("loginErr").textContent = "Bitte Klasse (z. B. 2A) und Vorname + Buchstabe (z. B. Simon H.) eintragen.";
+    return;
   }
+  state.student = kl + "-" + nm;
+  localStorage.setItem("ufrw_student", state.student);
   updateBadges();
   closeModal("loginModal");
   if (state.exam && !document.body.classList.contains("exam") && state.student) startExam();
@@ -4411,6 +4435,9 @@ function renderStudentProgress() {
   setTheme(savedTheme);
   renderStudentProgress();
   const hash = window.location.hash.replace("#", "").toUpperCase();
+  // Lehrer-Bereich nur über …/#lehrer (merkt sich das Gerät)
+  if (hash === "LEHRER") localStorage.setItem("ufrw_teacher", "1");
+  if (localStorage.getItem("ufrw_teacher") === "1") document.getElementById("teacherBtn").style.display = "";
   const sa = hash.match(/^SA-M([1-8])-S([1-3])-(\d{1,3})-(X\d+|\d{3,6})$/);
   if (sa) {
     state.exam = { mod: Number(sa[1]), lvl: Number(sa[2]), min: Number(sa[3]), mix: sa[4][0] === "X", key: hash };
