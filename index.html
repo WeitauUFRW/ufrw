@@ -950,7 +950,7 @@
     <h3>📊 Lehrer-Dashboard &amp; Google-Sheet-Anbindung</h3>
     <div class="info-box">
       <strong>Verbundene Google Apps Script Web-App URL:</strong><br>
-      <input type="text" id="webAppUrlInput" style="margin-top:6px; font-family:monospace; font-size:0.8rem;" value="https://script.google.com/macros/s/AKfycbwsP_GRzwCWVvQ5UeDI2d9nF3Y_LMMSlYI6qH-HFh37MYodetkp6SR91kWGsJ-ITeP_gA/exec">
+      <input type="text" id="webAppUrlInput" style="margin-top:6px; font-family:monospace; font-size:0.8rem;" value="https://script.google.com/macros/s/AKfycbyH5twJ9x7o6oNaQou_K2D4_mMAVKH4JNyQ0N126d1nJcWsDhBDsuAalzEiN-fPav3WDA/exec">
       <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-primary" onclick="sendTestRow()">🧪 Test-Zeile senden</button>
         <button class="btn-outline" onclick="saveWebAppUrl()">💾 URL speichern</button>
@@ -992,13 +992,14 @@ function qrSvg(text) {
   try { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
   catch (e) { return ""; }
 }
-const DEFAULT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwsP_GRzwCWVvQ5UeDI2d9nF3Y_LMMSlYI6qH-HFh37MYodetkp6SR91kWGsJ-ITeP_gA/exec";
+const DEFAULT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyH5twJ9x7o6oNaQou_K2D4_mMAVKH4JNyQ0N126d1nJcWsDhBDsuAalzEiN-fPav3WDA/exec";
 let state = {
   module: 3,
   level: 1,
   seed: 1001,
   student: localStorage.getItem("ufrw_student") || "",
-  webAppUrl: localStorage.getItem("ufrw_webapp") || DEFAULT_WEBAPP_URL,
+  // v4.3: Schüler senden immer an die fest eingetragene Adresse; nur ein Lehrer-Gerät darf sie überschreiben
+  webAppUrl: (localStorage.getItem("ufrw_teacher") === "1" && localStorage.getItem("ufrw_webapp") && !localStorage.getItem("ufrw_webapp").includes("AKfycbwsP_GRzw")) ? localStorage.getItem("ufrw_webapp") : DEFAULT_WEBAPP_URL,
   solVisible: false,
   solUsed: false,
   logs: JSON.parse(localStorage.getItem("ufrw_logs") || "[]")
