@@ -2532,6 +2532,7 @@ function renderModule5(sc) {
       ${guvSection}
       ${ekSection}
 
+      ${state.level === 1 ? `
       <h3 style="margin:18px 0 6px; color:var(--primary);">4. Verständnis-Check: Wohin werden die Salden beim Jahresabschluss verbucht?</h3>
       <div class="info-box">
         <strong>Arbeitsauftrag 4:</strong> Die Beträge hast du oben in den T-Konten bereits berechnet und übertragen. Beantworte nun zur Festigung zu jedem Abschluss-Schritt die Leitfrage, <strong>wohin der jeweilige Saldo verbucht wird</strong>, und bilde den zugehörigen <strong>Abschlussbuchungssatz (Soll-Konto an Haben-Konto)</strong>!
@@ -2577,6 +2578,7 @@ function renderModule5(sc) {
           </tr>
         </tbody>
       </table>
+      ` : ""}
 
       <div style="background:#f8fafc; border:1px solid var(--border); padding:12px; border-radius:8px; margin-top:14px;">
         <strong>Doppelter Erfolgsnachweis (Eigenkapitalvergleich):</strong><br>
