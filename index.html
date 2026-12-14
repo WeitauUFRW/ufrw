@@ -448,6 +448,25 @@
   body.attempt-done #workspace input, body.attempt-done #workspace select { cursor: not-allowed; }
   body.attempt-done #resetBtn { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); font-weight: 700; }
   #checkBtn:disabled { opacity: .65; cursor: not-allowed; }
+  /* 14.12.: eigene Seite pro Modul */
+  #modHead { display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; margin-bottom: 14px; }
+  #modHead .mh-title { flex: 1; min-width: 0; }
+  #modHead h2 { margin: 4px 0 0; font-size: 1.2rem; color: var(--primary); line-height: 1.25; }
+  body.view-module #modHead { display: flex; }
+  body.view-module #studentProgressCard, body.view-module #moduleSection { display: none !important; }
+  body.view-module .controls-bar { margin-bottom: 0; }
+  body.view-home #workspace, body.view-home .action-bar, body.view-home #resultBanner, body.view-home .controls-bar,
+  body.view-home #modHead, body.view-home #printBtn, body.view-home #examBar { display: none !important; }
+  body.view-home #moduleSection { margin-top: 0; }
+  body.view-module.mod-sprint #controlsCard { display: none; }
+  #moduleSection .module-grid { margin-top: 10px; }
+  .mod-card { position: relative; }
+  .mod-stat { float: right; font-size: 0.75rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--pill-bg); color: var(--muted); }
+  .mod-stat:empty { display: none; }
+  .mod-stat.done { background: #16a34a; color: #fff; }
+  .mod-stat.tried { background: #f59e0b; color: #1e293b; }
+  .mod-stat.draft { background: #3b82f6; color: #fff; }
+  @media (max-width: 640px) { #modHead { flex-wrap: wrap; } #modHead .mh-title { order: -1; flex-basis: 100%; } #modHead h2 { font-size: 1.05rem; } }
   .goal-row { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 0.84rem; font-weight: 600; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 8px; }
   .goal-row b { color: var(--primary); }
   .goal-row .gbar { flex: 1; min-width: 120px; height: 8px; background: var(--pill-bg); border-radius: 99px; overflow: hidden; }
@@ -795,7 +814,7 @@
     </div>
     <span id="studentBadge" style="background:rgba(255,255,255,0.16); padding:6px 11px; border-radius:8px; font-size:0.85rem; cursor:pointer; font-weight:600;" onclick="openLoginModal()">👤 Gast</span>
     <button class="btn-light exam-hide" onclick="openQrModal()">📱 QR &amp; Link</button>
-    <button class="btn-light" onclick="printWorksheet()">🖨️ Drucken</button>
+    <button class="btn-light" id="printBtn" onclick="printWorksheet()">🖨️ Drucken</button>
     <button class="btn-accent exam-hide" id="teacherBtn" style="display:none;" onclick="openTeacherModal()">📊 Lehrer</button>
   </div>
 </header>
@@ -843,11 +862,17 @@
     <div id="moduleBadgesRow" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"></div>
     <div id="goalRow" class="goal-row"></div>
   </div>
+  <!-- Modulseite: Kopf -->
+  <div class="card no-print" id="modHead">
+    <button class="btn-outline exam-hide" onclick="goHome()">← Übersicht</button>
+    <div class="mh-title"><span class="mod-num" id="modHeadNum">MODUL</span><h2 id="modHeadTitle"></h2></div>
+    <button class="btn-outline exam-hide" id="modHeadNext" onclick="goNext()">Weiter →</button>
+  </div>
   <!-- Steuerung & Modulauswahl -->
-  <div class="card no-print exam-hide">
+  <div class="card no-print exam-hide" id="controlsCard">
     <div class="controls-bar">
       <div>
-        <strong style="font-size:0.88rem; color:var(--muted); display:block; margin-bottom:4px;">1. Schwierigkeitsstufe wählen:</strong>
+        <strong style="font-size:0.88rem; color:var(--muted); display:block; margin-bottom:4px;">Schwierigkeitsstufe:</strong>
         <div class="pill-group" id="levelPills">
           <button class="pill active" data-level="1" onclick="setLevel(1)">Stufe 1: Basis (Fokus-Konten)</button>
           <button class="pill" data-level="2" onclick="setLevel(2)">Stufe 2: Standard (Alle Konten)</button>
@@ -861,51 +886,51 @@
       </div>
     </div>
 
-    <div style="margin-top:14px;">
-      <strong style="font-size:0.88rem; color:var(--muted);">2. Übungsmodul auswählen:</strong>
+    <div id="moduleSection">
+      <strong style="font-size:0.95rem; color:var(--primary);">Wähle dein Modul:</strong>
       <div class="module-grid" id="moduleGrid">
         <div class="mod-card" data-mod="1" onclick="setModule(1)">
-          <span class="mod-num">MODUL 1</span>
+          <span class="mod-num">MODUL 1</span><span class="mod-stat" id="modStat1"></span>
           <h3>Inventur &amp; Eröffnungsbilanz</h3>
           <p>Inventarposten nach RAK-L (Klassen 0–3) zusammenfassen &amp; Eigenkapital berechnen.</p>
         </div>
         <div class="mod-card" data-mod="2" onclick="setModule(2)">
-          <span class="mod-num">MODUL 2</span>
+          <span class="mod-num">MODUL 2</span><span class="mod-stat" id="modStat2"></span>
           <h3>Kontoeröffnung über 9 EBK</h3>
           <p>Spiegelbildliches Eröffnungsbilanzkonto &amp; Eröffnung der Bestandskonten (0, 1, 2, 3, 9).</p>
         </div>
         <div class="mod-card" data-mod="9" onclick="setModule(9)" style="border-color:var(--accent);">
-          <span class="mod-num">⚡ SPRINT</span>
+          <span class="mod-num">⚡ SPRINT</span><span class="mod-stat" id="modStat9"></span>
           <h3>Buchungs-Sprint</h3>
           <p>Aufwärmen vor Modul 3: Fall lesen, Soll und Haben antippen – so schnell du kannst. 60/90 Sekunden, Rekord, Abzeichen.</p>
         </div>
         <div class="mod-card active" data-mod="3" onclick="setModule(3)">
-          <span class="mod-num">MODUL 3</span>
+          <span class="mod-num">MODUL 3</span><span class="mod-stat" id="modStat3"></span>
           <h3>Laufende Geschäftsfälle</h3>
           <p>Belege (K, B, ER, AR) &amp; Buchungssätze inkl. Anlagenkauf (Klasse 0) &amp; Erfolge.</p>
         </div>
         <div class="mod-card" data-mod="4" onclick="setModule(4)">
-          <span class="mod-num">MODUL 4</span>
+          <span class="mod-num">MODUL 4</span><span class="mod-stat" id="modStat4"></span>
           <h3>Jahresabschluss Teil 1: AfA &amp; Bestände</h3>
           <p>3 AfA-Rechenbeispiele (Klasse 0), 5 Mehr-/Minderwerte (Klasse 1) &amp; T-Konten.</p>
         </div>
         <div class="mod-card" data-mod="5" onclick="setModule(5)">
-          <span class="mod-num">MODUL 5</span>
+          <span class="mod-num">MODUL 5</span><span class="mod-stat" id="modStat5"></span>
           <h3>Jahresabschluss Teil 2: Erfolgskonten, 9 GuV &amp; 9 EK</h3>
           <p>Erfolgskonten &amp; 9 Privat saldieren, in 9 GuV &amp; 9 EK übertragen &amp; Gegenprobe.</p>
         </div>
         <div class="mod-card" data-mod="6" onclick="setModule(6)">
-          <span class="mod-num">MODUL 6</span>
+          <span class="mod-num">MODUL 6</span><span class="mod-stat" id="modStat6"></span>
           <h3>Jahresabschluss Teil 3: Bestandskonten &amp; 9 SBK</h3>
           <p>Alle Bestandskonten (max. 11) saldieren &amp; Salden in das 9 SBK übertragen.</p>
         </div>
         <div class="mod-card" data-mod="7" onclick="setModule(7)">
-          <span class="mod-num">MODUL 7</span>
+          <span class="mod-num">MODUL 7</span><span class="mod-stat" id="modStat7"></span>
           <h3>Gesamtbeispiel (01.01. – 31.12.)</h3>
           <p>Kompletter Kreislauf: Bilanz → 9 EBK &amp; Kontoeröffnung → Lfd. Buchungen → T-Konten → GuV &amp; SBK.</p>
         </div>
         <div class="mod-card" data-mod="8" onclick="setModule(8)">
-          <span class="mod-num">MODUL 8</span>
+          <span class="mod-num">MODUL 8</span><span class="mod-stat" id="modStat8"></span>
           <h3>Training: T-Konten saldieren</h3>
           <p>Schritt-für-Schritt-Übung zum reinen Saldieren (Soll- &amp; Habenseite addieren, Saldo &amp; Kontensumme).</p>
         </div>
@@ -923,6 +948,7 @@
       <button class="btn-primary" id="checkBtn" onclick="checkAll()">✓ Alles prüfen &amp; Punkte senden</button>
       <button class="btn-outline exam-hide" onclick="toggleSolutions()">🔑 Musterlösung Ein/Aus</button>
       <button class="btn-outline exam-hide" id="resetBtn" onclick="restartAttempt()">↺ Eingaben zurücksetzen &amp; neu starten</button>
+      <button class="btn-outline exam-hide" id="nextModBtn" onclick="goNext()">Weiter →</button>
     </div>
     <div style="font-size:0.84rem; color:var(--muted);">
       Hinweis: Kontenklasse <strong>1 (Vieh &amp; Vorräte)</strong> ruht unterjährig; <strong>0 (Anlagen)</strong> wird laufend bebucht!
@@ -1575,6 +1601,7 @@ function setAttemptLocked(locked) {
 }
 function restartAttempt() {
   if (!state.checked && !confirm("Alle Eingaben löschen und neu beginnen?")) return;
+  localStorage.removeItem(draftKey());
   document.getElementById("resultBanner").className = "result-banner";
   renderWorkspace();
   window.scrollTo({ top: document.getElementById("workspace").offsetTop - 80, behavior: "smooth" });
@@ -1613,6 +1640,7 @@ function renderWorkspace() {
   }
   document.body.classList.toggle("mod-sprint", state.module === 9);
   ws.insertAdjacentHTML("afterbegin", merkboxHtml(state.module));
+  restoreDraft();
 }
 
 function renderModule1(sc) {
@@ -4055,7 +4083,7 @@ function showFbHint(el, txt) {
   else el.insertAdjacentHTML("afterend", html);
 }
 
-function checkAll() {
+function checkAll(silent) {
   if (!state.exam && state.checked) return; // schon geprüft und gesendet – Ergebnis bleibt stehen
   if (state.exam) {
     if (state.exam.done) return;
@@ -4108,7 +4136,7 @@ function checkAll() {
 
   const banner = document.getElementById("resultBanner");
   banner.className = "result-banner show " + (pct >= 75 ? "good" : "warn");
-  if (pct === 100 && !state.solUsed && !state.exam) celebrate();
+  if (pct === 100 && !state.solUsed && !state.exam && !silent) celebrate();
   banner.innerHTML = `
     Auswertung für <strong>${studentName}</strong> (${code}):
     <strong>${correct} von ${total} Feldern richtig (${pct} %)</strong>
@@ -4144,12 +4172,13 @@ function checkAll() {
     banner.className = "result-banner show good";
     banner.innerHTML = `✅ Schularbeit abgegeben (${new Date().toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })}). Dein Ergebnis bekommt deine Lehrkraft.`;
   }
+  if (silent) { setAttemptLocked(true); return; } // wiederhergestellter, schon gesendeter Versuch: nichts erneut senden
   state.logs.unshift(entry);
   localStorage.setItem("ufrw_logs", JSON.stringify(state.logs.slice(0, 100)));
   if (!state.exam) updateStudentMastery(state.module, pct, state.solUsed);
   sendToGoogleSheet(entry);
   if (state.exam) finishExam();
-  else setAttemptLocked(true);
+  else { setAttemptLocked(true); saveDraft(); }
 }
 
 function sendToGoogleSheet(payload) {
@@ -4258,20 +4287,102 @@ function updateBadges() {
   document.getElementById("studentBadge").textContent = "👤 " + (state.student || "Gast (Klicken zum Anmelden)");
   if (!state.exam) history.replaceState(null, "", "#" + (state.module === 9 ? "sprint" : code.toLowerCase()));
 }
+const MOD_ORDER = [1, 2, 9, 3, 4, 5, 6, 7, 8];
+function modHash() { return "#" + (state.module === 9 ? "sprint" : getExampleCode().toLowerCase()); }
 function setModule(m) {
   state.module = m;
   state.solUsed = false;
   document.querySelectorAll(".mod-card").forEach(c => c.classList.toggle("active", Number(c.dataset.mod) === m));
+  if (!state.exam) history.pushState({ v: "module" }, "", modHash());
   renderWorkspace();
-  if (m === 9) { const f = document.getElementById("sprintFrame"); if (f) setTimeout(() => f.closest(".card, section, div").scrollIntoView({ behavior: "smooth", block: "start" }), 50); }
+  showView("module");
+  window.scrollTo(0, 0);
 }
+function goHome(push = true) {
+  saveDraft();
+  showView("home");
+  if (push && !state.exam) history.pushState({ v: "home" }, "", location.pathname + location.search);
+  window.scrollTo(0, 0);
+}
+function goNext() {
+  const i = MOD_ORDER.indexOf(state.module);
+  if (i >= 0 && i < MOD_ORDER.length - 1) { saveDraft(); setModule(MOD_ORDER[i + 1]); }
+  else goHome();
+}
+function showView(v) {
+  state.view = v;
+  document.body.classList.toggle("view-home", v === "home");
+  document.body.classList.toggle("view-module", v === "module");
+  if (v === "module") {
+    const card = document.querySelector(`.mod-card[data-mod="${state.module}"]`);
+    document.getElementById("modHeadNum").textContent = state.module === 9 ? "⚡ SPRINT" : "MODUL " + state.module;
+    document.getElementById("modHeadTitle").textContent = card ? card.querySelector("h3").textContent : "";
+    const i = MOD_ORDER.indexOf(state.module), nx = MOD_ORDER[i + 1];
+    const label = nx ? (nx === 9 ? "Weiter zum Sprint →" : `Weiter zu Modul ${nx} →`) : "Zur Übersicht ✔";
+    document.getElementById("modHeadNext").textContent = label;
+    document.getElementById("nextModBtn").textContent = label;
+  } else {
+    renderStudentProgress();
+  }
+}
+function routeFromHash() {
+  const hash = location.hash.replace("#", "").toUpperCase();
+  const m = hash.match(/^M([1-8])-S([1-3])-(\d{3,6})$/);
+  const mm = hash.match(/^MODUL([1-9])$/);
+  if (hash === "SPRINT") state.module = 9;
+  else if (m) { state.module = +m[1]; state.level = +m[2]; state.seed = +m[3]; }
+  else if (mm) state.module = +mm[1];
+  else { showView("home"); return false; }
+  document.querySelectorAll(".mod-card").forEach(c => c.classList.toggle("active", Number(c.dataset.mod) === state.module));
+  document.querySelectorAll("#levelPills .pill").forEach(p => p.classList.toggle("active", Number(p.dataset.level) === state.level));
+  renderWorkspace();
+  showView("module");
+  return true;
+}
+window.addEventListener("popstate", () => { if (state.exam) return; saveDraft(); routeFromHash(); window.scrollTo(0, 0); });
+
+// Zwischenspeicher: jede Eingabe wird nur im eigenen Gerät gespeichert (nicht gesendet)
+function draftKey() { return "ufrw_draft_" + getExampleCode(); }
+function draftFields() { return [...document.querySelectorAll("#workspace input, #workspace select, #workspace textarea")]; }
+function saveDraft() {
+  if (state.exam || state.module === 9 || state.restoring || !document.getElementById("workspace")) return;
+  const f = draftFields();
+  if (!f.length) return;
+  const vals = {};
+  let any = false;
+  f.forEach((e, i) => { vals[e.id || "#" + i] = e.value; if (e.value !== "") any = true; });
+  if (!any && !state.checked) { localStorage.removeItem(draftKey()); return; }
+  localStorage.setItem(draftKey(), JSON.stringify({ v: vals, n: f.length, checked: !!state.checked, t: state.renderedAt, ts: Date.now() }));
+  // nur die 40 neuesten Entwürfe behalten
+  const keys = Object.keys(localStorage).filter(k => k.startsWith("ufrw_draft_"));
+  if (keys.length > 40) keys.map(k => [k, (JSON.parse(localStorage.getItem(k) || "{}").ts || 0)]).sort((a, b) => a[1] - b[1]).slice(0, keys.length - 40).forEach(([k]) => localStorage.removeItem(k));
+}
+function restoreDraft() {
+  if (state.exam || state.module === 9) return;
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(draftKey()) || "null"); } catch (e) {}
+  if (!d || !d.v) return;
+  const f = draftFields();
+  if (d.n !== f.length) return;
+  state.restoring = true;
+  f.forEach((e, i) => { const k = e.id || "#" + i; if (k in d.v && d.v[k] !== e.value) { e.value = d.v[k]; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); } });
+  if (d.t) state.renderedAt = d.t;
+  state.restoring = false;
+  if (d.checked) checkAll(true);
+}
+let draftTimer = null;
+document.addEventListener("input", ev => { if (ev.target.closest && ev.target.closest("#workspace")) { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 300); } });
+document.addEventListener("change", ev => { if (ev.target.closest && ev.target.closest("#workspace")) { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 300); } });
+window.addEventListener("pagehide", saveDraft);
 function setLevel(l) {
+  saveDraft();
   state.level = l;
   state.solUsed = false;
   document.querySelectorAll("#levelPills .pill").forEach(p => p.classList.toggle("active", Number(p.dataset.level) === l));
   renderWorkspace();
 }
 function newRandomExample() {
+  saveDraft();
   state.seed = Math.floor(1000 + Math.random() * 8999);
   state.solUsed = false;
   renderWorkspace();
@@ -4526,6 +4637,15 @@ function renderStudentProgress() {
     }
   }
   row.innerHTML = badgesHtml;
+  for (let i = 1; i <= 8; i++) {
+    const el = document.getElementById("modStat" + i), info = data["m" + i];
+    if (!el) continue;
+    if (info && (info.bestPct || 0) >= ziel.schwelle) { el.className = "mod-stat done"; el.textContent = "✔ " + info.bestPct + " %"; }
+    else if (info && info.attempts > 0) { el.className = "mod-stat tried"; el.textContent = (info.bestPct || 0) + " %"; }
+    else { el.className = "mod-stat"; el.textContent = ""; }
+  }
+  const s9 = document.getElementById("modStat9");
+  if (s9) { const sb = getSprintBest(); s9.className = "mod-stat" + (sb >= ziel.sprint ? " done" : sb ? " tried" : ""); s9.textContent = sb ? "🏅 " + sb : ""; }
   sumText.textContent = `${masteredCount} / 8 Module gemeistert`;
   // Rang aus den Bestwerten (XP = Summe der Bestwerte, max. 800)
   let xp = 0;
@@ -4563,19 +4683,10 @@ function renderStudentProgress() {
     state.exam = { mod: Number(sa[1]), lvl: Number(sa[2]), min: Number(sa[3]), mix: sa[4][0] === "X", key: hash };
     if (!state.exam.mix) state.seed = Number(sa[4]);
   }
-  if (hash === "SPRINT") state.module = 9;
-  const m = hash.match(/^M([1-8])-S([1-3])-(\d{3,6})$/);
-  if (state.module === 9) document.querySelectorAll(".mod-card").forEach(c => c.classList.toggle("active", Number(c.dataset.mod) === 9));
-  if (m) {
-    state.module = Number(m[1]);
-    state.level = Number(m[2]);
-    state.seed = Number(m[3]);
-    document.querySelectorAll(".mod-card").forEach(c => c.classList.toggle("active", Number(c.dataset.mod) === state.module));
-    document.querySelectorAll("#levelPills .pill").forEach(p => p.classList.toggle("active", Number(p.dataset.level) === state.level));
-  }
-  if (state.exam) { renderWorkspace(); startExam(); }
+  if (state.exam) { showView("module"); renderWorkspace(); startExam(); }
   else {
-    renderWorkspace();
+    if (hash === "LEHRER") history.replaceState(null, "", location.pathname + location.search);
+    routeFromHash();
     if (!state.student) openLoginModal();
   }
 })();
