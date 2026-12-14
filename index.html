@@ -445,6 +445,9 @@
 
   /* v4.3: Buchungs-Sprint (Modul 9, eingebettet) */
   body.mod-sprint .action-bar, body.mod-sprint #levelPills, body.mod-sprint .controls-bar > div:first-child > strong, body.mod-sprint #exampleCodeBadge, body.mod-sprint .controls-bar button { display: none !important; }
+  body.attempt-done #workspace input, body.attempt-done #workspace select { cursor: not-allowed; }
+  body.attempt-done #resetBtn { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); font-weight: 700; }
+  #checkBtn:disabled { opacity: .65; cursor: not-allowed; }
   .goal-row { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 0.84rem; font-weight: 600; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 8px; }
   .goal-row b { color: var(--primary); }
   .goal-row .gbar { flex: 1; min-width: 120px; height: 8px; background: var(--pill-bg); border-radius: 99px; overflow: hidden; }
@@ -919,7 +922,7 @@
     <div style="display:flex; flex-wrap:wrap; gap:10px;">
       <button class="btn-primary" id="checkBtn" onclick="checkAll()">✓ Alles prüfen &amp; Punkte senden</button>
       <button class="btn-outline exam-hide" onclick="toggleSolutions()">🔑 Musterlösung Ein/Aus</button>
-      <button class="btn-outline exam-hide" onclick="renderWorkspace()">↺ Eingaben zurücksetzen</button>
+      <button class="btn-outline exam-hide" id="resetBtn" onclick="restartAttempt()">↺ Eingaben zurücksetzen &amp; neu starten</button>
     </div>
     <div style="font-size:0.84rem; color:var(--muted);">
       Hinweis: Kontenklasse <strong>1 (Vieh &amp; Vorräte)</strong> ruht unterjährig; <strong>0 (Anlagen)</strong> wird laufend bebucht!
@@ -1557,8 +1560,28 @@ window.addEventListener("message", ev => {
     });
   }
 });
+// Martin 14.12.: pro Übungsversuch nur EINMAL prüfen und senden. Danach gesperrt, neuer Versuch über „Zurücksetzen“.
+function setAttemptLocked(locked) {
+  state.checked = locked;
+  document.body.classList.toggle("attempt-done", locked);
+  const btn = document.getElementById("checkBtn");
+  if (btn && !state.exam) {
+    btn.disabled = locked;
+    btn.innerHTML = locked ? "✔ Geprüft &amp; gesendet" : "✓ Alles prüfen &amp; Punkte senden";
+  }
+  if (locked) document.querySelectorAll("#workspace input, #workspace select, #workspace textarea").forEach(el => {
+    if (el.tagName === "SELECT") el.disabled = true; else el.readOnly = true;
+  });
+}
+function restartAttempt() {
+  if (!state.checked && !confirm("Alle Eingaben löschen und neu beginnen?")) return;
+  document.getElementById("resultBanner").className = "result-banner";
+  renderWorkspace();
+  window.scrollTo({ top: document.getElementById("workspace").offsetTop - 80, behavior: "smooth" });
+}
 function renderWorkspace() {
   state.solVisible = false;
+  setAttemptLocked(false);
   state.solUsed = isSolSeen(); // v4.3: Sperre gilt pro Modul + Beispiel-Nr. (auch nach Modulwechsel/Neuladen)
   document.body.classList.remove("show-sol");
   document.getElementById("resultBanner").className = "result-banner";
@@ -4033,6 +4056,7 @@ function showFbHint(el, txt) {
 }
 
 function checkAll() {
+  if (!state.exam && state.checked) return; // schon geprüft und gesendet – Ergebnis bleibt stehen
   if (state.exam) {
     if (state.exam.done) return;
     if (!state.exam.auto && !confirm("Schularbeit jetzt abgeben? Danach kannst du nichts mehr ändern.")) return;
@@ -4089,6 +4113,7 @@ function checkAll() {
     Auswertung für <strong>${studentName}</strong> (${code}):
     <strong>${correct} von ${total} Feldern richtig (${pct} %)</strong>
     ${state.solUsed ? " – <em>Musterlösung wurde vorher geöffnet (0 Wertungspunkte).</em>" : ` – <strong>${points} Punkte</strong> wurden an das Lehrer-Sheet übertragen.`}
+    ${state.exam ? "" : `<div style="margin-top:6px;font-weight:600;">🔒 Dieser Versuch ist abgeschlossen. Nicht zufrieden? <button class="btn-outline" style="padding:4px 10px;margin-left:4px;" onclick="restartAttempt()">↺ Neu starten</button></div>`}
   `;
 
   // Lokal speichern & an Google Sheet senden
@@ -4124,6 +4149,7 @@ function checkAll() {
   if (!state.exam) updateStudentMastery(state.module, pct, state.solUsed);
   sendToGoogleSheet(entry);
   if (state.exam) finishExam();
+  else setAttemptLocked(true);
 }
 
 function sendToGoogleSheet(payload) {
