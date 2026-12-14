@@ -696,6 +696,25 @@
     .m7-konten .tkonto-side { padding: 1mm 1.5mm !important; min-width: 0 !important; }
     .m7-konten .tkonto-head > span:nth-child(2) { font-size: 8.5pt !important; font-weight: 700; text-align: center; }
     .m7-konten .tkonto { break-inside: avoid; }
+    /* Modul 6 auf eine A4-Seite (Martin 14.12.) */
+    .m6-card .info-box { font-size: 7pt !important; line-height: 1.25 !important; padding: 1.5mm 2.5mm !important; margin: 1mm 0 2mm !important; }
+    .m6-card h3 { margin: 2mm 0 1.5mm !important; font-size: 9.5pt !important; }
+    .m6-card h2.section-title { margin-bottom: 2mm !important; }
+    .m6-konten .tkonto-grid { row-gap: 2mm !important; grid-template-columns: repeat(4, 1fr) !important; column-gap: 2.5mm !important; }
+    #workspace .m6-konten .tkonto .tkonto-head { padding: 0.5mm 1.5mm !important; min-height: 5mm !important; }
+    .m6-card h2.section-title { font-size: 10pt !important; margin: 0 0 1mm !important; }
+    .m6-card .info-box { margin: 0.5mm 0 1mm !important; }
+    .m6-card > .tkonto .tkonto-head { padding: 1mm 1.5mm !important; }
+    .m6-konten .tkonto-head { padding: 1mm 1.5mm !important; }
+    .m6-card > .tkonto { margin-bottom: 0 !important; }
+    .m6-card h3 + .info-box + .tkonto { margin-top: 1mm !important; }
+    .m6-card .info-box:not(:first-of-type) { display: none !important; }
+    /* 4 Konten nebeneinander: Angabezeile = Beschriftung klein oben, Betrag darunter (eine 6-mm-Zeile) */
+    #workspace .m6-konten .tkonto .tkonto-row:not(:has(input, select)) { display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: stretch !important; gap: 0 !important; min-height: 6mm !important; height: 6mm !important; }
+    #workspace .m6-konten .tkonto .tkonto-row:not(:has(input, select)) > span { font-size: 5.5pt !important; line-height: 1.05 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important; color: #475569 !important; text-align: left !important; }
+    #workspace .m6-konten .tkonto .tkonto-row:not(:has(input, select)) > strong { font-size: 7.5pt !important; line-height: 1.1 !important; white-space: nowrap !important; text-align: right !important; }
+    #workspace .m6-konten .tkonto .tkonto-row:has(input, select) { grid-template-columns: auto minmax(0, 1fr) !important; }
+    #workspace .m6-konten .tkonto .tkonto-row:has(input, select) > span { font-size: 5.5pt !important; white-space: nowrap !important; min-width: max-content !important; overflow: visible !important; }
     .m7-konten .tkonto-grid { align-items: start !important; }
     h2.section-title { break-after: avoid; }
     .m7-konten h3 { break-after: avoid; }
@@ -2791,7 +2810,7 @@ function renderModule6(sc) {
   }
 
   return `
-    <div class="card">
+    <div class="card m6-card">
       <h2 class="section-title">Modul 6: Jahresabschluss Teil 3 – Alle 11 Bestandskonten abschließen &amp; in 9 SBK übertragen</h2>
       <div class="info-box">
         <strong>Überblick zum 31.12. (${sc.betrieb}):</strong><br>
@@ -2801,7 +2820,7 @@ function renderModule6(sc) {
       </div>
 
       <h3 style="margin:14px 0 6px; color:var(--primary);">1. Alle ${gezeigteBestandskonten.length} Bestandskonten saldieren &amp; mit Kontensumme abschließen</h3>
-      <div class="tkonto-grid">
+      <div class="m7-konten m6-konten"><div class="tkonto-grid">
         ${gezeigteBestandskonten.map(k => {
           const maxLines = Math.max(k.sollEntries.length, k.habenEntries.length, 1);
           let sollHtml = "";
@@ -2838,7 +2857,7 @@ function renderModule6(sc) {
               ${m6SumFooter(`m6_tk_${k.id}_sum_s`, `m6_tk_${k.id}_sum_h`, k.sum)}
             </div>`;
         }).join("")}
-      </div>
+      </div></div>
 
       <h3 style="margin:20px 0 6px; color:var(--primary);">2. Salden (Endbestände) aller 11 Bestandskonten in das 9 Schlussbilanzkonto (9 SBK) übertragen</h3>
       <div class="info-box">
