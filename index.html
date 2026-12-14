@@ -3535,8 +3535,7 @@ function renderModule7(sc) {
         • Saldiere danach alle Konten (Saldo auf der kleineren Seite, Summe auf beiden Seiten gleich).
       </div>
       <!-- 5C: ALLE 10 BESTANDSKONTEN (KLASSEN 0, 1, 2, 3) SALDIEREN -->
-      <h3 style="margin:18px 0 6px; color:var(--primary);">4a) Bestandskonten (0, 1, 2, 3): AB eintragen, buchen, saldieren</h3>
-      <div class="tkonto-grid">
+      <div class="tkonto-grid" style="margin-top:14px;">
         <!-- 0 Grund und Boden -->
         <div class="tkonto${(exp7["0 Grund und Boden"] || []).length ? " bk-konto" : ""}" data-konto="0 Grund und Boden">
           <div class="tkonto-head"><span>SOLL (+)</span><span>0 Grund und Boden</span><span>HABEN (−)</span></div>
@@ -3756,11 +3755,8 @@ function renderModule7(sc) {
           <div class="bk-msg"></div>
           ${m7SumFooter("m7_t_vrb_sum_s", "m7_t_vrb_sum_h", verbStart + gf1Betrag)}
         </div>
-      </div>
 
-      <!-- 5A: ERFOLGSKONTEN (4, 5-7, 8) & 9 PRIVAT -->
-      <h3 style="margin:12px 0 6px; color:var(--primary);">4b) Erfolgskonten (4, 5–7, 8) &amp; 9 Privat: buchen, saldieren</h3>
-      <div class="tkonto-grid">
+      <!-- 5A: ERFOLGSKONTEN (4, 5-7, 8) & 9 PRIVAT – im selben Raster wie die Bestandskonten (Martin 14.12.) -->
         <!-- 4 Betriebserträge -->
         <div class="tkonto${(exp7["4 Betriebserträge"] || []).length ? " bk-konto" : ""}" data-konto="4 Betriebserträge">
           <div class="tkonto-head"><span>SOLL (−)</span><span>4 Betriebserträge</span><span>HABEN (+)</span></div>
