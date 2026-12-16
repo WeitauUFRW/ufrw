@@ -1054,7 +1054,7 @@
     <h3>📊 Lehrer-Dashboard &amp; Google-Sheet-Anbindung</h3>
     <div class="info-box">
       <strong>Verbundene Google Apps Script Web-App URL:</strong><br>
-      <input type="text" id="webAppUrlInput" style="margin-top:6px; font-family:monospace; font-size:0.8rem;" value="https://script.google.com/macros/s/AKfycbxMn_hD8DL7AOMN8QIXhLtK0SLk_55tvrJQU-74oLRZ1pbZEJfk--mQ7mA6XcL8SKZi8w/exec">
+      <input type="text" id="webAppUrlInput" style="margin-top:6px; font-family:monospace; font-size:0.8rem;" value="https://script.google.com/macros/s/AKfycbw2A8G4kx4b-1sV4PBUlbRRUyo6hegutG8QloNOUw3EmDA7p9-AJAg76T0oegRhOCuoPw/exec">
       <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-primary" onclick="sendTestRow()">🧪 Test-Zeile senden</button>
         <button class="btn-outline" onclick="saveWebAppUrl()">💾 URL speichern</button>
@@ -1120,14 +1120,14 @@ function qrSvg(text) {
   try { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
   catch (e) { return ""; }
 }
-const DEFAULT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxMn_hD8DL7AOMN8QIXhLtK0SLk_55tvrJQU-74oLRZ1pbZEJfk--mQ7mA6XcL8SKZi8w/exec";
+const DEFAULT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbw2A8G4kx4b-1sV4PBUlbRRUyo6hegutG8QloNOUw3EmDA7p9-AJAg76T0oegRhOCuoPw/exec";
 let state = {
   module: 3,
   level: 1,
   seed: 1001,
   student: localStorage.getItem("ufrw_student") || "",
   // v4.3: Schüler senden immer an die fest eingetragene Adresse; nur ein Lehrer-Gerät darf sie überschreiben
-  webAppUrl: (localStorage.getItem("ufrw_teacher") === "1" && localStorage.getItem("ufrw_webapp") && !/AKfycbwsP_GRzw|AKfycbyH5twJ/.test(localStorage.getItem("ufrw_webapp"))) ? localStorage.getItem("ufrw_webapp") : DEFAULT_WEBAPP_URL,
+  webAppUrl: (localStorage.getItem("ufrw_teacher") === "1" && localStorage.getItem("ufrw_webapp") && !/AKfycbwsP_GRzw|AKfycbyH5twJ|AKfycbxMn_hD8/.test(localStorage.getItem("ufrw_webapp"))) ? localStorage.getItem("ufrw_webapp") : DEFAULT_WEBAPP_URL,
   solVisible: false,
   solUsed: false,
   logs: JSON.parse(localStorage.getItem("ufrw_logs") || "[]")
