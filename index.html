@@ -4844,9 +4844,16 @@ document.addEventListener("keydown", function (e) {
     return;
   }
   if (e.key !== "Enter" || e.isComposing || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
-  if (/^(TEXTAREA|BUTTON|A)$/.test(t.tagName)) return;                 // Knöpfe reagieren selbst
   if (offen.length) {
     const m = offen[offen.length - 1];
+    // Fokus liegt außerhalb des Fensters (z. B. noch auf dem Knopf, der es geöffnet hat): Enter = Schließen bzw. OK
+    if (!m.contains(t) || t === m || t === m.firstElementChild) {
+      e.preventDefault();
+      const c = m.querySelector('.btn-primary[onclick*="closeModal"]') || m.querySelector(".btn-primary");
+      if (c) c.click();
+      return;
+    }
+    if (/^(TEXTAREA|BUTTON|A)$/.test(t.tagName)) return;               // Knöpfe im Fenster reagieren selbst
     if (t.id === "resPinInput" || t.tagName === "SELECT") return;      // eigener Handler / Auswahlliste
     if (t.id === "webAppUrlInput") { e.preventDefault(); saveWebAppUrl(); return; }
     let el = m.contains(t) ? t.parentElement : null, btn = null;
@@ -4855,6 +4862,7 @@ document.addEventListener("keydown", function (e) {
     if (btn) { e.preventDefault(); btn.click(); }
     return;
   }
+  if (/^(TEXTAREA|BUTTON|A)$/.test(t.tagName)) return;                 // Knöpfe reagieren selbst
   // In der Übung: Enter springt ins nächste Feld (prüft und sendet NICHT)
   if ((t.tagName === "INPUT" || t.tagName === "SELECT") && t.closest("#workspace")) {
     const f = Array.from(document.querySelectorAll("#workspace input:not([type=hidden]):not([disabled]):not([readonly]), #workspace select:not([disabled])"))
