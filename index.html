@@ -1963,7 +1963,7 @@ function renderModule2(sc) {
       <!-- TEIL 2: 9 ERÖFFNUNGSBILANZKONTO BEFÜLLEN -->
       <h3 style="margin:14px 0 6px; color:var(--primary);">2. ${state.level === 1 ? "Eröffnungsbilanzkonto (9 EBK) erstellen" : "Eröffnungsbilanzkonto benennen"} &amp; befüllen</h3>
       <div class="tkonto" style="margin-bottom:16px;">
-        <div class="tkonto-head" style="align-items:center; gap:8px;"><span>SOLL (Passivposten der Bilanz)</span>${state.level === 1 ? `<span>9 Eröffnungsbilanzkonto (9 EBK)</span>` : `<div style="flex:0 1 240px; min-width:150px;"><select id="m2_ebk_name" data-type="acc" data-exp="9 EBK" aria-label="Name des Kontos"><option value="">-- Konto wählen --</option>${KONTEN_ALLE.map(k => `<option value="${k}">${k}</option>`).join("")}</select><div class="sol-hint">Lösung: 9 EBK</div></div>`}<span>HABEN (Aktivposten der Bilanz)</span></div>
+        <div class="tkonto-head" style="align-items:center; gap:8px;"><span>SOLL</span>${state.level === 1 ? `<span>9 Eröffnungsbilanzkonto (9 EBK)</span>` : `<div style="flex:0 1 240px; min-width:150px;"><select id="m2_ebk_name" data-type="acc" data-exp="9 EBK" aria-label="Name des Kontos"><option value="">-- Konto wählen --</option>${KONTEN_ALLE.map(k => `<option value="${k}">${k}</option>`).join("")}</select><div class="sol-hint">Lösung: 9 EBK</div></div>`}<span>HABEN</span></div>
         ${ebkRowsHtml}
         <div style="display:grid; grid-template-columns:1fr 1fr; border-top:2px solid var(--primary); background:var(--th-bg);">
           <div style="padding:6px; border-right:2px solid var(--primary); font-weight:700;">Summe Soll: ${moneyInput("m2_ebk_ssum", summeBilanz)}</div>
@@ -2440,7 +2440,7 @@ function renderModule5(sc) {
     <div class="tkonto-grid">
       <!-- 4 Betriebserträge -->
       <div class="tkonto">
-        <div class="tkonto-head"><span>SOLL (−)</span><span>4 Betriebserträge</span><span>HABEN (+)</span></div>
+        <div class="tkonto-head"><span>SOLL</span><span>4 Betriebserträge</span><span>HABEN</span></div>
         <div class="tkonto-body">
           <div class="tkonto-side">
             <div class="tkonto-entries">
@@ -2462,7 +2462,7 @@ function renderModule5(sc) {
 
       <!-- 5-7 Betriebsaufwand -->
       <div class="tkonto">
-        <div class="tkonto-head"><span>SOLL (+)</span><span>5–7 Betriebsaufwand</span><span>HABEN (−)</span></div>
+        <div class="tkonto-head"><span>SOLL</span><span>5–7 Betriebsaufwand</span><span>HABEN</span></div>
         <div class="tkonto-body">
           <div class="tkonto-side">
             <div class="tkonto-entries">
@@ -2486,7 +2486,7 @@ function renderModule5(sc) {
 
       <!-- 8 Finanzerträge und Finanzaufwände (Zinszahlungen & Zinseingänge) -->
       <div class="tkonto">
-        <div class="tkonto-head"><span>SOLL (Aufwand)</span><span>8 Finanzerträge und Finanzaufwände</span><span>HABEN (Ertrag)</span></div>
+        <div class="tkonto-head"><span>SOLL</span><span>8 Finanzerträge und Finanzaufwände</span><span>HABEN</span></div>
         <div class="tkonto-body">
           <div class="tkonto-side">
             <div class="tkonto-entries">
@@ -2506,7 +2506,7 @@ function renderModule5(sc) {
 
       <!-- 9 Privat -->
       <div class="tkonto">
-        <div class="tkonto-head"><span>SOLL (+)</span><span>9 Privat</span><span>HABEN (−)</span></div>
+        <div class="tkonto-head"><span>SOLL</span><span>9 Privat</span><span>HABEN</span></div>
         <div class="tkonto-body">
           <div class="tkonto-side">
             <div class="tkonto-entries">
@@ -2583,9 +2583,9 @@ function renderModule5(sc) {
     </div>
     <div class="tkonto" style="max-width:860px;">
       <div class="tkonto-head">
-        <span>SOLL (−)</span>
+        <span>SOLL</span>
         <span>9 Eigenkapital</span>
-        <span>HABEN (+)</span>
+        <span>HABEN</span>
       </div>
       <div class="tkonto-body">
         <div class="tkonto-side">
@@ -2912,9 +2912,9 @@ function renderModule6(sc) {
           return `
             <div class="tkonto">
               <div class="tkonto-head">
-                <span>${k.typ === "aktiv" ? "SOLL (+)" : "SOLL (−)"}</span>
+                <span>SOLL</span>
                 <span>${k.konto}</span>
-                <span>${k.typ === "aktiv" ? "HABEN (−)" : "HABEN (+)"}</span>
+                <span>HABEN</span>
               </div>
               <div class="tkonto-body">
                 <div class="tkonto-side">
@@ -2937,9 +2937,9 @@ function renderModule6(sc) {
       </div>
       <div class="tkonto" style="margin-bottom:18px;">
         <div class="tkonto-head" style="align-items:center; gap:8px;">
-          <span>SOLL (Aktiva / Endbestände)</span>
+          <span>SOLL</span>
           <div style="flex:1; max-width:280px;">${state.level >= 2 ? m6AccSelect("m6_sbk_head", "9 SBK") : "<span>9 Schlussbilanzkonto (9 SBK)</span>"}</div>
-          <span>HABEN (Passiva / Endbestände)</span>
+          <span>HABEN</span>
         </div>
         ${sbkRowsHtml}
         <div style="display:grid; grid-template-columns:1fr 1fr; border-top:2px solid var(--primary); background:var(--th-bg);">
@@ -3581,7 +3581,7 @@ function renderModule7(sc) {
 
       <h3 style="margin:8px 0 6px; color:var(--primary);">2a) Spiegelbildliches Eröffnungsbilanzkonto (9 EBK)</h3>
       <div class="tkonto" style="margin-bottom:14px;">
-        <div class="tkonto-head"><span>SOLL (Passivposten der Bilanz)</span><span>9 Eröffnungsbilanzkonto (9 EBK)</span><span>HABEN (Aktivposten der Bilanz)</span></div>
+        <div class="tkonto-head"><span>SOLL</span><span>9 Eröffnungsbilanzkonto (9 EBK)</span><span>HABEN</span></div>
         ${ebkRowsHtml}
         ${m7SumFooter("m7_9ebk_ssum", "m7_9ebk_hsum", aktivaStartSum)}
       </div>
@@ -3629,7 +3629,7 @@ function renderModule7(sc) {
       <div class="tkonto-grid" style="margin-top:14px;">
         <!-- 0 Grund und Boden -->
         <div class="tkonto${(exp7["0 Grund und Boden"] || []).length ? " bk-konto" : ""}" data-konto="0 Grund und Boden">
-          <div class="tkonto-head"><span>SOLL (+)</span><span>0 Grund und Boden</span><span>HABEN (−)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>0 Grund und Boden</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">
@@ -3651,7 +3651,7 @@ function renderModule7(sc) {
 
         <!-- 0 Gebäude -->
         <div class="tkonto${(exp7["0 Gebäude"] || []).length ? " bk-konto" : ""}" data-konto="0 Gebäude">
-          <div class="tkonto-head"><span>SOLL (+)</span><span>0 Gebäude</span><span>HABEN (−)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>0 Gebäude</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">
@@ -3673,7 +3673,7 @@ function renderModule7(sc) {
 
         <!-- 0 Maschinen -->
         <div class="tkonto${(exp7["0 Maschinen"] || []).length ? " bk-konto" : ""}" data-konto="0 Maschinen">
-          <div class="tkonto-head"><span>SOLL (+)</span><span>0 Maschinen</span><span>HABEN (−)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>0 Maschinen</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">
@@ -3695,7 +3695,7 @@ function renderModule7(sc) {
 
         <!-- 0 Zuchtvieh -->
         <div class="tkonto${(exp7["0 Zuchtvieh"] || []).length ? " bk-konto" : ""}" data-konto="0 Zuchtvieh">
-          <div class="tkonto-head"><span>SOLL (+)</span><span>0 Zuchtvieh</span><span>HABEN (−)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>0 Zuchtvieh</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">
@@ -3717,7 +3717,7 @@ function renderModule7(sc) {
 
         <!-- 1 Vieh (Mastvieh) -->
         <div class="tkonto${(exp7["1 Vieh"] || []).length ? " bk-konto" : ""}" data-konto="1 Vieh">
-          <div class="tkonto-head"><span>SOLL (+)</span><span>1 Vieh</span><span>HABEN (−)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>1 Vieh</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">
@@ -3739,7 +3739,7 @@ function renderModule7(sc) {
 
         <!-- 1 Vorräte -->
         <div class="tkonto${(exp7["1 Vorräte"] || []).length ? " bk-konto" : ""}" data-konto="1 Vorräte">
-          <div class="tkonto-head"><span>SOLL (+)</span><span>1 Vorräte</span><span>HABEN (−)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>1 Vorräte</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">
@@ -3761,7 +3761,7 @@ function renderModule7(sc) {
 
         <!-- 2 Kassa -->
         <div class="tkonto${(exp7["2 Kassa"] || []).length ? " bk-konto" : ""}" data-konto="2 Kassa">
-          <div class="tkonto-head"><span>SOLL (+)</span><span>2 Kassa</span><span>HABEN (−)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>2 Kassa</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">
@@ -3783,7 +3783,7 @@ function renderModule7(sc) {
 
         <!-- 2 Bank -->
         <div class="tkonto${(exp7["2 Bank"] || []).length ? " bk-konto" : ""}" data-konto="2 Bank">
-          <div class="tkonto-head"><span>SOLL (+)</span><span>2 Bank</span><span>HABEN (−)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>2 Bank</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">
@@ -3805,7 +3805,7 @@ function renderModule7(sc) {
 
         <!-- 2 Forderungen -->
         <div class="tkonto${(exp7["2 Forderungen"] || []).length ? " bk-konto" : ""}" data-konto="2 Forderungen">
-          <div class="tkonto-head"><span>SOLL (+)</span><span>2 Forderungen</span><span>HABEN (−)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>2 Forderungen</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">
@@ -3827,7 +3827,7 @@ function renderModule7(sc) {
 
         <!-- 3 Verbindlichkeiten -->
         <div class="tkonto${(exp7["3 Verbindlichkeiten"] || []).length ? " bk-konto" : ""}" data-konto="3 Verbindlichkeiten">
-          <div class="tkonto-head"><span>SOLL (−)</span><span>3 Verbindlichkeiten</span><span>HABEN (+)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>3 Verbindlichkeiten</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">
@@ -3850,7 +3850,7 @@ function renderModule7(sc) {
       <!-- 5A: ERFOLGSKONTEN (4, 5-7, 8) & 9 PRIVAT – im selben Raster wie die Bestandskonten (Martin 14.12.) -->
         <!-- 4 Betriebserträge -->
         <div class="tkonto${(exp7["4 Betriebserträge"] || []).length ? " bk-konto" : ""}" data-konto="4 Betriebserträge">
-          <div class="tkonto-head"><span>SOLL (−)</span><span>4 Betriebserträge</span><span>HABEN (+)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>4 Betriebserträge</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">${m7bk("4 Betriebserträge", "s")}</div>
@@ -3867,7 +3867,7 @@ function renderModule7(sc) {
 
         <!-- 5-7 Betriebsaufwand -->
         <div class="tkonto${(exp7["5-7 Betriebsaufwand"] || []).length ? " bk-konto" : ""}" data-konto="5-7 Betriebsaufwand">
-          <div class="tkonto-head"><span>SOLL (+)</span><span>5–7 Betriebsaufwand</span><span>HABEN (−)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>5–7 Betriebsaufwand</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">${m7bk("5-7 Betriebsaufwand", "s")}</div>
@@ -3884,7 +3884,7 @@ function renderModule7(sc) {
 
         <!-- 8 Finanzerträge und Finanzaufwände -->
         <div class="tkonto${(exp7["8 Finanzerträge und Finanzaufwände"] || []).length ? " bk-konto" : ""}" data-konto="8 Finanzerträge und Finanzaufwände">
-          <div class="tkonto-head"><span>SOLL (Aufwand)</span><span>8 Finanzerträge und Finanzaufwände</span><span>HABEN (Ertrag)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>8 Finanzerträge und Finanzaufwände</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">${m7bk("8 Finanzerträge und Finanzaufwände", "s")}</div>
@@ -3901,7 +3901,7 @@ function renderModule7(sc) {
 
         <!-- 9 Privat -->
         <div class="tkonto${(exp7["9 Privat"] || []).length ? " bk-konto" : ""}" data-konto="9 Privat">
-          <div class="tkonto-head"><span>SOLL (+)</span><span>9 Privat</span><span>HABEN (−)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>9 Privat</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">${m7bk("9 Privat", "s")}</div>
@@ -3931,7 +3931,7 @@ function renderModule7(sc) {
       <div class="tkonto-grid">
         <!-- 9 GuV -->
         <div class="tkonto">
-          <div class="tkonto-head"><span>SOLL (Aufwand)</span><span>9 GuV-Konto</span><span>HABEN (Ertrag)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>9 GuV-Konto</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">
@@ -3953,7 +3953,7 @@ function renderModule7(sc) {
 
         <!-- 9 Eigenkapital -->
         <div class="tkonto">
-          <div class="tkonto-head"><span>SOLL (−)</span><span>9 Eigenkapital</span><span>HABEN (+)</span></div>
+          <div class="tkonto-head"><span>SOLL</span><span>9 Eigenkapital</span><span>HABEN</span></div>
           <div class="tkonto-body">
             <div class="tkonto-side">
               <div class="tkonto-entries">
@@ -3980,7 +3980,7 @@ function renderModule7(sc) {
         <strong>Finale Probe:</strong> Übertrage alle ermittelten Endbestände der <strong>9 aktiven Bestandskonten</strong> (ins <strong>Soll</strong>) und der <strong>2 passiven Bestandskonten</strong> inklusive <strong>9 Eigenkapital</strong> (ins <strong>Haben</strong>) in das <strong>9 SBK</strong>. Wenn <strong>Summe Soll = Summe Haben</strong> ist, geht dein Gesamtbeispiel restlos auf!
       </div>
       <div class="tkonto" style="margin-bottom:8px;">
-        <div class="tkonto-head"><span>SOLL (Aktiva / Endbestände)</span><span>9 Schlussbilanzkonto (9 SBK)</span><span>HABEN (Passiva / Endbestände)</span></div>
+        <div class="tkonto-head"><span>SOLL</span><span>9 Schlussbilanzkonto (9 SBK)</span><span>HABEN</span></div>
         ${sbkRowsHtml}
         ${m7SumFooter("m7_sbk_asum", "m7_sbk_psum", sbkSollSum)}
       </div>
