@@ -831,6 +831,19 @@
   #workspace .m2-grid .tkonto-head > span { font-size: 6pt !important; }
   #workspace .m2-grid .tkonto-side > div { font-size: 5.5pt !important; margin-bottom: 0 !important; }
 }
+
+/* v4.4: Modul 4 im Druck kompakter (Ziel: 1 A4-Seite) */
+@media print {
+  .m4-card .m4-rules { font-size: 6.4pt !important; line-height: 1.2 !important; padding: 1.5mm 2.5mm !important; margin-bottom: 1.5mm !important; column-count: 2; column-gap: 5mm; }
+  .m4-card .m4-calc td, .m4-card .m4-calc th { padding-top: 0 !important; padding-bottom: 0 !important; height: 6mm; line-height: 1.15; }
+  .m4-card .m4-calc td br { display: none; }
+  .m4-card .m4-calc td span { margin-left: 2mm; font-size: 7pt !important; white-space: nowrap; }
+  .m4-card .m4-calc td strong { white-space: nowrap; }
+  .m4-card .m4-rules-hide { display: none !important; }
+  .m4-card .m4-calc { margin-bottom: 1.5mm !important; }
+  .m4-card h3 { margin: 2.5mm 0 1mm !important; }
+  .m4-card .bk-grid { grid-template-columns: repeat(4, 1fr) !important; column-gap: 2mm !important; row-gap: 2mm !important; }
+}
 </style>
 </head>
 <body>
@@ -2291,9 +2304,9 @@ function renderModule4(sc) {
       ${bkHtml4}`;
 
   return `
-    <div class="card">
+    <div class="card m4-card">
       <h2 class="section-title">Modul 4: Jahresabschluss Teil 1 – AfA berechnen &amp; Mehr-/Minderwerte verbuchen</h2>
-      <div class="info-box">
+      <div class="info-box m4-rules${state.level >= 2 ? " m4-rules-hide" : ""}">
         <strong>Rechen- &amp; Buchungsregeln zum 31.12.:</strong><br>
         1. <strong>Lineare AfA &amp; Anschaffungsdatum (Halbjahres-AfA):</strong><br>
         &nbsp;&nbsp;• <strong>Jahres-AfA = Anschaffungswert ÷ Nutzungsdauer (Jahre)</strong>.<br>
@@ -2307,7 +2320,7 @@ function renderModule4(sc) {
       </div>
 
       <h3 style="margin:8px 0 6px; color:var(--primary);">1. Lineare Abschreibung (AfA) berechnen (Fälle 1–3)</h3>
-      <table>
+      <table class="m4-calc">
         <thead>
           <tr>
             <th style="width:7%;">Nr.</th>
@@ -2327,7 +2340,7 @@ function renderModule4(sc) {
       </table>
 
       <h3 style="margin:16px 0 6px; color:var(--primary);">2. Mehr- und Minderwerte bei Vieh &amp; Vorräten ermitteln (Fälle 4–8)</h3>
-      <table>
+      <table class="m4-calc">
         <thead>
           <tr>
             <th style="width:7%;">Nr.</th>
