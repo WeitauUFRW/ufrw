@@ -1930,12 +1930,12 @@ function renderModule2(sc) {
 
   return `
     <div class="card">
-      <h2 class="section-title">Modul 2: Von der Eröffnungsbilanz zum 9 EBK &amp; den Bestandskonten – ${sc.betrieb}</h2>
+      <h2 class="section-title">Modul 2: Von der Eröffnungsbilanz zum ${state.level === 1 ? "9 EBK" : "Eröffnungsbilanzkonto"} &amp; den Bestandskonten – ${sc.betrieb}</h2>
       <div class="info-box">
         <strong>Arbeitsauftrag:</strong><br>
         1. Lies die gegebene <strong>Eröffnungsbilanz zum 01.01.</strong> genau durch.<br>
-        2. Übertrage alle Bilanzposten spiegelbildlich in das <strong>9 Eröffnungsbilanzkonto (9 EBK)</strong> (Passiva im SOLL, Aktiva im HABEN – wähle jeweils das Konto aus dem Dropdown und trage den Betrag ein).<br>
-        3. Benenne anschließend oben im Kontenkopf jedes <strong>Bestandskonto</strong> über das Dropdown und trage darunter den <strong>Anfangsbestand (AB / Gegenkonto 9 EBK)</strong> entweder auf der <strong>SOLL-</strong> oder auf der <strong>HABEN-Seite</strong> ein (die jeweils andere Seite bleibt leer bzw. 0,00)!
+        2. Übertrage alle Bilanzposten spiegelbildlich in das <strong>${state.level === 1 ? "9 Eröffnungsbilanzkonto (9 EBK)" : "Eröffnungsbilanzkonto"}</strong>${state.level === 1 ? "" : " und benenne es oben über das Dropdown"} (Passiva im SOLL, Aktiva im HABEN – wähle jeweils das Konto aus dem Dropdown und trage den Betrag ein).<br>
+        3. Benenne anschließend oben im Kontenkopf jedes <strong>Bestandskonto</strong> über das Dropdown und trage darunter den <strong>Anfangsbestand (AB${state.level === 1 ? " / Gegenkonto 9 EBK" : ""})</strong> entweder auf der <strong>SOLL-</strong> oder auf der <strong>HABEN-Seite</strong> ein (die jeweils andere Seite bleibt leer bzw. 0,00)!
       </div>
 
       <!-- TEIL 1: GEGEBENE BILANZ -->
@@ -1961,9 +1961,9 @@ function renderModule2(sc) {
       </table>
 
       <!-- TEIL 2: 9 ERÖFFNUNGSBILANZKONTO BEFÜLLEN -->
-      <h3 style="margin:14px 0 6px; color:var(--primary);">2. Eröffnungsbilanzkonto (9 EBK) erstellen &amp; befüllen</h3>
+      <h3 style="margin:14px 0 6px; color:var(--primary);">2. ${state.level === 1 ? "Eröffnungsbilanzkonto (9 EBK) erstellen" : "Eröffnungsbilanzkonto benennen"} &amp; befüllen</h3>
       <div class="tkonto" style="margin-bottom:16px;">
-        <div class="tkonto-head"><span>SOLL (Passivposten der Bilanz)</span><span>9 Eröffnungsbilanzkonto (9 EBK)</span><span>HABEN (Aktivposten der Bilanz)</span></div>
+        <div class="tkonto-head" style="align-items:center; gap:8px;"><span>SOLL (Passivposten der Bilanz)</span>${state.level === 1 ? `<span>9 Eröffnungsbilanzkonto (9 EBK)</span>` : `<div style="flex:0 1 240px; min-width:150px;"><select id="m2_ebk_name" data-type="acc" data-exp="9 EBK" aria-label="Name des Kontos"><option value="">-- Konto wählen --</option>${KONTEN_ALLE.map(k => `<option value="${k}">${k}</option>`).join("")}</select><div class="sol-hint">Lösung: 9 EBK</div></div>`}<span>HABEN (Aktivposten der Bilanz)</span></div>
         ${ebkRowsHtml}
         <div style="display:grid; grid-template-columns:1fr 1fr; border-top:2px solid var(--primary); background:var(--th-bg);">
           <div style="padding:6px; border-right:2px solid var(--primary); font-weight:700;">Summe Soll: ${moneyInput("m2_ebk_ssum", summeBilanz)}</div>
@@ -1983,11 +1983,11 @@ function renderModule2(sc) {
             </div>
             <div class="tkonto-body">
               <div class="tkonto-side">
-                <div style="font-size:0.76rem; color:var(--muted); margin-bottom:3px;">AB (9 EBK):</div>
+                <div style="font-size:0.76rem; color:var(--muted); margin-bottom:3px;">${state.level === 1 ? "AB (9 EBK):" : "AB:"}</div>
                 ${moneyInput(`m2_bk_a_soll_${idx}`, a.betrag)}
               </div>
               <div class="tkonto-side">
-                <div style="font-size:0.76rem; color:var(--muted); margin-bottom:3px;">AB (9 EBK):</div>
+                <div style="font-size:0.76rem; color:var(--muted); margin-bottom:3px;">${state.level === 1 ? "AB (9 EBK):" : "AB:"}</div>
                 ${moneyInput(`m2_bk_a_haben_${idx}`, 0)}
               </div>
             </div>
@@ -2003,11 +2003,11 @@ function renderModule2(sc) {
             </div>
             <div class="tkonto-body">
               <div class="tkonto-side">
-                <div style="font-size:0.76rem; color:var(--muted); margin-bottom:3px;">AB (9 EBK):</div>
+                <div style="font-size:0.76rem; color:var(--muted); margin-bottom:3px;">${state.level === 1 ? "AB (9 EBK):" : "AB:"}</div>
                 ${moneyInput(`m2_bk_p_soll_${idx}`, 0)}
               </div>
               <div class="tkonto-side">
-                <div style="font-size:0.76rem; color:var(--muted); margin-bottom:3px;">AB (9 EBK):</div>
+                <div style="font-size:0.76rem; color:var(--muted); margin-bottom:3px;">${state.level === 1 ? "AB (9 EBK):" : "AB:"}</div>
                 ${moneyInput(`m2_bk_p_haben_${idx}`, p.betrag)}
               </div>
             </div>
