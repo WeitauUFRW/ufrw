@@ -822,6 +822,15 @@
   .m1-bil input, .m1-bil select { height: 5.4mm !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
   .m1-inv, .m1-bil { margin-top: 2mm !important; margin-bottom: 2mm !important; }
 }
+
+/* v4.4: Modul 2 im Druck auf 1 A4-Seite: Bestandskonten 4 nebeneinander */
+@media print {
+  #workspace .m2-grid { grid-template-columns: repeat(4, 1fr) !important; row-gap: 2mm !important; column-gap: 2.5mm !important; }
+  #workspace .m2-grid .tkonto-head { padding: 0.5mm 1.5mm !important; gap: 1mm !important; }
+  #workspace .m2-grid .tkonto-head > div { min-width: 0 !important; }
+  #workspace .m2-grid .tkonto-head > span { font-size: 6pt !important; }
+  #workspace .m2-grid .tkonto-side > div { font-size: 5.5pt !important; margin-bottom: 0 !important; }
+}
 </style>
 </head>
 <body>
@@ -1964,7 +1973,7 @@ function renderModule2(sc) {
 
       <!-- TEIL 3: ALLE BESTANDSKONTEN ERÖFFNEN & BEFÜLLEN -->
       <h3 style="margin:14px 0 6px; color:var(--primary);">3. Einzelne Bestandskonten benennen &amp; befüllen (Anfangsbestand im Soll ODER Haben eintragen)</h3>
-      <div class="tkonto-grid">
+      <div class="tkonto-grid m2-grid">
         ${aktivaItems.map((a, idx) => `
           <div class="tkonto">
             <div class="tkonto-head" style="align-items:center; gap:8px;">
