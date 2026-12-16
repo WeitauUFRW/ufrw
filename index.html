@@ -814,6 +814,14 @@
     }
     .page-break { page-break-before: always; }
   }
+
+/* v4.4: Modul 1 im Druck sicher auf 1 A4-Seite (auch mit Kopf-/Fußzeilen des Browsers) */
+@media print {
+  .m1-inv th, .m1-inv td { padding-top: 0 !important; padding-bottom: 0 !important; height: 4.8mm; line-height: 1.1; font-size: 8.5pt; }
+  .m1-bil td, .m1-bil th { padding-top: 0 !important; padding-bottom: 0 !important; height: 6mm; }
+  .m1-bil input, .m1-bil select { height: 5.4mm !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+  .m1-inv, .m1-bil { margin-top: 2mm !important; margin-bottom: 2mm !important; }
+}
 </style>
 </head>
 <body>
@@ -1782,7 +1790,7 @@ function renderModule1(sc) {
       <div class="info-box">
         <strong>Arbeitsauftrag:</strong> Ordne die <strong>${filteredInventar.length} einzelnen Inventurpositionen</strong> selbstständig den richtigen Bestandskonten nach dem landwirtschaftlichen Kontenrahmen (RAK-L) zu, addiere zusammengehörige Bestände und berechne das <strong>9 Eigenkapital</strong> (Vermögen minus Fremdkapital).
       </div>
-      <table>
+      <table class="m1-inv">
         <thead><tr><th style="width:7%;">Pos.</th><th>Einzelne Inventurposition laut Bestandsaufnahme (01.01.)</th><th style="text-align:right;">Betrag in €</th></tr></thead>
         <tbody>
           ${filteredInventar.map((item, i) => `
@@ -1795,7 +1803,7 @@ function renderModule1(sc) {
         </tbody>
       </table>
 
-      <table style="table-layout:fixed; width:100%;">
+      <table class="m1-bil" style="table-layout:fixed; width:100%;">
         <thead>
           <tr>
             <th style="width:32%;">AKTIVA (Vermögen)</th>
