@@ -1908,7 +1908,7 @@ function renderWorkspace() {
   } else if (state.module === 6) {
     ws.innerHTML = renderModule6(sc);
   } else if (state.module === 7) {
-    ws.innerHTML = renderModule7(sc);
+    ws.innerHTML = state.seed >= M7V_MIN_SEED ? renderModule7V(sc) : renderModule7(sc);
   } else if (state.module === 9) {
     ws.innerHTML = renderModule9();
     document.getElementById("sprintFrame").srcdoc = SPRINT_HTML;
@@ -4183,6 +4183,428 @@ function renderModule7(sc) {
   `;
 }
 
+// === 18.12.: MODUL 7 VARIABEL – nur für 5-stellige Beispielnummern (≥ 10000) ===
+// Alle bisherigen (4-stelligen) Nummern laufen unverändert über renderModule7 → Ausdrucke, QR-Codes und Fingerabdrücke bleiben gleich.
+// Hier wechseln Inventurposten, die 9 Geschäftsfälle (aus Pools), die Abschlussfälle (AfA, Mehr-/Minderwerte bei Vorräten
+// und Mastvieh, selbsterzeugt/zugekauft) und das Ergebnis (meist Gewinn, manchmal Verlust).
+const M7V_MIN_SEED = 10000;
+function m7vSeed() { return M7V_MIN_SEED + Math.floor(Math.random() * 90000); }
+function renderModule7V(sc) {
+  const rng = createRng(state.seed + 7700);
+  const R = (a, b, s) => randInt(rng, a, b, s);
+  const P = arr => pick(rng, arr);
+  const shuffle = arr => arr.rsort(() => rng() - 0.5);
+
+  // === SCHRITT 1: INVENTUR ===
+  const haW = (R(80, 180, 1) / 10).toLocaleString("de-AT"), haF = (R(20, 80, 1) / 10).toLocaleString("de-AT");
+  const grund1 = R(80000, 140000, 5000), grund2 = R(20000, 50000, 5000);
+  const geb1T = P(["Wirtschafts- und Laufstallgebäude", "Rinderstall mit Futtertisch", "Milchviehstall mit Melkstand"]);
+  const geb2T = P(["Maschinen- und Bergehalle", "Heulager mit Remise", "Werkstatt und Garage"]);
+  const geb1 = R(140000, 230000, 10000), geb2 = R(25000, 60000, 5000);
+  const ps = R(80, 140, 5);
+  const masch2T = P(["Scheibenmähwerk & Schwader", "Ladewagen", "Kreiselheuer und Schwader", "Güllefass mit Schleppschuh"]);
+  const masch1 = R(45000, 85000, 5000), masch2 = R(9000, 22000, 1000);
+  const nKuh = R(12, 30, 1), nKalb = R(3, 8, 1);
+  const vieh1 = nKuh * R(1100, 1500, 100), vieh2 = nKalb * R(1000, 1400, 100);
+  const mast = P([
+    { pos: R(8, 16, 1) + " Mastschweine aus eigener Ferkelaufzucht", name: "Mastschweine (eigene Ferkelaufzucht)", art: "selbsterzeugt", betrag: R(3000, 6000, 500), verkauf: "Mastschweinen" },
+    { pos: R(4, 8, 1) + " Maststiere aus eigener Nachzucht", name: "Maststiere (eigene Nachzucht)", art: "selbsterzeugt", betrag: R(6000, 11000, 500), verkauf: "Maststieren" },
+    { pos: R(10, 20, 1) + " zugekaufte Mastferkel", name: "zugekaufte Mastferkel", art: "zukauf", betrag: R(2500, 5000, 500), verkauf: "Mastschweinen" },
+    { pos: R(200, 400, 50) + " zugekaufte Masthühner", name: "zugekaufte Masthühner", art: "zukauf", betrag: R(1500, 3000, 100), verkauf: "Masthühnern" }
+  ]);
+  const vorS = P([
+    { pos: "Grassilage und Heu (selbsterzeugtes Grundfutter)", name: "Grassilage und Heu" },
+    { pos: "Futtergetreide aus eigener Ernte", name: "Futtergetreide (eigene Ernte)" },
+    { pos: "Ofenfertiges Brennholz aus dem eigenen Wald", name: "Brennholz (eigener Wald)" }
+  ]);
+  const vorZ = P([
+    { pos: "Kraftfutter- und Mineralfuttervorrat (Zukaufsware)", name: "Kraftfutter (Zukauf)" },
+    { pos: "Diesel- und Schmierstoffvorrat im Hoftank (Zukaufsware)", name: "Dieselvorrat (Zukauf)" },
+    { pos: "Mineraldünger- und Saatgutlager (Zukaufsware)", name: "Dünger und Saatgut (Zukauf)" }
+  ]);
+  const vor1 = R(8000, 15000, 500), vor2 = R(2000, 5000, 500);
+  let kassaStart = R(1200, 3000, 100);
+  let bankStart = R(12000, 26000, 1000);
+  const fordStart = R(3000, 7000, 500);
+  const verb1 = R(110000, 190000, 10000), verb2 = R(3000, 7000, 500);
+
+  // === SCHRITT 3: 9 GESCHÄFTSFÄLLE AUS POOLS ===
+  const G = (text, beleg, soll, haben, betrag, tag) => ({ text, beleg, soll, haben, betrag, tag });
+  const anlagen = [
+    () => G(`Kauf eines neuen ${P(["Ladewagens", "Kreiselheuers", "Güllefasses", "Mähwerks"])} auf Ziel (Eingangsrechnung Landmaschinenhändler)`, "ER", "0 Maschinen", "3 Verbindlichkeiten", R(8000, 18000, 500)),
+    () => G(`Kauf eines gebrauchten ${P(["Hofladers", "Kippers", "Schwaders"])} per Banküberweisung`, "B", "0 Maschinen", "2 Bank", R(5000, 12000, 500)),
+    () => G("Zukauf von trächtigen Zuchtkalbinnen per Banküberweisung", "B", "0 Zuchtvieh", "2 Bank", R(3000, 6000, 500)),
+    () => G("Zukauf von Zuchtkalbinnen auf Ziel (Rechnung Viehhandel)", "ER", "0 Zuchtvieh", "3 Verbindlichkeiten", R(4000, 8000, 500)),
+    () => G(`${P(["Zubau eines Kälberstalls", "Umbau der Bergehalle", "Errichtung eines Fahrsilos"])} auf Ziel (Baurechnung)`, "ER", "0 Gebäude", "3 Verbindlichkeiten", R(10000, 24000, 1000)),
+    () => G("Kauf einer angrenzenden Wiesenparzelle per Banküberweisung", "B", "0 Grund und Boden", "2 Bank", R(8000, 16000, 1000))
+  ];
+  const ertragHaupt = P([
+    G("Molkerei überweist das Milchgeld auf das betriebliche Girokonto", "B", "2 Bank", "4 Betriebserträge", 0),
+    G("Verkauf von Getreide an das Lagerhaus, Bezahlung per Banküberweisung", "B", "2 Bank", "4 Betriebserträge", 0),
+    G(`Verkauf von ${mast.verkauf} an den Viehhändler, Bezahlung per Banküberweisung`, "B", "2 Bank", "4 Betriebserträge", 0)
+  ]);
+  const ertrag2Pool = [
+    () => G("Verkauf von Sägerundholz an das Sägewerk auf Ziel (Ausgangsrechnung)", "AR", "2 Forderungen", "4 Betriebserträge", R(3000, 7000, 500)),
+    () => G("Ab-Hof-Verkauf von Eiern und Kartoffeln gegen Barzahlung", "K", "2 Kassa", "4 Betriebserträge", R(400, 1200, 100)),
+    () => G("Verkauf von Brennholz an einen Nachbarn auf Rechnung (Ausgangsrechnung)", "AR", "2 Forderungen", "4 Betriebserträge", R(800, 2500, 100))
+  ];
+  const aufwandPool = [
+    () => G("Banküberweisung für die Kraftfutterlieferung des Lagerhauses", "B", "5-7 Betriebsaufwand", "2 Bank", R(4000, 9000, 500), "auf"),
+    () => G("Eingangsrechnung des Tierarztes für die Bestandsbetreuung (Zahlung auf Ziel)", "ER", "5-7 Betriebsaufwand", "3 Verbindlichkeiten", R(600, 1600, 100), "auf"),
+    () => G("Barzahlung für Diesel an der Lagerhaus-Tankstelle", "K", "5-7 Betriebsaufwand", "2 Kassa", R(200, 600, 50), "auf"),
+    () => G("Banküberweisung für Dünger und Saatgut", "B", "5-7 Betriebsaufwand", "2 Bank", R(2000, 5000, 500), "auf"),
+    () => G("Banküberweisung für die Reparatur des Traktors (Werkstattrechnung)", "B", "5-7 Betriebsaufwand", "2 Bank", R(1200, 3500, 100), "auf"),
+    () => G("Zukauf von Mastferkeln per Banküberweisung", "B", "5-7 Betriebsaufwand", "2 Bank", R(1500, 3500, 100), "auf")
+  ];
+  const verbPool = [
+    () => G("Tilgung des Investitionskredits durch Bankabbuchung", "B", "3 Verbindlichkeiten", "2 Bank", R(4000, 9000, 1000)),
+    () => G("Wir bezahlen die offene Lagerhaus-Rechnung aus dem Vorjahr per Banküberweisung", "B", "3 Verbindlichkeiten", "2 Bank", verb2)
+  ];
+  const zinsAufw = G("Bank bucht fällige Kreditzinsen vom Girokonto ab", "B", "8 Finanzerträge und Finanzaufwände", "2 Bank", R(700, 1800, 50));
+  const privPool = [
+    () => G("Betriebsleiter entnimmt Bargeld aus der Hofkassa für den privaten Haushalt", "K", "9 Privat", "2 Kassa", R(500, 1200, 100)),
+    () => G("Privatentnahme vom betrieblichen Girokonto (Überweisung auf das Privatkonto)", "B", "9 Privat", "2 Bank", R(1000, 3000, 100))
+  ];
+  const extraPoolFor = (pe, aufIdx, aIdx) => [
+    () => G("Bank schreibt Habenzinsen auf dem betrieblichen Girokonto gut", "B", "2 Bank", "8 Finanzerträge und Finanzaufwände", R(100, Math.max(100, Math.min(500, zinsAufw.betrag - 200)), 50)),
+    () => G("Privateinlage des Betriebsleiters auf das betriebliche Girokonto", "B", "2 Bank", "9 Privat", R(300, Math.max(300, pe.betrag - 200), 100)),
+    () => G("Kunde überweist eine offene Rechnung auf unser Bankkonto", "B", "2 Bank", "2 Forderungen", R(1000, Math.min(3000, fordStart), 500)),
+    () => aufwandPool[aufIdx[1]](),
+    () => anlagen[aIdx[1]]()
+  ];
+  // === ABSCHLUSSFÄLLE ===
+  const abs = [];
+  const afaMasch = R(4000, 8000, 500);
+  if (rng() < 0.75) abs.push({ text: "Lineare AfA der Wirtschaftsgebäude", soll: "5-7 Betriebsaufwand", haben: "0 Gebäude", betrag: R(4500, 8000, 500) });
+  abs.push({ text: "Lineare AfA der Maschinen und Geräte", soll: "5-7 Betriebsaufwand", haben: "0 Maschinen", betrag: afaMasch });
+  const mmKand = [
+    { name: vorS.name, art: "selbsterzeugt", konto: "1 Vorräte", buch: vor1 },
+    { name: vorZ.name, art: "zukauf", konto: "1 Vorräte", buch: vor2 },
+    { name: mast.name, art: mast.art, konto: "1 Vieh", buch: mast.betrag }
+  ];
+  const mmIdx = shuffle([0, 1, 2]).slice(0, rng() < 0.5 ? 1 : 2);
+  if (abs.length === 1 && mmIdx.length === 1) mmIdx.push([0, 1, 2].find(i => !mmIdx.includes(i)));
+  mmIdx.sort((a, b) => a - b).forEach(i => {
+    const k = mmKand[i];
+    const max = Math.max(300, Math.min(2000, Math.floor(k.buch * 0.3 / 100) * 100));
+    const diff = (rng() < 0.5 ? 1 : -1) * R(200, max, 100);
+    const gk = k.art === "selbsterzeugt" ? "4 Betriebserträge" : "5-7 Betriebsaufwand";
+    abs.push({ mm: true, name: k.name, art: k.art, buch: k.buch, inv: k.buch + diff, betrag: Math.abs(diff),
+      soll: diff > 0 ? k.konto : gk, haben: diff > 0 ? gk : k.konto });
+  });
+
+  // Druck: Schritt 4 muss auf eine A4-Seite passen (wie bisher). Zeilen je Konto = Anzahl Buchungen;
+  // im Raster (3 Konten nebeneinander) zählt je Reihe das höchste Konto. Bisherige Beispiele: 17 Zeilen = passt.
+  const KT_ORDER = ["0 Grund und Boden", "0 Gebäude", "0 Maschinen", "0 Zuchtvieh", "1 Vieh", "1 Vorräte", "2 Kassa", "2 Bank", "2 Forderungen",
+    "3 Verbindlichkeiten", "4 Betriebserträge", "5-7 Betriebsaufwand", "8 Finanzerträge und Finanzaufwände", "9 Privat"];
+  const druckZeilen = list => {
+    const n = {}; list.forEach(c => { n[c.soll] = (n[c.soll] || 0) + 1; n[c.haben] = (n[c.haben] || 0) + 1; });
+    const h = (k, i) => (n[k] || 0) + (i < 10 ? 1 : 0); // Bestandskonten haben zusätzlich die AB-Zeile
+    let z = 0; for (let i = 0; i < KT_ORDER.length; i += 3) z += Math.max(...KT_ORDER.slice(i, i + 3).map((k, j) => h(k, i + j)));
+    return z;
+  };
+  // Fälle ziehen; passt Schritt 4 nicht auf eine Seite, neu ziehen (max. 60 Versuche, sonst der kürzeste)
+  const paare = [];
+  for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) paare.push([i, j]);
+  let gfAuswahl = null, bestZ = Infinity;
+  for (let versuch = 0; versuch < 60 && bestZ > 17; versuch++) {
+    const aIdx = shuffle(anlagen.map((_, i) => i));
+    const aufIdx = shuffle(aufwandPool.map((_, i) => i));
+    const pe = P(privPool)();
+    const kern = [anlagen[aIdx[0]](), ertragHaupt, P(ertrag2Pool)(), aufwandPool[aufIdx[0]](), P(verbPool)(), zinsAufw, pe];
+    const xp = extraPoolFor(pe, aufIdx, aIdx);
+    const [i, j] = P(paare);
+    const kand = [...kern, xp[i](), xp[j]()];
+    const z = druckZeilen([...kand, ...abs]);
+    if (z < bestZ) { bestZ = z; gfAuswahl = kand; }
+  }
+  const gfs = shuffle(gfAuswahl);
+
+  // === ERGEBNIS STEUERN: meist Gewinn, ca. jedes 5. Beispiel Verlust ===
+  const allC = () => [...gfs, ...abs];
+  const net = acc => allC().reduce((t, c) => t + (c.soll === acc ? c.betrag : 0) - (c.haben === acc ? c.betrag : 0), 0);
+  const verlustJahr = rng() < 0.2;
+  const target = verlustJahr ? -R(1000, 5000, 100) : R(2000, 14000, 100);
+  // Gewinn = −net(4) − net(5-7) − net(8); Hauptertrag so wählen, dass das Ziel herauskommt
+  ertragHaupt.betrag = Math.max(4000, Math.round((target + net("5-7 Betriebsaufwand") + net("8 Finanzerträge und Finanzaufwände") + net("4 Betriebserträge")) / 100) * 100);
+
+  // Kassa und Bank dürfen nie ins Minus
+  const minLauf = (acc, start) => { let b = start, m = start; gfs.forEach(c => { if (c.soll === acc) b += c.betrag; if (c.haben === acc) b -= c.betrag; m = Math.min(m, b); }); return m; };
+  const mk = minLauf("2 Kassa", kassaStart); if (mk < 200) kassaStart += Math.ceil((200 - mk) / 100) * 100;
+  const mb = minLauf("2 Bank", bankStart); if (mb < 1000) bankStart += Math.ceil((1000 - mb) / 1000) * 1000;
+
+  const cases7 = [...gfs, ...abs].map(c => ({ soll: c.soll, haben: c.haben, betrag: c.betrag }));
+  const nGF = gfs.length, nAll = cases7.length;
+  const exp7 = bkBuildExpected(cases7);
+  BK = { module: 7, exp: exp7, konten: Object.keys(exp7), mm: abs.map((c, i) => c.mm ? nGF + i + 1 : 0).filter(Boolean) };
+
+  // === BILANZ / KONTEN ===
+  const grundStart = grund1 + grund2, gebStart = geb1 + geb2, maschStart = masch1 + masch2, viehStart = vieh1 + vieh2, vorStart = vor1 + vor2, verbStart = verb1 + verb2;
+  const mastStart = mast.betrag;
+  const aktivaStartSum = grundStart + gebStart + maschStart + viehStart + mastStart + vorStart + kassaStart + bankStart + fordStart;
+  const ekStart = aktivaStartSum - verbStart;
+  const inventurPostenM7 = [
+    { pos: `Landwirtschaftliche Nutzflächen (Wiesen & Weiden, ${haW} ha)`, betrag: grund1 },
+    { pos: `Eigenwald (${haF} ha)`, betrag: grund2 },
+    { pos: geb1T, betrag: geb1 },
+    { pos: geb2T, betrag: geb2 },
+    { pos: `Allrad-Traktor (${ps} PS)`, betrag: masch1 },
+    { pos: masch2T, betrag: masch2 },
+    { pos: `${nKuh} Milchkühe (Fleckvieh)`, betrag: vieh1 },
+    { pos: `${nKalb} trächtige Zuchtkalbinnen`, betrag: vieh2 },
+    { pos: mast.pos + " (Mastvieh)", betrag: mastStart },
+    { pos: vorS.pos, betrag: vor1 },
+    { pos: vorZ.pos, betrag: vor2 },
+    { pos: "Bargeld in der Hofkassa", betrag: kassaStart },
+    { pos: "Guthaben auf dem betrieblichen Girokonto (Raiffeisen)", betrag: bankStart },
+    { pos: P(["Offene Milchgeldforderung gegenüber der Molkerei", "Offene Rechnung an das Sägewerk (Holzverkauf)"]), betrag: fordStart },
+    { pos: "Langfristiger Investitionskredit (Raiffeisenbank)", betrag: verb1 },
+    { pos: "Offene Lieferantenverbindlichkeit (Lagerhaus)", betrag: verb2 }
+  ];
+  const bilanzAktivaM7 = [
+    { konto: "0 Grund und Boden", betrag: grundStart }, { konto: "0 Gebäude", betrag: gebStart }, { konto: "0 Maschinen", betrag: maschStart },
+    { konto: "0 Zuchtvieh", betrag: viehStart }, { konto: "1 Vieh", betrag: mastStart }, { konto: "1 Vorräte", betrag: vorStart },
+    { konto: "2 Kassa", betrag: kassaStart }, { konto: "2 Bank", betrag: bankStart }, { konto: "2 Forderungen", betrag: fordStart }
+  ];
+  const bilanzPassivaM7 = [{ konto: "3 Verbindlichkeiten", betrag: verbStart }, { konto: "9 Eigenkapital", betrag: ekStart }];
+
+  // T-Konten allgemein: Summen und Saldo aus AB + Buchungen
+  const KT = [
+    { k: "0 Grund und Boden", id: "grund", typ: "a", ab: grundStart }, { k: "0 Gebäude", id: "geb", typ: "a", ab: gebStart },
+    { k: "0 Maschinen", id: "masch", typ: "a", ab: maschStart }, { k: "0 Zuchtvieh", id: "vieh", typ: "a", ab: viehStart },
+    { k: "1 Vieh", id: "mast", typ: "a", ab: mastStart }, { k: "1 Vorräte", id: "vor", typ: "a", ab: vorStart },
+    { k: "2 Kassa", id: "kas", typ: "a", ab: kassaStart }, { k: "2 Bank", id: "bnk", typ: "a", ab: bankStart },
+    { k: "2 Forderungen", id: "ford", typ: "a", ab: fordStart }, { k: "3 Verbindlichkeiten", id: "vrb", typ: "p", ab: verbStart },
+    { k: "4 Betriebserträge", id: "4", typ: "e", t: "4 Betriebserträge" }, { k: "5-7 Betriebsaufwand", id: "57", typ: "e", t: "5–7 Betriebsaufwand" },
+    { k: "8 Finanzerträge und Finanzaufwände", id: "8", typ: "e" }, { k: "9 Privat", id: "priv", typ: "pr" }
+  ].map(a => {
+    const e = exp7[a.k] || [];
+    const S = (a.typ === "a" ? a.ab : 0) + e.filter(x => x.side === "s").reduce((t, x) => t + x.amt, 0);
+    const H = (a.typ === "p" ? a.ab : 0) + e.filter(x => x.side === "h").reduce((t, x) => t + x.amt, 0);
+    return { ...a, S, H, saldo: Math.abs(S - H), saldoSide: S >= H ? "h" : "s", sum: Math.max(S, H) };
+  });
+  const T = k => KT.find(a => a.k === k);
+  const e4 = T("4 Betriebserträge"), e57 = T("5-7 Betriebsaufwand"), e8 = T("8 Finanzerträge und Finanzaufwände"), ePr = T("9 Privat");
+  // Erfolgskonten in die GuV: Saldo im Haben → GuV-Soll
+  const guvS = [], guvH = [];
+  [[e57, "5–7 Betriebsaufwand", "57"], [e8, "8 Finanzerträge und Finanzaufwände", "8"], [e4, "4 Betriebserträge", "4"]].forEach(([a, lbl, id]) => {
+    if (!a.saldo) return;
+    if (a.saldoSide === "h") guvS.push({ lbl, id: "m7_guv_s" + id, amt: a.saldo });
+    else guvH.push({ lbl, id: "m7_guv_h" + id, amt: a.saldo });
+  });
+  const guvSS = guvS.reduce((t, x) => t + x.amt, 0), guvHS = guvH.reduce((t, x) => t + x.amt, 0);
+  const gewinn = guvHS - guvSS; // > 0 Gewinn (Saldo im Soll), < 0 Verlust (Saldo im Haben)
+  const guvSum = Math.max(guvSS, guvHS);
+  // 9 Eigenkapital
+  const ekS = [], ekH = [{ lbl: "AB:", id: "m7_ab_ekStart", amt: ekStart }];
+  if (gewinn > 0) ekH.push({ lbl: "Gewinn (9 GuV)", id: "m7_t_ek_gew", amt: gewinn });
+  if (gewinn < 0) ekS.push({ lbl: "Verlust (9 GuV)", id: "m7_t_ek_verl", amt: -gewinn });
+  if (ePr.saldo) (ePr.saldoSide === "h" ? ekS : ekH).push({ lbl: "9 Privat", id: "m7_t_ek_priv", amt: ePr.saldo });
+  const ekSS = ekS.reduce((t, x) => t + x.amt, 0), ekHS = ekH.reduce((t, x) => t + x.amt, 0);
+  const ekEnd = ekHS - ekSS;
+  const endOf = k => { const a = T(k); return a.saldo; };
+  const sbkAktivaList = bilanzAktivaM7.map(a => ({ konto: a.konto, betrag: endOf(a.konto) }));
+  const sbkPassivaList = [{ konto: "3 Verbindlichkeiten", betrag: endOf("3 Verbindlichkeiten") }, { konto: "9 Eigenkapital", betrag: ekEnd }];
+  const sbkSollSum = sbkAktivaList.reduce((t, a) => t + a.betrag, 0);
+
+  // === HELFER (wie renderModule7) ===
+  const m7bk = (acc, side) => {
+    const n = (exp7[acc] || []).length;
+    const slug = "m7_bk_" + acc.replace(/[^a-z0-9]/gi, "");
+    let h = "";
+    for (let r = 0; r < n; r++) h += bkRow(slug, side, r, nAll);
+    const sol = (exp7[acc] || []).filter(e => e.side === side).sort((a, b) => a.nr - b.nr).map(e => `(${e.nr}) ${fmt(e.amt)}`).join("<br>");
+    if (sol) h += `<div class="sol-hint">Lösung:<br>${sol}</div>`;
+    return h;
+  };
+  function m7AccSelect(id, expected) {
+    const safeExp = expected.replace(/"/g, "&quot;");
+    if (state.level === 3) return `<div><input type="text" id="${id}" data-type="acc" data-exp="${safeExp}" placeholder="Konto..."><div class="sol-hint">Lösung: ${expected || "— (leer lassen)"}</div></div>`;
+    const opts = KONTEN_ALLE.map(k => `<option value="${k}">${k}</option>`).join("");
+    return `<div><select id="${id}" data-type="acc" data-exp="${safeExp}"><option value="">-- Konto wählen --</option>${opts}</select><div class="sol-hint">Lösung: ${expected || "— (leer lassen)"}</div></div>`;
+  }
+  function m7SaldoField(id, expected, labelText = "Saldo:") {
+    if (state.level === 1 && expected === 0) return `<div class="tkonto-row"><span>&nbsp;</span><span>&nbsp;</span></div>`;
+    const lbl = state.level >= 2 ? "Saldo:" : labelText;
+    return `<div class="tkonto-row"><span style="color:var(--muted); font-size:0.78rem;">${lbl}</span>${moneyInput(id, expected)}</div>`;
+  }
+  const m7SumFooter = (idS, idH, v) => `
+      <div class="tkonto-footer">
+        <div class="tkonto-footer-cell"><span>Summe Soll:</span>${moneyInput(idS, v)}</div>
+        <div class="tkonto-footer-cell"><span>Summe Haben:</span>${moneyInput(idH, v)}</div>
+      </div>`;
+  const rowsOf = (list, n) => { let h = ""; for (let i = 0; i < n; i++) { const x = list[i]; h += x ? `<div class="tkonto-row${x.lbl.length > 24 ? " row2" : ""}"><span>${x.lbl}</span>${moneyInput(x.id, x.amt)}</div>` : `<div class="tkonto-row"><span>&nbsp;</span><span>&nbsp;</span></div>`; } return h; };
+
+  // Bilanz, 9 EBK, 9 SBK (gleiche Felder wie bisher)
+  let bilanzRowsHtml = "";
+  for (let i = 0; i < (state.level === 1 ? 9 : 10); i++) {
+    const a = bilanzAktivaM7[i], p = bilanzPassivaM7[i];
+    const aCells = a
+      ? `<td>${state.level === 1 ? `<strong>${a.konto}</strong>` : m7AccSelect(`m7_bil_ak_${i}`, a.konto)}</td><td>${moneyInput(`m7_bil_av_${i}`, a.betrag)}</td>`
+      : `<td>${m7AccSelect(`m7_bil_ak_${i}`, "")}</td><td>${moneyInput(`m7_bil_av_${i}`, 0)}</td>`;
+    const pCells = p
+      ? `<td style="border-left:2.5px solid var(--primary);">${state.level === 1 ? `<strong>${p.konto}</strong>` : m7AccSelect(`m7_bil_pk_${i}`, p.konto)}</td><td>${moneyInput(`m7_bil_pv_${i}`, p.betrag)}</td>`
+      : state.level >= 2
+        ? `<td style="border-left:2.5px solid var(--primary);">${m7AccSelect(`m7_bil_pk_${i}`, "")}</td><td>${moneyInput(`m7_bil_pv_${i}`, 0)}</td>`
+        : `<td style="border-left:2.5px solid var(--primary);">&nbsp;</td><td>&nbsp;</td>`;
+    bilanzRowsHtml += `<tr>${aCells}${pCells}</tr>`;
+  }
+  const hidden = `<div class="tkonto-row" style="visibility:hidden;"><input type="text"><input type="text"></div>`;
+  let ebkRowsHtml = "", sbkRowsHtml = "";
+  for (let i = 0; i < 9; i++) {
+    const p = bilanzPassivaM7[i], a = bilanzAktivaM7[i];
+    const sC = p ? `<div class="tkonto-row">${m7AccSelect(`m7_ebk_sk_${i}`, p.konto)}${moneyInput(`m7_ebk_sv_${i}`, p.betrag)}</div>`
+      : state.level >= 2 ? `<div class="tkonto-row">${m7AccSelect(`m7_ebk_sk_${i}`, "")}${moneyInput(`m7_ebk_sv_${i}`, 0)}</div>` : hidden;
+    const hC = `<div class="tkonto-row">${m7AccSelect(`m7_ebk_hk_${i}`, a.konto)}${moneyInput(`m7_ebk_hv_${i}`, a.betrag)}</div>`;
+    ebkRowsHtml += `<div style="display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid #eef2f6;"><div style="padding:4px 6px; border-right:2px solid var(--primary);">${sC}</div><div style="padding:4px 6px;">${hC}</div></div>`;
+    const sa = sbkAktivaList[i], sp = sbkPassivaList[i];
+    const sS = `<div class="tkonto-row">${m7AccSelect(`m7_sbk_sk_${i}`, sa.konto)}${moneyInput(`m7_sbk_sv_${i}`, sa.betrag)}</div>`;
+    const sH = sp ? `<div class="tkonto-row">${m7AccSelect(`m7_sbk_hk_${i}`, sp.konto)}${moneyInput(`m7_sbk_hv_${i}`, sp.betrag)}</div>`
+      : state.level >= 2 ? `<div class="tkonto-row">${m7AccSelect(`m7_sbk_hk_${i}`, "")}${moneyInput(`m7_sbk_hv_${i}`, 0)}</div>` : hidden;
+    sbkRowsHtml += `<div style="display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid #eef2f6;"><div style="padding:4px 6px; border-right:2px solid var(--primary);">${sS}</div><div style="padding:4px 6px;">${sH}</div></div>`;
+  }
+
+  // Ein T-Konto in Schritt 4
+  const tKonto = a => {
+    const lbl = a.typ === "e" ? "Saldo → 9 GuV:" : a.typ === "pr" ? "Saldo → 9 EK:" : "EB → 9 SBK:";
+    const ab = s => (a.typ === "a" && s === "s") || (a.typ === "p" && s === "h") ? `<div class="tkonto-row"><span>AB:</span>${moneyInput("m7_ab_" + a.id, a.ab)}</div>` : "";
+    const side = s => `<div class="tkonto-side">
+              <div class="tkonto-entries">${ab(s)}${m7bk(a.k, s)}</div>
+              ${m7SaldoField(`m7_t_${a.id}_sal_${s}`, a.saldoSide === s ? a.saldo : 0, lbl)}
+            </div>`;
+    return `
+        <div class="tkonto${(exp7[a.k] || []).length ? " bk-konto" : ""}" data-konto="${a.k}">
+          <div class="tkonto-head"><span>SOLL</span><span>${a.t || a.k}</span><span>HABEN</span></div>
+          <div class="tkonto-body">${side("s")}${side("h")}</div>
+          <div class="bk-msg"></div>
+          ${m7SumFooter(`m7_t_${a.id}_sum_s`, `m7_t_${a.id}_sum_h`, a.sum)}
+        </div>`;
+  };
+  const mmCases = abs.filter(c => c.mm);
+  const nG = Math.max(guvS.length, guvH.length), nE = Math.max(ekS.length, ekH.length);
+
+  return `
+    <div class="card">
+      <h2 class="section-title"><span class="step-badge">SCHRITT 1</span> Inventurdaten zusammenfassen &amp; Eröffnungsbilanz zum 01.01. – ${sc.betrieb}</h2>
+      <div class="info-box">
+        <strong>1. Schritt im Kreislauf der doppelten Buchführung:</strong> Fasse die <strong>16 Inventur-Einzelpositionen</strong> zu allen <strong>11 Bestandskonten</strong> zusammen und erstelle die <strong>Eröffnungsbilanz</strong> zum 01.01. (Aktiva links, Passiva rechts). Das Eigenkapital ist der Unterschied zwischen Vermögen und Schulden.
+      </div>
+      <table>
+        <thead><tr><th style="width:7%;">Pos.</th><th>Inventurposition laut Bestandsaufnahme (01.01.)</th><th style="text-align:right;">Betrag (€)</th></tr></thead>
+        <tbody>
+          ${inventurPostenM7.map((item, idx) => `<tr><td>${idx + 1}.</td><td>${item.pos}</td><td style="text-align:right; font-variant-numeric:tabular-nums;">${fmt(item.betrag)}</td></tr>`).join("")}
+        </tbody>
+      </table>
+      <table style="table-layout:fixed; width:100%;">
+        <thead><tr>
+          <th style="width:32%;">AKTIVA (Vermögen 01.01.)</th><th style="width:18%;">Betrag (€)</th>
+          <th style="width:32%; border-left:2.5px solid var(--primary);">PASSIVA (Kapital 01.01.)</th><th style="width:18%;">Betrag (€)</th>
+        </tr></thead>
+        <tbody>
+          ${bilanzRowsHtml}
+          <tr style="background:var(--th-bg);">
+            <th>Bilanzsumme Aktiva</th><th>${moneyInput("m7_bs_a", aktivaStartSum)}</th>
+            <th style="border-left:2.5px solid var(--primary);">Bilanzsumme Passiva</th><th>${moneyInput("m7_bs_p", aktivaStartSum)}</th>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title"><span class="step-badge">SCHRITT 2</span> Eröffnungsbilanzkonto (9 EBK) erstellen</h2>
+      <div class="info-box">
+        <strong>2. Schritt:</strong> Übertrage die Bilanzposten spiegelbildlich in das <strong>9 EBK</strong> (Passiva im Soll, Aktiva im Haben). Die Anfangsbestände trägst du in Schritt 4 in die Konten ein.
+      </div>
+      <div class="tkonto" style="margin-bottom:14px;">
+        <div class="tkonto-head"><span>SOLL</span><span>9 Eröffnungsbilanzkonto (9 EBK)</span><span>HABEN</span></div>
+        ${ebkRowsHtml}
+        ${m7SumFooter("m7_9ebk_ssum", "m7_9ebk_hsum", aktivaStartSum)}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title"><span class="step-badge">SCHRITT 3</span> Geschäftsfälle (1)–(${nGF}) &amp; Abschlussbuchungen (${nGF + 1})–(${nAll})</h2>
+      <div class="info-box">
+        Bestimme den <strong>Beleg</strong> und buche jeden Fall <strong>direkt in den T-Konten (Schritt 4)</strong>: einmal ins <strong>Soll</strong>, einmal ins <strong>Haben</strong>, jeweils mit <strong>Nummer</strong> und <strong>Betrag</strong>, z. B. <code>(3) 8.000,00</code>.
+      </div>
+      <table>
+        <thead><tr><th style="width:6%;">Nr.</th><th>Geschäftsfall</th><th style="width:14%;">Beleg</th></tr></thead>
+        <tbody>
+          ${gfs.map((g, i) => `<tr><td><strong>(${i + 1})</strong></td><td>${g.text} <strong>(${fmt(g.betrag)} €)</strong></td><td>${belegSelect(`m7_gf_b_${i}`, g.beleg)}</td></tr>`).join("")}
+        </tbody>
+      </table>
+      <h3 style="margin:14px 0 6px; color:var(--primary);">Abschlussbuchungen zum 31.12. (${nGF + 1})–(${nAll})</h3>
+      <div class="info-box" style="margin-top:0;">• <strong>AfA:</strong> <code>5-7 Betriebsaufwand</code> an das Anlagekonto (Klasse 0). • <strong>Mehr-/Minderwert:</strong> Mastvieh auf <code>1 Vieh</code>, sonst <code>1 Vorräte</code>; selbsterzeugt über <code>4</code>, zugekauft über <code>5-7</code>.</div>
+      <table>
+        <thead><tr><th style="width:6%;">Nr.</th><th>Abschlussfall zum 31.12.</th><th style="width:22%;">Mehr-/<wbr>Minder&shy;wert (€)</th></tr></thead>
+        <tbody>
+          ${abs.map((c, i) => c.mm
+            ? `<tr><td><strong>(${nGF + i + 1})</strong></td><td>Mehr- oder Minderwert – ${c.name}: Buchbestand <strong>${fmt(c.buch)} €</strong> → Inventur 31.12.: <strong>${fmt(c.inv)} €</strong></td><td>${moneyInput("m7_ja_mm_calc_" + mmCases.indexOf(c), c.betrag)}</td></tr>`
+            : `<tr><td><strong>(${nGF + i + 1})</strong></td><td>${c.text} (<strong>${fmt(c.betrag)} €</strong>)</td><td>&nbsp;</td></tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card page-break m7-konten">
+      <h2 class="section-title"><span class="step-badge">SCHRITT 4</span> Alle Konten: AB eintragen, Fälle (1)–(${nAll}) buchen, saldieren</h2>
+      <div class="info-box">
+        • Trag in jedem Bestandskonto den <strong>Anfangsbestand (AB)</strong> aus dem 9 EBK ein.<br>
+        • Buche die Fälle <strong>(1)–(${nAll})</strong> aus Schritt 3: jeder Fall einmal im <strong>Soll</strong> und einmal im <strong>Haben</strong>, mit <strong>Nr.</strong> und <strong>Betrag</strong>.<br>
+        • Saldiere danach alle Konten (Saldo auf der kleineren Seite, Summe auf beiden Seiten gleich).
+      </div>
+      <div class="tkonto-grid" style="margin-top:14px;">${KT.map(tKonto).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title"><span class="step-badge">SCHRITT 5</span> Abschluss: 9 GuV → 9 Eigenkapital → 9 SBK</h2>
+      <div class="info-box">
+        Übertrage die Salden der Erfolgskonten in <strong>9 GuV</strong>, schließe <strong>9 GuV</strong> und <strong>9 Privat</strong> auf <strong>9 Eigenkapital</strong> ab und übertrage alle Endbestände in das <strong>9 SBK</strong>.<br>
+        ✅ <strong>Wenn Summe Soll und Summe Haben im 9 SBK übereinstimmen (${fmt(sbkSollSum)} €), hast du alles richtig gebucht und gerechnet!</strong>
+      </div>
+      <h3 style="margin:18px 0 6px; color:var(--primary);">5a) Gewinn- &amp; Verlustkonto (9 GuV) und 9 Eigenkapital abschließen</h3>
+      <div class="tkonto-grid">
+        <div class="tkonto">
+          <div class="tkonto-head"><span>SOLL</span><span>9 GuV-Konto</span><span>HABEN</span></div>
+          <div class="tkonto-body">
+            <div class="tkonto-side">
+              <div class="tkonto-entries">${rowsOf(guvS, nG)}</div>
+              ${m7SaldoField("m7_guv_sal_s", gewinn > 0 ? gewinn : 0, "Gewinn → 9 EK:")}
+            </div>
+            <div class="tkonto-side">
+              <div class="tkonto-entries">${rowsOf(guvH, nG)}</div>
+              ${m7SaldoField("m7_guv_sal_h", gewinn < 0 ? -gewinn : 0, "Verlust → 9 EK:")}
+            </div>
+          </div>
+          ${m7SumFooter("m7_guv_sum_s", "m7_guv_sum_h", guvSum)}
+        </div>
+        <div class="tkonto">
+          <div class="tkonto-head"><span>SOLL</span><span>9 Eigenkapital</span><span>HABEN</span></div>
+          <div class="tkonto-body">
+            <div class="tkonto-side">
+              <div class="tkonto-entries">${rowsOf(ekS, nE)}</div>
+              ${m7SaldoField("m7_t_ek_sal_s", ekEnd, "EB → 9 SBK:")}
+            </div>
+            <div class="tkonto-side">
+              <div class="tkonto-entries">${rowsOf(ekH, nE)}</div>
+              ${m7SaldoField("m7_t_ek_sal_h", 0)}
+            </div>
+          </div>
+          ${m7SumFooter("m7_t_ek_sum_s", "m7_t_ek_sum_h", ekHS)}
+        </div>
+      </div>
+      <h3 style="margin:20px 0 6px; color:var(--primary);">5b) Schlussbilanzkonto (9 SBK) – Kontrollprobe (Soll = Haben)</h3>
+      <div class="info-box">
+        <strong>Finale Probe:</strong> Übertrage alle Endbestände der <strong>9 aktiven Bestandskonten</strong> (ins <strong>Soll</strong>) und der <strong>2 passiven Bestandskonten</strong> inklusive <strong>9 Eigenkapital</strong> (ins <strong>Haben</strong>) in das <strong>9 SBK</strong>. Wenn <strong>Summe Soll = Summe Haben</strong> ist, geht dein Gesamtbeispiel restlos auf!
+      </div>
+      <div class="tkonto" style="margin-bottom:8px;">
+        <div class="tkonto-head"><span>SOLL</span><span>9 Schlussbilanzkonto (9 SBK)</span><span>HABEN</span></div>
+        ${sbkRowsHtml}
+        ${m7SumFooter("m7_sbk_asum", "m7_sbk_psum", sbkSollSum)}
+      </div>
+    </div>
+  `;
+}
 // Live-Übertragung der Buchungen aus Schritt 3 & Schritt 4 in die T-Konten von Schritt 5
 function syncM7Live() {
   if (state.module !== 7) return;
@@ -4895,7 +5317,8 @@ function setLevel(l) {
 }
 function newRandomExample() {
   saveDraft();
-  state.seed = Math.floor(1000 + Math.random() * 8999);
+  // 18.12.: Modul 7 zieht neue Beispiele aus dem 5-stelligen Bereich (abwechslungsreiche Fälle); 4-stellige Nummern bleiben wie bisher
+  state.seed = state.module === 7 ? m7vSeed() : Math.floor(1000 + Math.random() * 8999);
   state.solUsed = false;
   renderWorkspace();
 }
