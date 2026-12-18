@@ -312,6 +312,8 @@
     margin-top: 3px;
   }
   .fb-hint::before { content: "💡 "; }
+  .fb-hint.fb-ok { color: #15803d; font-weight: 600; }
+  .fb-hint.fb-ok::before { content: "✓ "; }
   /* Eintrag im T-Konto: (Nr.) + Betrag – kein Gegenkonto nötig */
   .bk-row { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 4px; margin-bottom: 5px; }
   .bk-row select, .bk-row input { font-size: 0.82rem; padding: 5px 4px; min-width: 0; width: 100%; }
@@ -595,6 +597,7 @@
   body[data-theme="night"] th { color: var(--primary); }
   body[data-theme="night"] .sol-hint { color: #6ee7b7; }
   body[data-theme="night"] .fb-hint { color: #fca5a5; }
+  body[data-theme="night"] .fb-hint.fb-ok { color: #86efac; }
   body[data-theme="night"] .modal { background: #111d17; color: var(--text); border: 1px solid var(--border); }
   body[data-theme="night"] .result-banner.good { background: #0e3a28; color: #bbf7d0; border-color: #34d399; }
   body[data-theme="night"] .result-banner.warn { background: #3a2f0c; color: #fde68a; border-color: #ffd166; }
@@ -1241,30 +1244,89 @@ function parseNum(str) {
   t = t.replace(/[^\d.-]/g, "");
   return t === "" || t === "-" ? NaN : parseFloat(t);
 }
+// v4.4: tolerante Kontenerkennung – Nummer ODER Name genügt, Einzahl/Mehrzahl und kleine Tippfehler werden erkannt.
+// Ein falscher Begriff (z. B. „Fremdkapital“) bleibt falsch, bekommt aber in fbHint/accConceptHint einen Hinweis.
+const ACC_NAMEKEYS = [
+  [/eröffnungsbilanz|^ebk\b|\bebk\b/, "9 ebk"],
+  [/schlussbilanz|^sbk\b|\bsbk\b/, "9 sbk"],
+  [/gewinn.*verlust|\bguv\b|^g ?u ?v$/, "9 guv"],
+  [/eigenkapital|^ek$/, "9 eigenkapital"],
+  [/privat/, "9 privat"],
+  [/finanz|zins/, "8 finanzerträge und finanzaufwände"],
+  [/betriebsaufw|^aufw/, "5-7 betriebsaufwand"],
+  [/betriebsertr|^ertr/, "4 betriebserträge"],
+  [/lieferverb/, "3 lieferverbindlichkeiten"],
+  [/darlehen|kredit/, "3 darlehen / kredit"],
+  [/verbindlich/, "3 verbindlichkeiten"],
+  [/forder/, "2 forderungen"],
+  [/kass/, "2 kassa"],
+  [/bank/, "2 bank"],
+  [/vorr[äa]t/, "1 vorräte"],
+  [/mast/, "1 vieh"],
+  [/zucht|kuh|kühe/, "0 zuchtvieh"],
+  [/maschin|traktor|gerät/, "0 maschinen"],
+  [/gebäud|gebaud|stall/, "0 gebäude"],
+  [/grund/, "0 grund und boden"]
+];
+const ACC_CANON = ["0 grund und boden", "0 gebäude", "0 maschinen", "0 zuchtvieh", "1 vieh", "1 vorräte", "2 kassa", "2 bank",
+  "2 forderungen", "3 verbindlichkeiten", "4 betriebserträge", "5-7 betriebsaufwand", "8 finanzerträge und finanzaufwände",
+  "9 eigenkapital", "9 privat", "9 ebk", "9 guv", "9 sbk"];
+function accLev(a, b) {
+  const d = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const t = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = t;
+    }
+  }
+  return d[b.length];
+}
+function accSplit(str) {
+  let s = String(str || "").trim().toLowerCase().replace(/[–—]/g, "-").replace(/\s+/g, " ");
+  s = s.replace(/^klasse /, "").replace(/^(\d) ?- ?(\d)/, "$1-$2");
+  const m = s.match(/^(\d(?:-\d)?)\.? ?(.*)$/);
+  return m ? { num: m[1], rest: m[2].trim(), s } : { num: "", rest: s, s };
+}
+// Oberbegriffe sind keine Konten – sie bleiben falsch (auch mit Nummer davor)
+const ACC_CONCEPT = /fremdkapital|schulden|vermögen|vermogen|aktiva|passiva|^kapital$|^anlage/;
+function accByName(rest, num) {
+  if (!rest) return "";
+  for (const [re, k] of ACC_NAMEKEYS) if (re.test(rest)) return k;
+  if (/^vieh/.test(rest)) return num === "0" ? "0 zuchtvieh" : num === "1" ? "1 vieh" : "";
+  // kleine Tippfehler (z. B. „Fordrungen“, „Verbindlichkeitten“): Abstand ≤ 2 zum Kontennamen
+  const w = rest.replace(/[^a-zäöüß ]/g, "").trim();
+  if (w.length < 4) return "";
+  let best = "", bestD = (w.length >= 7 ? 2 : 1) + 1;
+  ACC_CANON.forEach(k => {
+    const name = k.replace(/^[\d-]+ /, "");
+    if (name === "vieh") return;
+    const dd = accLev(w, name);
+    if (dd < bestD) { bestD = dd; best = k; }
+  });
+  return best;
+}
+function accClassOk(num, canon) {
+  if (!num) return true;
+  const c = canon.split(" ")[0];
+  if (c === "5-7") return /^[5-7]/.test(num);
+  return num === c;
+}
 function normAccount(str) {
   if (!str) return "";
-  let s = String(str).trim().toLowerCase().replace(/\s+/g, " ");
-  s = s.replace("5–7", "5-7").replace("klasse ", "");
-  if (s.startsWith("0 ") && (s.includes("maschin") || s.includes("traktor") || s.includes("gerät"))) return "0 maschinen";
-  if (s.startsWith("0 ") && s.includes("gebäud")) return "0 gebäude";
-  if (s.startsWith("0 ") && s.includes("grund")) return "0 grund und boden";
-  if (s.startsWith("0 ") && (s.includes("vieh") || s.includes("kuh") || s.includes("kühe"))) return "0 zuchtvieh";
-  if (s.startsWith("1 ") && (s.includes("vieh") || s.includes("mast"))) return "1 vieh";
-  if (s.startsWith("1 ")) return "1 vorräte";
-  if (s.startsWith("2 ") && s.includes("kass")) return "2 kassa";
-  if (s.startsWith("2 ") && s.includes("bank")) return "2 bank";
-  if (s.startsWith("2 ") && s.includes("forder")) return "2 forderungen";
-  if (s.startsWith("3 ") && s.includes("liefer")) return "3 lieferverbindlichkeiten";
-  if (s.startsWith("3 ") && (s.includes("darlehen") || s.includes("kredit"))) return "3 darlehen / kredit";
-  if (s.startsWith("3 ")) return "3 verbindlichkeiten";
-  if (s.startsWith("4 ")) return "4 betriebserträge";
-  if (s.startsWith("5") || s.startsWith("6") || s.startsWith("7")) return "5-7 betriebsaufwand";
-  if (s.startsWith("8 ")) return "8 finanzerträge und finanzaufwände";
-  if (s.startsWith("9 ") && (s.includes("eigenkapital") || s === "9 ek")) return "9 eigenkapital";
-  if (s.startsWith("9 ") && s.includes("privat")) return "9 privat";
-  if (s.startsWith("9 ") && s.includes("ebk")) return "9 ebk";
-  if (s.startsWith("9 ") && s.includes("guv")) return "9 guv";
-  if (s.startsWith("9 ") && s.includes("sbk")) return "9 sbk";
+  const { num, rest, s } = accSplit(str);
+  if (s === "") return "";
+  if (ACC_CONCEPT.test(rest)) return s;
+  const byName = accByName(rest, num);
+  if (byName) return accClassOk(num, byName) ? byName : s; // Nummer und Name widersprechen sich → falsch
+  if (!num) return s;
+  // nur Nummer (mit unbekanntem Namen): wie bisher großzügig
+  if (num === "1") return "1 vorräte";
+  if (num === "3") return "3 verbindlichkeiten";
+  if (num === "4") return "4 betriebserträge";
+  if (/^[5-7]/.test(num)) return "5-7 betriebsaufwand";
+  if (num === "8") return "8 finanzerträge und finanzaufwände";
   return s;
 }
 
@@ -4102,10 +4164,115 @@ function syncM7Live() {
   });
 }
 
+// === v4.4: REIHENFOLGE EGAL – Konto-Listen (Bilanz, 9 EBK, 9 SBK, Bestandskonten) werden nach Kontonamen zugeordnet ===
+// Jede Gruppe = Zeilen aus Kontofeld + Betragsfeld(ern). Der Schüler darf die Konten in beliebiger Reihenfolge eintragen;
+// geprüft wird, ob das Konto in diese Gruppe gehört und ob sein Betrag stimmt.
+function accGroupsInWorkspace() {
+  const $ = id => document.getElementById(id);
+  const rowsOf = (kPre, vSuffixes, n = 30) => {
+    const rows = [];
+    for (let i = 0; i < n; i++) {
+      const k = $(`${kPre}${i}`);
+      if (!k || k.dataset.exp === undefined) continue;
+      rows.push({ k, v: vSuffixes.map(f => $(f(i))).filter(Boolean) });
+    }
+    return rows;
+  };
+  const groups = [];
+  const pair = (pa, pb, labA, labB) => {
+    const a = rowsOf(`${pa}k_`, [i => `${pa}v_${i}`]);
+    const b = rowsOf(`${pb}k_`, [i => `${pb}v_${i}`]);
+    if (a.length) groups.push({ rows: a, other: b, side: labA, otherSide: labB });
+    if (b.length) groups.push({ rows: b, other: a, side: labB, otherSide: labA });
+  };
+  pair("m1_a", "m1_p", "Aktivseite", "Passivseite");
+  pair("m7_bil_a", "m7_bil_p", "Aktivseite", "Passivseite");
+  pair("m2_ebk_s", "m2_ebk_h", "Soll", "Haben");
+  pair("m6_sbk_s", "m6_sbk_h", "Soll", "Haben");
+  pair("m7_ebk_s", "m7_ebk_h", "Soll", "Haben");
+  pair("m7_sbk_s", "m7_sbk_h", "Soll", "Haben");
+  const m2bk = [
+    ...rowsOf("m2_bk_a_k_", [i => `m2_bk_a_soll_${i}`, i => `m2_bk_a_haben_${i}`]),
+    ...rowsOf("m2_bk_p_k_", [i => `m2_bk_p_soll_${i}`, i => `m2_bk_p_haben_${i}`])
+  ];
+  if (m2bk.length) groups.push({ rows: m2bk, other: [], side: "", otherSide: "" });
+  return groups;
+}
+// Liefert Map Feld → erwarteter Wert (umsortiert) und Map Kontofeld → eigener Hinweis
+function accGroupRemap() {
+  const exp = new Map(), hint = new Map();
+  const near = (a, b) => Math.abs(a - b) < 0.05;
+  accGroupsInWorkspace().forEach(g => {
+    const slots = g.rows.map(r => ({ k: r.k.dataset.exp, v: r.v.map(x => x.dataset.exp), used: false }));
+    const rows = g.rows.map((r, i) => ({
+      ...r, i, nk: normAccount(r.k.value),
+      vals: r.v.map(x => parseNum(x.value)),
+      filled: !!(r.k.value.trim() || r.v.some(x => x.value.trim())),
+      slot: null
+    }));
+    const take = (r, s) => { r.slot = s; s.used = true; };
+    // 1) gleicher Kontoname – zuerst an der eigenen Stelle, dann irgendwo in der Gruppe
+    rows.forEach(r => { const s = slots[r.i]; if (r.nk && s.k && normAccount(s.k) === r.nk) take(r, s); });
+    rows.forEach(r => { if (r.slot || !r.nk) return; const s = slots.find(x => !x.used && x.k && normAccount(x.k) === r.nk); if (s) take(r, s); });
+    // 2) Name falsch, aber Betrag passt → dieser Zeile zuordnen (für einen gezielten Hinweis)
+    rows.forEach(r => {
+      if (r.slot || !r.filled) return;
+      const s = slots.find(x => !x.used && x.k && x.v.every((e, j) => parseFloat(e) === 0 ? !(r.vals[j] > 0) : near(r.vals[j], parseFloat(e))) && r.vals.some(v => v > 0));
+      if (s) take(r, s);
+    });
+    // 3) Rest: befüllte Zeilen zuerst an offene Konten, leere Zeilen bekommen, was übrig bleibt
+    [...rows.filter(r => !r.slot && r.filled), ...rows.filter(r => !r.slot && !r.filled)].forEach(r => {
+      const own = slots[r.i];
+      const s = (!own.used && (own.k || !r.filled)) ? own : (slots.find(x => !x.used && x.k) || slots.find(x => !x.used));
+      take(r, s);
+    });
+    rows.forEach(r => {
+      exp.set(r.k, r.slot.k);
+      r.v.forEach((x, j) => exp.set(x, r.slot.v[j]));
+      if (!r.nk || normAccount(r.slot.k) === r.nk) return;
+      // gezielte Hinweise für das Kontofeld
+      const inGroup = slots.find(x => x.k && normAccount(x.k) === r.nk);
+      const otherSide = g.other.find(o => normAccount(o.k.dataset.exp) === r.nk);
+      if (inGroup) hint.set(r.k, `${inGroup.k} steht schon in einer anderen Zeile.`);
+      else if (otherSide) hint.set(r.k, `${otherSide.k.dataset.exp} gehört auf die ${g.otherSide}.`);
+    });
+  });
+  return { exp, hint };
+}
+// Hinweis für Oberbegriffe und Mischformen, die kein Konto sind
+function accConceptHint(raw, exp) {
+  const { num, rest } = accSplit(raw);
+  const n = normAccount(raw);
+  if (/fremdkapital|schulden/.test(rest)) return "Fremdkapital ist der Oberbegriff (Schulden). Das Konto dafür heißt 3 Verbindlichkeiten.";
+  if (/eigenkapital/.test(rest) === false && /^kapital$/.test(rest)) return "Welches Kapital? Das Konto heißt 9 Eigenkapital.";
+  if (/vermögen|vermogen|^anlage/.test(rest)) return "Das ist ein Oberbegriff, kein Konto. Trag das genaue Konto ein, z. B. 0 Maschinen oder 2 Bank.";
+  if (/aktiva|passiva/.test(rest)) return "Aktiva und Passiva sind die Seiten der Bilanz, keine Konten.";
+  if (n === "3 darlehen / kredit" || n === "3 lieferverbindlichkeiten") return "Darlehen, Kredite und Lieferantenschulden kommen alle auf 3 Verbindlichkeiten.";
+  if (/^vieh/.test(rest) && !num) return "Welches Vieh? 0 Zuchtvieh (mehrjährig) oder 1 Vieh (Mastvieh).";
+  const byName = accByName(rest, num);
+  if (num && byName && !accClassOk(num, byName)) {
+    const right = ACC_CANON.indexOf(byName) >= 0 ? KONTEN_ALLE[ACC_CANON.indexOf(byName)] : byName;
+    return `Nummer und Name passen nicht zusammen: richtig wäre ${right}.`;
+  }
+  return "";
+}
+// Richtig, aber anders geschrieben als im Kontenplan? → freundlicher grüner Hinweis (zählt trotzdem)
+function accVariantNote(el, exp) {
+  if (el.tagName === "SELECT" || !exp) return "";
+  if (accSplit(el.value).s === accSplit(exp).s) return "";
+  return `Zählt als richtig. Genauer Name: ${exp}`;
+}
+function showFbNote(el, txt) {
+  showFbHint(el, txt);
+  document.querySelectorAll(`.fb-hint[data-for="${CSS.escape(el.id)}"]`).forEach(h => h.classList.add("fb-ok"));
+}
+
 // === PRÜFUNG & GOOGLE SHEET UPLOAD ===
 // === v4.3: ERKLÄRENDES FEEDBACK (ein kurzer Hinweis je falschem Feld) ===
 const FB_PARTNER = [[/_s_/, "_h_"], [/_h_/, "_s_"], [/_sk_/, "_hk_"], [/_hk_/, "_sk_"], [/_sv_/, "_hv_"], [/_hv_/, "_sv_"],
   [/_soll_/, "_haben_"], [/_haben_/, "_soll_"], [/_sal_s$/, "_sal_h"], [/_sal_h$/, "_sal_s"], [/_s$/, "_h"], [/_h$/, "_s"]];
+let FB_EXP = null; // v4.4: umsortierte Erwartungswerte der aktuellen Prüfung
+const fbExpOf = el => FB_EXP && FB_EXP.has(el) ? FB_EXP.get(el) : el.dataset.exp;
 function fbPartner(el) {
   for (const [re, rp] of FB_PARTNER) {
     if (re.test(el.id)) {
@@ -4115,8 +4282,9 @@ function fbPartner(el) {
   }
   return null;
 }
-function fbHint(el, shouldBeEmpty) {
-  const id = el.id, type = el.dataset.type, exp = el.dataset.exp, raw = el.value.trim();
+function fbHint(el, shouldBeEmpty, expOverride, groupHint) {
+  const id = el.id, type = el.dataset.type, raw = el.value.trim();
+  const exp = expOverride !== undefined ? expOverride : el.dataset.exp;
   const near = (a, b) => Math.abs(a - b) < 0.05;
   if (shouldBeEmpty) {
     return /sal|_eb|_s$|_h$|_s\d|_h\d/.test(id)
@@ -4133,7 +4301,10 @@ function fbHint(el, shouldBeEmpty) {
   }
   if (type === "acc") {
     const v = normAccount(raw), e = normAccount(exp);
-    if (partner && normAccount(partner.dataset.exp) === v && v !== e) return "Soll und Haben vertauscht?";
+    if (groupHint) return groupHint;
+    const concept = accConceptHint(raw, exp);
+    if (concept) return concept;
+    if (partner && normAccount(fbExpOf(partner)) === v && v !== e) return "Soll und Haben vertauscht?";
     const isGF = /^m3_|^m7_gf_/.test(id);
     if (isGF && v.startsWith("1 ")) return "Klasse 1 ruht unterjährig: Einkauf über 5-7, Verkauf über 4.";
     if (isGF && e.startsWith("0 ") && v.startsWith("5")) return "Anlagen über 1.000 € kommen auf Klasse 0 (z. B. 0 Maschinen).";
@@ -4150,7 +4321,7 @@ function fbHint(el, shouldBeEmpty) {
   const val = parseNum(raw), target = parseFloat(exp);
   if (isNaN(val)) return "Bitte nur eine Zahl eingeben (z. B. 1.500,00).";
   if (partner) {
-    const pe = parseFloat(partner.dataset.exp);
+    const pe = parseFloat(fbExpOf(partner));
     if (pe !== 0 && near(val, pe) && !near(pe, target)) return "Dieser Betrag gehört auf die andere Seite.";
   }
   if (near(val, target * 100) || near(val * 100, target) || near(val, target * 10) || near(val * 10, target)) return "Komma oder Tausenderpunkt prüfen.";
@@ -4211,17 +4382,19 @@ function checkAll(silent) {
   document.querySelectorAll("#workspace .fb-hint").forEach(h => h.remove());
   let total = 0;
   let correct = 0;
+  const remap = accGroupRemap(); // v4.4: Reihenfolge in Bilanz/EBK/SBK/Bestandskonten egal
+  FB_EXP = remap.exp;
 
   inputs.forEach(el => {
     const type = el.dataset.type;
-    const exp = el.dataset.exp;
+    const exp = remap.exp.has(el) ? remap.exp.get(el) : el.dataset.exp;
     const empty = el.value.trim() === "";
     // v4.3: Felder, die leer bleiben sollen, zählen nur, wenn jemand etwas Falsches hineinschreibt
     const shouldBeEmpty = (type === "num" && parseFloat(exp) === 0) || (type === "acc" && exp === "");
     el.classList.remove("ok", "err");
     if (shouldBeEmpty) {
       const fine = empty || (type === "num" && parseNum(el.value) === 0);
-      if (!fine) { total++; el.classList.add("err"); showFbHint(el, fbHint(el, true)); }
+      if (!fine) { total++; el.classList.add("err"); showFbHint(el, type === "acc" && remap.hint.get(el) || fbHint(el, true, exp)); }
       return;
     }
     total++;
@@ -4237,7 +4410,8 @@ function checkAll(silent) {
       isOk = el.value.trim().toUpperCase() === exp.trim().toUpperCase();
     }
     el.classList.add(isOk ? "ok" : "err");
-    if (!isOk) showFbHint(el, fbHint(el, false));
+    if (!isOk) showFbHint(el, fbHint(el, false, exp, remap.hint.get(el)));
+    else if (type === "acc") showFbNote(el, accVariantNote(el, exp));
     if (isOk) correct++;
   });
 
@@ -4283,7 +4457,7 @@ function checkAll(silent) {
   entry.musterloesung = state.solUsed ? "ja" : "nein";
   entry.mode = "Übung";
   entry.dauer_min = Math.max(0, Math.round((Date.now() - (state.renderedAt || Date.now())) / 60000));
-  entry.version = "v4.3";
+  entry.version = "v4.4";
   if (state.exam) {
     entry.mode = "Schularbeit";
     entry.dauer_min = Math.round((Date.now() - state.exam.start) / 60000);
