@@ -1,0 +1,722 @@
+{
+ "M1-S1-1001": {
+  "felder": 13,
+  "hash": "d1682032c09a",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M1-S1-1038": {
+  "felder": 13,
+  "hash": "4fc6455d443f",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M1-S1-1689": {
+  "felder": 13,
+  "hash": "437c98e3d036",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M1-S1-2484": {
+  "felder": 13,
+  "hash": "6e6ead32dcbe",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M1-S1-4711": {
+  "felder": 13,
+  "hash": "179684590a40",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M1-S2-1001": {
+  "felder": 46,
+  "hash": "736c70147695",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M1-S2-1038": {
+  "felder": 46,
+  "hash": "dd98fb57732c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M1-S2-1689": {
+  "felder": 46,
+  "hash": "e2b561326faa",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M1-S2-2484": {
+  "felder": 46,
+  "hash": "eff57d3a8527",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M1-S2-4711": {
+  "felder": 46,
+  "hash": "f35265b2d2a7",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M1-S3-1001": {
+  "felder": 46,
+  "hash": "736c70147695",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M1-S3-1038": {
+  "felder": 46,
+  "hash": "dd98fb57732c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M1-S3-1689": {
+  "felder": 46,
+  "hash": "e2b561326faa",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M1-S3-2484": {
+  "felder": 46,
+  "hash": "eff57d3a8527",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M1-S3-4711": {
+  "felder": 46,
+  "hash": "f35265b2d2a7",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M2-S1-1001": {
+  "felder": 42,
+  "hash": "4cba5ca32c3d",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M2-S1-1038": {
+  "felder": 42,
+  "hash": "893b91f6d74f",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M2-S1-1689": {
+  "felder": 42,
+  "hash": "7637d9a5b2d2",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M2-S1-2484": {
+  "felder": 42,
+  "hash": "7d1443a40ab2",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M2-S1-4711": {
+  "felder": 42,
+  "hash": "932fd26e0132",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M2-S2-1001": {
+  "felder": 51,
+  "hash": "8f696c880fa4",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M2-S2-1038": {
+  "felder": 51,
+  "hash": "bb5a0c888c97",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M2-S2-1689": {
+  "felder": 51,
+  "hash": "e4fccc30812b",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M2-S2-2484": {
+  "felder": 51,
+  "hash": "bec82670380d",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M2-S2-4711": {
+  "felder": 51,
+  "hash": "8f3e67112249",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M2-S3-1001": {
+  "felder": 51,
+  "hash": "8f696c880fa4",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M2-S3-1038": {
+  "felder": 51,
+  "hash": "bb5a0c888c97",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M2-S3-1689": {
+  "felder": 51,
+  "hash": "e4fccc30812b",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M2-S3-2484": {
+  "felder": 51,
+  "hash": "bec82670380d",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M2-S3-4711": {
+  "felder": 51,
+  "hash": "8f3e67112249",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M3-S1-1001": {
+  "felder": 6,
+  "hash": "5ac7102fbf93",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M3-S1-1038": {
+  "felder": 6,
+  "hash": "a4bdb00bee7a",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M3-S1-1689": {
+  "felder": 6,
+  "hash": "6517d8c94235",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M3-S1-2484": {
+  "felder": 6,
+  "hash": "d10b3b42f86b",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M3-S1-4711": {
+  "felder": 6,
+  "hash": "e57cf36ce86c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M3-S2-1001": {
+  "felder": 6,
+  "hash": "5ac7102fbf93",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M3-S2-1038": {
+  "felder": 6,
+  "hash": "a4bdb00bee7a",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M3-S2-1689": {
+  "felder": 6,
+  "hash": "6517d8c94235",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M3-S2-2484": {
+  "felder": 6,
+  "hash": "d10b3b42f86b",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M3-S2-4711": {
+  "felder": 6,
+  "hash": "e57cf36ce86c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M3-S3-1001": {
+  "felder": 6,
+  "hash": "5ac7102fbf93",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M3-S3-1038": {
+  "felder": 6,
+  "hash": "a4bdb00bee7a",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M3-S3-1689": {
+  "felder": 6,
+  "hash": "6517d8c94235",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M3-S3-2484": {
+  "felder": 6,
+  "hash": "d10b3b42f86b",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M3-S3-4711": {
+  "felder": 6,
+  "hash": "e57cf36ce86c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M4-S1-1001": {
+  "felder": 8,
+  "hash": "4a41788d736b",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M4-S1-1038": {
+  "felder": 8,
+  "hash": "901facb4a5d4",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M4-S1-1689": {
+  "felder": 8,
+  "hash": "e98bc29bf549",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M4-S1-2484": {
+  "felder": 8,
+  "hash": "000b7d49198c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M4-S1-4711": {
+  "felder": 8,
+  "hash": "c162e02f82cd",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M4-S2-1001": {
+  "felder": 8,
+  "hash": "4a41788d736b",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M4-S2-1038": {
+  "felder": 8,
+  "hash": "901facb4a5d4",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M4-S2-1689": {
+  "felder": 8,
+  "hash": "e98bc29bf549",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M4-S2-2484": {
+  "felder": 8,
+  "hash": "000b7d49198c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M4-S2-4711": {
+  "felder": 8,
+  "hash": "c162e02f82cd",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M4-S3-1001": {
+  "felder": 8,
+  "hash": "4a41788d736b",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M4-S3-1038": {
+  "felder": 8,
+  "hash": "901facb4a5d4",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M4-S3-1689": {
+  "felder": 8,
+  "hash": "e98bc29bf549",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M4-S3-2484": {
+  "felder": 8,
+  "hash": "000b7d49198c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M4-S3-4711": {
+  "felder": 8,
+  "hash": "c162e02f82cd",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M5-S1-1001": {
+  "felder": 40,
+  "hash": "0edb521e098b",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M5-S1-1038": {
+  "felder": 40,
+  "hash": "f9f9b7176c28",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M5-S1-1689": {
+  "felder": 40,
+  "hash": "a75347d4088e",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M5-S1-2484": {
+  "felder": 40,
+  "hash": "b1f99e7c0b49",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M5-S1-4711": {
+  "felder": 40,
+  "hash": "cb965ac572ea",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M5-S2-1001": {
+  "felder": 34,
+  "hash": "49109b606205",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M5-S2-1038": {
+  "felder": 34,
+  "hash": "e6ca1572e228",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M5-S2-1689": {
+  "felder": 34,
+  "hash": "b6ea71bb9c85",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M5-S2-2484": {
+  "felder": 34,
+  "hash": "0a78842644fe",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M5-S2-4711": {
+  "felder": 34,
+  "hash": "447992369b3c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M5-S3-1001": {
+  "felder": 34,
+  "hash": "49109b606205",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M5-S3-1038": {
+  "felder": 34,
+  "hash": "e6ca1572e228",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M5-S3-1689": {
+  "felder": 34,
+  "hash": "b6ea71bb9c85",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M5-S3-2484": {
+  "felder": 34,
+  "hash": "0a78842644fe",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M5-S3-4711": {
+  "felder": 34,
+  "hash": "447992369b3c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M6-S1-1001": {
+  "felder": 37,
+  "hash": "823b22d3b4c9",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M6-S1-1038": {
+  "felder": 37,
+  "hash": "d20d4594a918",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M6-S1-1689": {
+  "felder": 37,
+  "hash": "0de0a7f0adeb",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M6-S1-2484": {
+  "felder": 37,
+  "hash": "ddbf8f2d2966",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M6-S1-4711": {
+  "felder": 37,
+  "hash": "2c38afb3cf2e",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M6-S2-1001": {
+  "felder": 83,
+  "hash": "cd320bdb7295",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M6-S2-1038": {
+  "felder": 83,
+  "hash": "74573ec1481c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M6-S2-1689": {
+  "felder": 83,
+  "hash": "56753d4736a8",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M6-S2-2484": {
+  "felder": 83,
+  "hash": "723d7caef32f",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M6-S2-4711": {
+  "felder": 83,
+  "hash": "d6c5429b3a30",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M6-S3-1001": {
+  "felder": 83,
+  "hash": "cd320bdb7295",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M6-S3-1038": {
+  "felder": 83,
+  "hash": "74573ec1481c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M6-S3-1689": {
+  "felder": 83,
+  "hash": "56753d4736a8",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M6-S3-2484": {
+  "felder": 83,
+  "hash": "723d7caef32f",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M6-S3-4711": {
+  "felder": 83,
+  "hash": "d6c5429b3a30",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M7-S1-1001": {
+  "felder": 135,
+  "hash": "e57f5496ac94",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M7-S1-1038": {
+  "felder": 135,
+  "hash": "edfc816dd40e",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M7-S1-1689": {
+  "felder": 135,
+  "hash": "a3cbe8742a68",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M7-S1-2484": {
+  "felder": 135,
+  "hash": "e52ef4b70d38",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M7-S1-4711": {
+  "felder": 135,
+  "hash": "f5e8c8bf56ff",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M7-S2-1001": {
+  "felder": 208,
+  "hash": "af31aecf1d0a",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M7-S2-1038": {
+  "felder": 208,
+  "hash": "e64c683df9ba",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M7-S2-1689": {
+  "felder": 208,
+  "hash": "29e5d92a8fae",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M7-S2-2484": {
+  "felder": 208,
+  "hash": "9e08e0c5fdbd",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M7-S2-4711": {
+  "felder": 208,
+  "hash": "e98879e1f239",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M7-S3-1001": {
+  "felder": 208,
+  "hash": "af31aecf1d0a",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M7-S3-1038": {
+  "felder": 208,
+  "hash": "e64c683df9ba",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M7-S3-1689": {
+  "felder": 208,
+  "hash": "29e5d92a8fae",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M7-S3-2484": {
+  "felder": 208,
+  "hash": "9e08e0c5fdbd",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M7-S3-4711": {
+  "felder": 208,
+  "hash": "e98879e1f239",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M8-S1-1001": {
+  "felder": 28,
+  "hash": "52d18241d35c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M8-S1-1038": {
+  "felder": 28,
+  "hash": "5c76efe2828a",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M8-S1-1689": {
+  "felder": 28,
+  "hash": "5babfd47f880",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M8-S1-2484": {
+  "felder": 28,
+  "hash": "545c7b27b83b",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M8-S1-4711": {
+  "felder": 28,
+  "hash": "78f881a87fe4",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M8-S2-1001": {
+  "felder": 42,
+  "hash": "8c5bb1e5e7ec",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M8-S2-1038": {
+  "felder": 42,
+  "hash": "7d6577356138",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M8-S2-1689": {
+  "felder": 42,
+  "hash": "6b0f7394e422",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M8-S2-2484": {
+  "felder": 42,
+  "hash": "4240185c61f1",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M8-S2-4711": {
+  "felder": 42,
+  "hash": "d790690c5567",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ },
+ "M8-S3-1001": {
+  "felder": 30,
+  "hash": "d8a922a3e18c",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 612400
+ },
+ "M8-S3-1038": {
+  "felder": 30,
+  "hash": "59a41cc5db58",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 566500
+ },
+ "M8-S3-1689": {
+  "felder": 30,
+  "hash": "5d88cada250d",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 650000
+ },
+ "M8-S3-2484": {
+  "felder": 30,
+  "hash": "a0c5b9f89326",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 690400
+ },
+ "M8-S3-4711": {
+  "felder": 30,
+  "hash": "becbcd09da40",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 725500
+ }
+}
