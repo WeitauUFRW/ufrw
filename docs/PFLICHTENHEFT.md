@@ -17,7 +17,7 @@ Dieses Pflichtenheft beschreibt die Lernplattform so vollständig, dass sie bei 
 | Ort | Inhalt | Zweck |
 |---|---|---|
 | GitHub-Repository `WeitauUFRW/ufrw`, Branch `main` | `index.html` (= live), `.nojekyll`, `README.md`, ab v5.0 auch `docs/`, `apps-script/`, `quellen/`, `tools/` | Hauptquelle; jede Version ist in der Git-Historie abrufbar |
-| Claude-Projektordner `pflichtenheft/wiederherstellung/` | Kopie von `index.html` v4.5, `Code.gs` v4, Sprint- und Landkarten-Quelle, Fingerabdruck-Skript | zweite Sicherung, falls GitHub nicht erreichbar ist |
+| Claude-Projektordner `pflichtenheft/wiederherstellung/` und `Sicherung_Lernplattform_v4.5.zip` | Kopie des ganzen Repos (Stand v4.5) inkl. `index.html`, `Code.gs` v4, Sprint- und Landkarten-Quelle, Fingerabdruck-Skript | zweite Sicherung, falls GitHub nicht erreichbar ist |
 | Martins eigener PC / OneDrive (empfohlen) | dieselben Dateien als ZIP | dritte Sicherung, unabhängig von Claude und GitHub |
 | Google-Tabelle „UFRW 2. Klasse – Übungsprotokoll“ | alle Schülerergebnisse, Einstellungen (PIN, Schwellen, Prüf-Schlüssel) | Daten; das Script dazu steht im Repo unter `apps-script/Code.gs` |
 
