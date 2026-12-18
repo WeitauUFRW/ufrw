@@ -3470,8 +3470,9 @@ function renderModule7(sc) {
   const fordEnd = fordStart + gf6Betrag;
   const verbEnd = verbStart + gf1Betrag - gf4Betrag;
 
-  const ertragGes = gf2Betrag + gf6Betrag + (isMehrwert ? mmBetrag : 0);
-  const aufwandGes = gf3Betrag + afaGebBetrag + afaMaschBetrag + (!isMehrwert ? mmBetrag : 0);
+  // v4.6: Mehr-/Minderwert selbsterzeugter Vorräte läuft über 4 (Mehrwert im Haben, Minderwert im Soll) – nie über 5–7
+  const ertragGes = gf2Betrag + gf6Betrag + (isMehrwert ? mmBetrag : -mmBetrag);
+  const aufwandGes = gf3Betrag + afaGebBetrag + afaMaschBetrag;
   const finSaldo = gf8Betrag - gf9Betrag; // Soll (Zinszahlung) > Haben (Zinseingang) -> Saldo im Haben -> 9 GuV Soll
   const gewinn = ertragGes - aufwandGes - finSaldo;
   const ekEnd = ekStart + gewinn - gf5Betrag;
