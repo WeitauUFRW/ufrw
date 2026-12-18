@@ -3493,6 +3493,9 @@ function renderModule7(sc) {
     const slug = "m7_bk_" + acc.replace(/[^a-z0-9]/gi, "");
     let h = "";
     for (let r = 0; r < n; r++) h += bkRow(slug, side, r, cases7.length);
+    // v4.6: Musterlösung der Fälle (1)–(12) direkt im T-Konto anzeigen (wie M3/M4)
+    const sol = (exp7[acc] || []).filter(e => e.side === side).sort((a, b) => a.nr - b.nr).map(e => `(${e.nr}) ${fmt(e.amt)}`).join("<br>");
+    if (sol) h += `<div class="sol-hint">Lösung:<br>${sol}</div>`;
     return h;
   };
 
