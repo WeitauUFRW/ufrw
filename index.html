@@ -4449,7 +4449,7 @@ function checkAll(silent) {
     Auswertung für <strong>${studentName}</strong> (${code}):
     <strong>${correct} von ${total} Feldern richtig (${pct} %)</strong>
     ${state.solUsed ? " – <em>Musterlösung wurde vorher geöffnet (0 Wertungspunkte).</em>" : ` – <strong>${points} Punkte</strong> wurden an das Lehrer-Sheet übertragen.`}
-    ${state.exam ? "" : `<div style="margin-top:6px;font-weight:600;">🔒 Dieser Versuch ist abgeschlossen. Nicht zufrieden? <button class="btn-outline" style="padding:4px 10px;margin-left:4px;" onclick="restartAttempt()">↺ Neu starten</button></div>`}
+    ${state.exam ? "" : `<div style="margin-top:6px;font-weight:600;">🔒 Dieser Versuch ist abgeschlossen. Nicht zufrieden? <button class="btn-outline" style="padding:4px 10px;margin-left:4px;" onclick="restartAttempt()">↺ Neu starten</button></div><div style="margin-top:6px;font-size:0.9rem;">Etwas ist rot, obwohl du sicher bist, dass es stimmt? <button class="btn-outline" style="padding:4px 10px;margin-left:4px;" onclick="openReport()">🐞 Problem melden</button></div>`}
   `;
 
   // Lokal speichern & an Google Sheet senden
