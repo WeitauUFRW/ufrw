@@ -551,6 +551,25 @@
     #studentProgressCard > div:first-child > div > div:first-child { flex-wrap: wrap; gap: 6px; }
   }
 
+  /* v4.6: kleine Handys (bis 430 px) – nichts ragt rechts hinaus */
+  @media screen and (max-width: 430px) {
+    .tkonto-grid { grid-template-columns: minmax(0, 1fr); }
+    #workspace .card, #workspace > .card { padding-left: 10px; padding-right: 10px; }
+    #workspace table { font-size: 0.82rem; }
+    #workspace th, #workspace td { padding: 5px 4px; }
+    #workspace input, #workspace select { min-width: 0; max-width: 100%; }
+    .tkonto-side, .tkonto-footer-cell { padding: 4px; min-width: 0; }
+    .tkonto-row, .tkonto-footer-cell { gap: 3px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+    .tkonto-row > span, .tkonto-footer-cell > span { overflow-wrap: anywhere; }
+    #workspace th { overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+    #workspace th[style*="width:5%"], #workspace th[style*="width:6%"], #workspace th[style*="width:7%"], #workspace th[style*="width:14%"] { overflow-wrap: normal; hyphens: manual; -webkit-hyphens: manual; white-space: nowrap; }
+    #workspace td select { min-width: 0; }
+    #workspace td select[id*="_b_"] { min-width: 58px; }
+    .tkonto-row:not(:has(input, select)) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .tkonto-row:not(:has(input, select)) > strong { text-align: right; white-space: nowrap; font-size: 0.8rem; }
+    #workspace td input { width: 100%; box-sizing: border-box; }
+  }
+
   /* ===== v4.3: Design „Weitau Night“ (dunkel, Gaming-Stil) – nur Bildschirm, Druck bleibt hell ===== */
   @media screen {
   body[data-theme="night"] {
@@ -869,7 +888,7 @@
       <h1>UFRW 2. Klasse – Doppelte Buchführung (RAK-L)</h1>
       <p>Interaktiver Buchungstrainer &amp; Arbeitsblatt-Generator</p>
       <div style="display:inline-flex; align-items:center; gap:6px; margin-top:4px; background:rgba(254, 243, 199, 0.95); color:#92400e; border:1px solid #f59e0b; padding:2px 9px; border-radius:999px; font-size:0.74rem; font-weight:700; letter-spacing:0.02em;">
-        <span>🚧 PILOTPROJEKT (v4.3) • Interne Testversion nur für Schüler der LLA Weitau</span>
+        <span>🚧 PILOTPROJEKT (v4.6) • Interne Testversion nur für Schüler der LLA Weitau</span>
       </div>
     </div>
   </div>
@@ -1020,10 +1039,12 @@
   <div id="examBar" class="no-print"><span id="examInfo">📝 Schularbeit</span><span id="examTimer">--:--</span></div>
   <div id="workspace"></div>
 
+  <div id="resultBanner" class="result-banner"></div>
+
   <!-- Aktionsleiste -->
   <div class="card action-bar no-print" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
     <div style="display:flex; flex-wrap:wrap; gap:10px;">
-      <button class="btn-primary" id="checkBtn" onclick="checkAll()">✓ Alles prüfen &amp; Punkte senden</button>
+      <button class="btn-primary" id="checkBtn" onclick="checkAllAsk()">✓ Alles prüfen &amp; Punkte senden</button>
       <button class="btn-outline exam-hide" onclick="toggleSolutions()">🔑 Musterlösung Ein/Aus</button>
       <button class="btn-outline exam-hide" id="resetBtn" onclick="restartAttempt()">↺ Eingaben zurücksetzen &amp; neu starten</button>
       <button class="btn-outline exam-hide" id="nextModBtn" onclick="goNext()">Weiter →</button>
@@ -1033,8 +1054,34 @@
       Hinweis: Kontenklasse <strong>1 (Vieh &amp; Vorräte)</strong> ruht unterjährig; <strong>0 (Anlagen)</strong> wird laufend bebucht!
     </div>
   </div>
+</div>
 
-  <div id="resultBanner" class="result-banner"></div>
+<!-- v4.6: Was ist neu (einmal pro Gerät, nur für Schüler, die die Plattform schon kennen) -->
+<div class="modal-backdrop" id="newsModal">
+  <div class="modal" style="max-width:440px;">
+    <h3>🆕 Neu in der Lernplattform</h3>
+    <ul style="list-style:none; padding:0; margin:0 0 16px; font-size:1.02rem; line-height:1.45; display:grid; gap:10px;">
+      <li>✅ Nach <strong>„Alles prüfen“</strong> siehst du dein Ergebnis sofort.</li>
+      <li>✋ Sind noch Felder <strong>leer</strong>, fragen wir vorher nach.</li>
+      <li>🔑 Wer die <strong>Musterlösung</strong> vor dem Prüfen öffnet, bekommt 0 Punkte. Jetzt kommt vorher eine Warnung.</li>
+      <li>📱 Auch auf <strong>kleinen Handys</strong> passt alles auf den Bildschirm.</li>
+    </ul>
+    <div style="display:flex; justify-content:flex-end;">
+      <button class="btn-primary" onclick="closeModal('newsModal')">👍 Alles klar</button>
+    </div>
+  </div>
+</div>
+
+<!-- v4.6: Rückfrage (leere Felder / Musterlösung) -->
+<div class="modal-backdrop" id="askModal">
+  <div class="modal" style="max-width:420px;">
+    <h3 id="askTitle"></h3>
+    <p id="askText" style="font-size:1.02rem; line-height:1.5; margin:0 0 16px;"></p>
+    <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px;">
+      <button class="btn-outline" id="askGo" onclick="askAnswer(true)"></button>
+      <button class="btn-primary" id="askSafe" onclick="askAnswer(false)"></button>
+    </div>
+  </div>
 </div>
 
 <!-- Schüler Login Modal -->
@@ -1794,8 +1841,11 @@ function setAttemptLocked(locked) {
     if (el.tagName === "SELECT") el.disabled = true; else el.readOnly = true;
   });
 }
-function restartAttempt() {
-  if (!state.checked && !confirm("Alle Eingaben löschen und neu beginnen?")) return;
+function restartAttempt(sicher) {
+  if (!state.checked && !sicher) {
+    askChoice({ title: "↺ Neu beginnen?", text: "Alle deine Eingaben werden <strong>gelöscht</strong>.", safe: "Zurück zur Übung", go: "Ja, alles löschen", onGo: () => restartAttempt(true) });
+    return;
+  }
   localStorage.removeItem(draftKey());
   document.getElementById("resultBanner").className = "result-banner";
   renderWorkspace();
@@ -2439,7 +2489,7 @@ function renderModule4(sc) {
           <tr>
             <th style="width:7%;">Nr.</th>
             <th>Position (Buchbestand vs. Inventur 31.12.)</th>
-            <th style="width:22%;">Mehr-/Minderwert (€)</th>
+            <th style="width:22%;">Mehr-/<wbr>Minder&shy;wert (€)</th>
           </tr>
         </thead>
         <tbody>
@@ -3719,7 +3769,7 @@ function renderModule7(sc) {
       <h3 style="margin:14px 0 6px; color:var(--primary);">Abschlussbuchungen zum 31.12. (10)–(12)</h3>
       <div class="info-box" style="margin-top:0;">• <strong>AfA:</strong> <code>5-7 Betriebsaufwand</code> an <code>0 Gebäude</code> bzw. <code>0 Maschinen</code>. • <strong>Mehr-/Minderwert selbsterzeugter Vorräte:</strong> über <code>1 Vorräte</code> und <code>4 Betriebserträge</code>.</div>
       <table>
-        <thead><tr><th style="width:6%;">Nr.</th><th>Abschlussfall zum 31.12.</th><th style="width:22%;">Mehr-/Minderwert (€)</th></tr></thead>
+        <thead><tr><th style="width:6%;">Nr.</th><th>Abschlussfall zum 31.12.</th><th style="width:22%;">Mehr-/<wbr>Minder&shy;wert (€)</th></tr></thead>
         <tbody>
           <tr><td><strong>(10)</strong></td><td>Lineare AfA der Wirtschaftsgebäude (<strong>${fmt(afaGebBetrag)} €</strong>)</td><td>&nbsp;</td></tr>
           <tr><td><strong>(11)</strong></td><td>Lineare AfA der Maschinen und Geräte (<strong>${fmt(afaMaschBetrag)} €</strong>)</td><td>&nbsp;</td></tr>
@@ -4392,6 +4442,66 @@ function showFbHint(el, txt) {
   else el.insertAdjacentHTML("afterend", html);
 }
 
+// v4.6: „Was ist neu“ – einmal pro Gerät; neue Schüler (noch kein Name) sehen es nicht
+const NEWS_VERSION = "4.6";
+function showNews() {
+  try {
+    if (localStorage.getItem("ufrw_news") === NEWS_VERSION) return;
+    localStorage.setItem("ufrw_news", NEWS_VERSION);
+  } catch (e) { return; }
+  document.getElementById("newsModal").classList.add("open");
+}
+
+// v4.6: leere Felder zählen, bevor gewertet wird
+function countEmptyFields() {
+  let n = 0;
+  const firstEmpty = [];
+  document.querySelectorAll("#workspace [data-exp]").forEach(el => {
+    const t = el.dataset.type, exp = el.dataset.exp;
+    const shouldBeEmpty = (t === "num" && parseFloat(exp) === 0) || (t === "acc" && exp === "");
+    if (!shouldBeEmpty && el.value.trim() === "" && el.offsetParent !== null) { n++; firstEmpty.push(el); }
+  });
+  if (BK && BK.module === state.module) {
+    const soll = Object.values(BK.exp).reduce((t, a) => t + a.length, 0);
+    const rows = [...document.querySelectorAll("#workspace .bk-row")];
+    const voll = rows.filter(r => { const a = r.querySelector(".bk-nr"), b = r.querySelector(".bk-amt"); return a && b && a.value && b.value.trim(); }).length;
+    const fehlt = Math.max(0, soll - voll);
+    n += fehlt;
+    if (fehlt) { const r = rows.find(r => !r.querySelector(".bk-nr").value); if (r) firstEmpty.push(r.querySelector(".bk-nr")); }
+  }
+  firstEmpty.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+  return { n, first: firstEmpty[0] || null };
+}
+let ASK_OK = null, ASK_ALT = null;
+function askChoice(o) {
+  document.getElementById("askTitle").textContent = o.title;
+  document.getElementById("askText").innerHTML = o.text;
+  document.getElementById("askSafe").textContent = o.safe;
+  document.getElementById("askGo").textContent = o.go;
+  ASK_OK = o.onGo; ASK_ALT = o.onSafe || null;
+  document.getElementById("askModal").classList.add("open");
+  setTimeout(() => document.getElementById("askSafe").focus(), 50);
+}
+function askAnswer(go) {
+  closeModal("askModal");
+  const f = go ? ASK_OK : ASK_ALT;
+  ASK_OK = ASK_ALT = null;
+  if (f) f();
+}
+function checkAllAsk() {
+  if (state.exam || state.checked) return checkAll();
+  const e = countEmptyFields();
+  if (!e.n) return checkAll();
+  askChoice({
+    title: "✋ Noch nicht fertig?",
+    text: `Es sind noch <strong>${e.n} ${e.n === 1 ? "Feld" : "Felder"} leer</strong>.<br>Leere Felder zählen als <strong>falsch</strong>.<br>Nach dem Prüfen kannst du nichts mehr ändern.`,
+    safe: "✏️ Weiter ausfüllen",
+    go: "Trotzdem prüfen",
+    onGo: () => checkAll(),
+    onSafe: () => { if (e.first) { e.first.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => e.first.focus({ preventScroll: true }), 350); } }
+  });
+}
+
 function checkAll(silent) {
   if (!state.exam && state.checked) return; // schon geprüft und gesendet – Ergebnis bleibt stehen
   if (state.exam) {
@@ -4477,7 +4587,7 @@ function checkAll(silent) {
   entry.musterloesung = state.solUsed ? "ja" : "nein";
   entry.mode = "Übung";
   entry.dauer_min = Math.max(0, Math.round((Date.now() - (state.renderedAt || Date.now())) / 60000));
-  entry.version = "v4.5";
+  entry.version = "v4.6";
   if (state.exam) {
     entry.mode = "Schularbeit";
     entry.dauer_min = Math.round((Date.now() - state.exam.start) / 60000);
@@ -4491,6 +4601,8 @@ function checkAll(silent) {
   sendToGoogleSheet(entry);
   if (state.exam) finishExam();
   else { setAttemptLocked(true); saveDraft(); }
+  // v4.6: Ergebnis sofort zeigen (stand vorher außerhalb des Bildschirms)
+  setTimeout(() => banner.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
 }
 
 function sendToGoogleSheet(payload) {
@@ -4777,8 +4889,19 @@ function markSolSeen() {
   const list = solSeenList();
   if (!list.includes(solKey())) { list.push(solKey()); localStorage.setItem("ufrw_solseen", JSON.stringify(list.slice(-500))); }
 }
-function toggleSolutions() {
+function toggleSolutions(sicher) {
   if (state.exam) return;
+  // v4.6: vor dem Prüfen warnen – sonst zählt der Versuch 0 Punkte, ohne dass der Schüler es weiß
+  if (!sicher && !state.solVisible && !state.checked && !state.solUsed && !isSolSeen()) {
+    askChoice({
+      title: "🔑 Musterlösung ansehen?",
+      text: "Wenn du jetzt die Lösung ansiehst, bekommst du für dieses Beispiel <strong>0 Punkte</strong>.<br><br>Tipp: Zuerst <strong>prüfen</strong>, dann die Lösung ansehen. Dann zählen deine Punkte.",
+      safe: "Zurück zur Übung",
+      go: "Lösung trotzdem zeigen",
+      onGo: () => toggleSolutions(true)
+    });
+    return;
+  }
   state.solVisible = !state.solVisible;
   if (state.solVisible) { state.solUsed = true; markSolSeen(); }
   document.body.classList.toggle("show-sol", state.solVisible);
@@ -4799,6 +4922,7 @@ function openLoginModal() {
   document.getElementById("loginModal").classList.add("open");
 }
 function saveStudentName() {
+  try { localStorage.setItem("ufrw_news", NEWS_VERSION); } catch (e) {} // v4.6: wer sich neu anmeldet, braucht den Neu-Hinweis nicht
   const kl = document.getElementById("studentClassInput").value.trim().toUpperCase();
   const nm = document.getElementById("studentNameInput").value.trim().replace(/\s+/g, " ");
   if (!/^\d[A-Z]{0,2}$/.test(kl) || nm.length < 2) {
@@ -5026,7 +5150,7 @@ function setZiel(z) { localStorage.setItem("ufrw_ziel", JSON.stringify({ schwell
 function getSprintBest() { return Number(localStorage.getItem("ufrw_sprintbest")) || 0; }
 function loadZiel() {
   if (!state.webAppUrl || !/^https:\/\/script\.google\.com\//.test(state.webAppUrl)) return;
-  fetch(state.webAppUrl, { method: "GET" }).then(r => r.json()).then(j => {
+  if (state.webAppUrl) fetch(state.webAppUrl, { method: "GET" }).then(r => r.json()).then(j => {
     if (j && Number(j.schwelle) > 0 && Number(j.sprint) >= 0) setZiel(j);
   }).catch(() => {});
 }
@@ -5125,6 +5249,7 @@ function renderStudentProgress() {
     if (hash === "LEHRER") history.replaceState(null, "", location.pathname + location.search);
     routeFromHash();
     if (!state.student) openLoginModal();
+    else showNews();
   }
 })();
 
