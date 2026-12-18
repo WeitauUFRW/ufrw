@@ -2,7 +2,7 @@
 title: "Pflichtenheft: Interaktive Lernplattform „Doppelte Buchführung (RAK-L)“"
 subtitle: "Spezifikation, Systemarchitektur & Wiederherstellungsplan · Version 5.0"
 author: "DI (FH) Martin Steiner · LLA Weitau · UFRW 2. Klasse"
-date: "18.12.2026 · beschreibt den Live-Stand v4.5 (Commit 076d49f)"
+date: "18.12.2026 · beschreibt den Live-Stand v4.5 (Commit fb1969e, inkl. M7-Fix)"
 lang: de-AT
 ---
 
@@ -380,11 +380,10 @@ GET ohne Parameter → `{schwelle, sprint}`; `?aktion=ergebnisse&pin=` → `{ok,
 # 18. Offene Punkte und bekannte Schwächen (Stand 18.12.2026)
 
 - **Versionsanzeige uneinheitlich:** gesendet wird `v4.5`, Druckkopf und Hinweis-Pille zeigen noch `v4.3`.
-- **Modul 7, Minderwert selbst erzeugter Vorräte:** der Betrag wird zum Aufwand addiert statt vom Ertrag abgezogen → Musterlösung 4-Saldo/GuV-Haben zu hoch (Gewinn, EK, SBK stimmen). Fix ändert keine Beispielzahlen; Freigabe offen.
 - **Lösungen stehen im Quelltext** (`data-exp`), technisch versierte Schüler könnten sie lesen.
 - Kontonummer als Pflicht? (derzeit nein) · Safari-Druck ungetestet · Druckknöpfe der Landkarte nur für Lehrer? · Vorschlag „Version einfrieren“ (Unterordner `/ufrw/v4.5/` als feste Kopie) noch nicht umgesetzt · Theorie-/Quiz-Pilot Modul 5 offen.
 
-# Anhang A – Fingerabdrücke (Stand v4.5, Commit 076d49f)
+# Anhang A – Fingerabdrücke (Stand v4.5, M7-Zeilen aktualisiert 18.12.2026: Minderwert-Fix und Musterlösung der Fälle in M7, PR #8)
 
 Prüfsumme (erste 12 Zeichen SHA-256) und in Klammern Anzahl der Eingabefelder. Stufe 2 und 3 haben in M1 dieselben Lösungswerte, darum gleiche Prüfsumme.
 
@@ -408,9 +407,9 @@ Prüfsumme (erste 12 Zeichen SHA-256) und in Klammern Anzahl der Eingabefelder. 
 | M6-S1 | `823b22d3b4c9` (37) | `d20d4594a918` (37) | `0de0a7f0adeb` (37) | `ddbf8f2d2966` (37) | `2c38afb3cf2e` (37) |
 | M6-S2 | `cd320bdb7295` (83) | `74573ec1481c` (83) | `56753d4736a8` (83) | `723d7caef32f` (83) | `d6c5429b3a30` (83) |
 | M6-S3 | `cd320bdb7295` (83) | `74573ec1481c` (83) | `56753d4736a8` (83) | `723d7caef32f` (83) | `d6c5429b3a30` (83) |
-| M7-S1 | `f1e8717c2fcd` (135) | `0af9e4e265f0` (135) | `0ff51bd20873` (135) | `2dce707f059a` (135) | `087549fd23fb` (135) |
-| M7-S2 | `a467e88cac59` (208) | `8d35b7ee4d22` (208) | `2fc6cfbf72b3` (208) | `2a5d16cbf037` (208) | `68870286658e` (208) |
-| M7-S3 | `a467e88cac59` (208) | `8d35b7ee4d22` (208) | `2fc6cfbf72b3` (208) | `2a5d16cbf037` (208) | `68870286658e` (208) |
+| M7-S1 | `e57f5496ac94` (135) | `edfc816dd40e` (135) | `a3cbe8742a68` (135) | `e52ef4b70d38` (135) | `f5e8c8bf56ff` (135) |
+| M7-S2 | `af31aecf1d0a` (208) | `e64c683df9ba` (208) | `29e5d92a8fae` (208) | `9e08e0c5fdbd` (208) | `e98879e1f239` (208) |
+| M7-S3 | `af31aecf1d0a` (208) | `e64c683df9ba` (208) | `29e5d92a8fae` (208) | `9e08e0c5fdbd` (208) | `e98879e1f239` (208) |
 | M8-S1 | `52d18241d35c` (28) | `5c76efe2828a` (28) | `5babfd47f880` (28) | `545c7b27b83b` (28) | `78f881a87fe4` (28) |
 | M8-S2 | `8c5bb1e5e7ec` (42) | `7d6577356138` (42) | `6b0f7394e422` (42) | `4240185c61f1` (42) | `d790690c5567` (42) |
 | M8-S3 | `d8a922a3e18c` (30) | `59a41cc5db58` (30) | `5d88cada250d` (30) | `a0c5b9f89326` (30) | `becbcd09da40` (30) |
