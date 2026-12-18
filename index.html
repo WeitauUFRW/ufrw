@@ -1027,6 +1027,7 @@
       <button class="btn-outline exam-hide" onclick="toggleSolutions()">🔑 Musterlösung Ein/Aus</button>
       <button class="btn-outline exam-hide" id="resetBtn" onclick="restartAttempt()">↺ Eingaben zurücksetzen &amp; neu starten</button>
       <button class="btn-outline exam-hide" id="nextModBtn" onclick="goNext()">Weiter →</button>
+      <button class="btn-outline exam-hide" id="reportBtn" onclick="openReport()" title="Stimmt hier etwas nicht? Kurz melden.">🐞 Problem melden</button>
     </div>
     <div style="font-size:0.84rem; color:var(--muted);">
       Hinweis: Kontenklasse <strong>1 (Vieh &amp; Vorräte)</strong> ruht unterjährig; <strong>0 (Anlagen)</strong> wird laufend bebucht!
@@ -1063,6 +1064,21 @@
     <div style="display:flex; justify-content:center; gap:8px;">
       <button class="btn-outline" onclick="copyShareUrl()">📋 Link kopieren</button>
       <button class="btn-primary" onclick="closeModal('qrModal')">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<!-- v4.5: Problem melden (ohne Namen, nur Beispiel-Nr. + Eingaben) -->
+<div class="modal-backdrop" id="reportModal">
+  <div class="modal">
+    <h3>🐞 Problem melden</h3>
+    <p style="font-size:0.9rem; color:var(--muted); margin:0 0 8px;">Beispiel-Nr. <strong id="reportCode">–</strong> · Was stimmt nicht? Ein Satz genügt.</p>
+    <textarea id="reportText" rows="3" maxlength="300" placeholder="z. B. Bei 2 Bank ist 4.500 richtig, aber es wird rot." style="width:100%; box-sizing:border-box; font-family:inherit; font-size:16px; padding:8px; border-radius:8px; border:1.5px solid var(--border); background:var(--card); color:var(--text);"></textarea>
+    <label style="display:flex; gap:8px; align-items:flex-start; font-size:0.84rem; margin:8px 0 4px; color:var(--muted);"><input type="checkbox" id="reportInputs" checked style="width:auto; margin-top:2px;"><span>Meine Eingaben mitschicken, damit der Fehler gefunden wird. Dein Name wird <strong>nicht</strong> gesendet.</span></label>
+    <div id="reportStatus" style="font-size:0.85rem; font-weight:600; min-height:1.2em; margin:4px 0 8px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn-outline" onclick="closeModal('reportModal')">Abbrechen</button>
+      <button class="btn-primary" id="reportSend" onclick="sendReport()">📨 Senden</button>
     </div>
   </div>
 </div>
@@ -4457,7 +4473,7 @@ function checkAll(silent) {
   entry.musterloesung = state.solUsed ? "ja" : "nein";
   entry.mode = "Übung";
   entry.dauer_min = Math.max(0, Math.round((Date.now() - (state.renderedAt || Date.now())) / 60000));
-  entry.version = "v4.4";
+  entry.version = "v4.5";
   if (state.exam) {
     entry.mode = "Schularbeit";
     entry.dauer_min = Math.round((Date.now() - state.exam.start) / 60000);
@@ -4481,6 +4497,51 @@ function sendToGoogleSheet(payload) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   }).catch(() => {});
+}
+
+// v4.5: Problem melden – geht ohne Namen ins Blatt „Meldungen“ (max. 5 pro Gerät und Tag)
+function openReport() {
+  document.getElementById("reportCode").textContent = getExampleCode();
+  document.getElementById("reportText").value = "";
+  document.getElementById("reportStatus").textContent = "";
+  document.getElementById("reportSend").disabled = false;
+  document.getElementById("reportModal").classList.add("open");
+  setTimeout(() => document.getElementById("reportText").focus(), 50);
+}
+function sendReport() {
+  const st = document.getElementById("reportStatus");
+  const text = document.getElementById("reportText").value.trim().slice(0, 300);
+  if (text.length < 3) { st.style.color = "#dc2626"; st.textContent = "Bitte kurz schreiben, was nicht stimmt."; return; }
+  const heute = new Date().toISOString().slice(0, 10);
+  let z = {};
+  try { z = JSON.parse(localStorage.getItem("ufrw_reports") || "{}"); } catch (e) {}
+  if (z.d !== heute) z = { d: heute, n: 0 };
+  if (z.n >= 5) { st.style.color = "#dc2626"; st.textContent = "Heute schon 5 Meldungen gesendet. Danke! Morgen geht es wieder."; return; }
+  const eingaben = {}, falsch = [];
+  if (document.getElementById("reportInputs").checked) {
+    draftFields().forEach((e, i) => { if (e.value !== "") eingaben[e.id || "#" + i] = e.value.slice(0, 60); });
+    document.querySelectorAll("#workspace .err").forEach(e => {
+      if (!e.value) return; // leere Felder: nur rot umrandet, nichts zu melden
+      const h = document.querySelector(`#workspace .fb-hint[data-for="${e.id}"]`);
+      falsch.push({ id: e.id || "", wert: (e.value || "").slice(0, 60), hinweis: h ? h.textContent.slice(0, 120) : "" });
+    });
+  }
+  const ua = navigator.userAgent;
+  const geraet = (/iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "Mac" : "anderes")
+    + " · " + ((ua.match(/(Edg|Firefox|Chrome|CriOS|Version)\/(\d+)/) || []).slice(1, 3).join(" ") || "Browser");
+  const payload = {
+    mode: "Meldung",
+    name: "LEHRER-TEST", // Sicherung: ein altes Script (v3) legt dafür keine Schüler-Zeile an
+    code: getExampleCode(), modul: state.module, stufe: state.level,
+    text: text, geprueft: state.checked ? "ja" : "nein", musterloesung: state.solUsed ? "ja" : "nein",
+    eingaben: JSON.stringify(eingaben).slice(0, 20000), falsch: JSON.stringify(falsch).slice(0, 8000),
+    geraet: geraet, version: "v4.5"
+  };
+  sendToGoogleSheet(payload);
+  z.n++; localStorage.setItem("ufrw_reports", JSON.stringify(z));
+  document.getElementById("reportSend").disabled = true;
+  st.style.color = "var(--ok, #16a34a)"; st.textContent = "✅ Danke! Deine Meldung ist unterwegs.";
+  setTimeout(() => closeModal("reportModal"), 1600);
 }
 
 function sendTestRow() {
