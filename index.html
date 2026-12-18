@@ -468,6 +468,30 @@
   .mod-stat.done { background: #16a34a; color: #fff; }
   .mod-stat.tried { background: #f59e0b; color: #1e293b; }
   .mod-stat.draft { background: #3b82f6; color: #fff; }
+  /* v4.7 Test: Fortschritt je Stufe + Ausfüll-Leiste */
+  .lvl-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .lvl-chip { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--pill-bg); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+  .lvl-chip.done { background: #d1fae5; color: #065f46; border-color: #059669; }
+  .lvl-chip.tried { background: #fef3c7; color: #92400e; border-color: #d97706; }
+  body[data-theme="night"] .lvl-chip.done { background: #0e3a28; color: #86efac; border-color: #34d399; }
+  body[data-theme="night"] .lvl-chip.tried { background: #3a2f0c; color: #fde68a; border-color: #d4a72c; }
+  .pill .pill-best { margin-left: 6px; font-size: 0.74rem; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: rgba(0,0,0,.08); }
+  .pill .pill-best.done { background: #16a34a; color: #fff; }
+  .pill .pill-best.tried { background: #f59e0b; color: #1e293b; }
+  #fillBar { display: none; position: sticky; top: 0; z-index: 850; align-items: center; gap: 10px; padding: 6px 12px; margin: 0 0 10px; border-radius: 0 0 10px 10px; background: var(--card, #fff); border: 1px solid var(--border); border-top: 0; box-shadow: 0 2px 8px rgba(0,0,0,.12); font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+  body.view-module #fillBar.on { display: flex; }
+  body.view-home #fillBar, body.mod-sprint #fillBar { display: none !important; }
+  body.exam #fillBar { top: 44px; }
+  #fillBar .fill-track { flex: 1; height: 6px; border-radius: 99px; background: var(--pill-bg); overflow: hidden; }
+  #fillBar .fill-track i { display: block; height: 100%; width: 0; background: #3b82f6; border-radius: 99px; transition: width .25s; }
+  #fillBar.full .fill-track i { background: #16a34a; }
+  #fillBar.full { color: #16a34a; }
+  #fillBarText { white-space: nowrap; }
+  body[data-theme="night"] #fillBar { background: #111d17; border-color: #23392f; }
+  body[data-theme="night"] #fillBar .fill-track { background: #1a2d24; }
+  body[data-theme="night"] #fillBar .fill-track i { background: #60a5fa; }
+  body[data-theme="night"] #fillBar.full .fill-track i { background: #34d399; }
+  body[data-theme="night"] #fillBar.full { color: #34d399; }
   @media (max-width: 640px) { #modHead { flex-wrap: wrap; } #modHead .mh-title { order: -1; flex-basis: 100%; } #modHead h2 { font-size: 1.05rem; } }
   /* Lehrer: Ergebnis-Ansicht (16.12.) */
   .res-modal { max-width: 1180px !important; max-height: 92vh; overflow: auto; }
@@ -888,7 +912,7 @@
       <h1>UFRW 2. Klasse – Doppelte Buchführung (RAK-L)</h1>
       <p>Interaktiver Buchungstrainer &amp; Arbeitsblatt-Generator</p>
       <div style="display:inline-flex; align-items:center; gap:6px; margin-top:4px; background:rgba(254, 243, 199, 0.95); color:#92400e; border:1px solid #f59e0b; padding:2px 9px; border-radius:999px; font-size:0.74rem; font-weight:700; letter-spacing:0.02em;">
-        <span>🚧 PILOTPROJEKT (v4.6) • Interne Testversion nur für Schüler der LLA Weitau</span>
+        <span>🚧 PILOTPROJEKT (v4.7) • Interne Testversion nur für Schüler der LLA Weitau</span>
       </div>
     </div>
   </div>
@@ -985,11 +1009,13 @@
           <span class="mod-num">MODUL 1</span><span class="mod-stat" id="modStat1"></span>
           <h3>Inventur &amp; Eröffnungsbilanz</h3>
           <p>Inventarposten nach RAK-L (Klassen 0–3) zusammenfassen &amp; Eigenkapital berechnen.</p>
+          <div class="lvl-row" id="modLv1"></div>
         </div>
         <div class="mod-card" data-mod="2" onclick="setModule(2)">
           <span class="mod-num">MODUL 2</span><span class="mod-stat" id="modStat2"></span>
           <h3>Kontoeröffnung über 9 EBK</h3>
           <p>Spiegelbildliches Eröffnungsbilanzkonto &amp; Eröffnung der Bestandskonten (0, 1, 2, 3, 9).</p>
+          <div class="lvl-row" id="modLv2"></div>
         </div>
         <div class="mod-card" data-mod="9" onclick="setModule(9)" style="border-color:var(--accent);">
           <span class="mod-num">⚡ SPRINT</span><span class="mod-stat" id="modStat9"></span>
@@ -1000,21 +1026,25 @@
           <span class="mod-num">MODUL 3</span><span class="mod-stat" id="modStat3"></span>
           <h3>Laufende Geschäftsfälle</h3>
           <p>Belege (K, B, ER, AR) &amp; Buchungssätze inkl. Anlagenkauf (Klasse 0) &amp; Erfolge.</p>
+          <div class="lvl-row" id="modLv3"></div>
         </div>
         <div class="mod-card" data-mod="4" onclick="setModule(4)">
           <span class="mod-num">MODUL 4</span><span class="mod-stat" id="modStat4"></span>
           <h3>Jahresabschluss Teil 1: AfA &amp; Bestände</h3>
           <p>3 AfA-Rechenbeispiele (Klasse 0), 5 Mehr-/Minderwerte (Klasse 1) &amp; T-Konten.</p>
+          <div class="lvl-row" id="modLv4"></div>
         </div>
         <div class="mod-card" data-mod="5" onclick="setModule(5)">
           <span class="mod-num">MODUL 5</span><span class="mod-stat" id="modStat5"></span>
           <h3>Jahresabschluss Teil 2: Erfolgskonten, 9 GuV &amp; 9 EK</h3>
           <p>Erfolgskonten &amp; 9 Privat saldieren, in 9 GuV &amp; 9 EK übertragen &amp; Gegenprobe.</p>
+          <div class="lvl-row" id="modLv5"></div>
         </div>
         <div class="mod-card" data-mod="6" onclick="setModule(6)">
           <span class="mod-num">MODUL 6</span><span class="mod-stat" id="modStat6"></span>
           <h3>Jahresabschluss Teil 3: Bestandskonten &amp; 9 SBK</h3>
           <p>Alle Bestandskonten (max. 11) saldieren &amp; Salden in das 9 SBK übertragen.</p>
+          <div class="lvl-row" id="modLv6"></div>
         </div>
         <div class="mod-card" data-mod="10" onclick="setModule(10)" style="border-color:var(--accent);">
           <span class="mod-num">🗺️ LANDKARTE</span><span class="mod-stat" id="modStat10"></span>
@@ -1025,11 +1055,13 @@
           <span class="mod-num">MODUL 7</span><span class="mod-stat" id="modStat7"></span>
           <h3>Gesamtbeispiel (01.01. – 31.12.)</h3>
           <p>Kompletter Kreislauf: Bilanz → 9 EBK &amp; Kontoeröffnung → Lfd. Buchungen → T-Konten → GuV &amp; SBK.</p>
+          <div class="lvl-row" id="modLv7"></div>
         </div>
         <div class="mod-card" data-mod="8" onclick="setModule(8)">
           <span class="mod-num">MODUL 8</span><span class="mod-stat" id="modStat8"></span>
           <h3>Training: T-Konten saldieren</h3>
           <p>Schritt-für-Schritt-Übung zum reinen Saldieren (Soll- &amp; Habenseite addieren, Saldo &amp; Kontensumme).</p>
+          <div class="lvl-row" id="modLv8"></div>
         </div>
       </div>
     </div>
@@ -1037,6 +1069,7 @@
 
   <!-- Arbeitsbereich -->
   <div id="examBar" class="no-print"><span id="examInfo">📝 Schularbeit</span><span id="examTimer">--:--</span></div>
+  <div id="fillBar" class="no-print" aria-live="polite"><div class="fill-track"><i id="fillBarFill"></i></div><span id="fillBarText"></span></div>
   <div id="workspace"></div>
 
   <div id="resultBanner" class="result-banner"></div>
@@ -1061,10 +1094,8 @@
   <div class="modal" style="max-width:440px;">
     <h3>🆕 Neu in der Lernplattform</h3>
     <ul style="list-style:none; padding:0; margin:0 0 16px; font-size:1.02rem; line-height:1.45; display:grid; gap:10px;">
-      <li>✅ Nach <strong>„Alles prüfen“</strong> siehst du dein Ergebnis sofort.</li>
-      <li>✋ Sind noch Felder <strong>leer</strong>, fragen wir vorher nach.</li>
-      <li>🔑 Wer die <strong>Musterlösung</strong> vor dem Prüfen öffnet, bekommt 0 Punkte. Jetzt kommt vorher eine Warnung.</li>
-      <li>📱 Auch auf <strong>kleinen Handys</strong> passt alles auf den Bildschirm.</li>
+      <li>📏 In jeder Übung zeigt eine <strong>Leiste</strong> oben, wie viele Felder du schon <strong>ausgefüllt</strong> hast. Ob sie richtig sind, siehst du erst beim Prüfen.</li>
+      <li>✅ In der <strong>Modulübersicht</strong> siehst du deinen <strong>Bestwert je Stufe</strong>. Ein Häkchen heißt: Ziel geschafft.</li>
     </ul>
     <div style="display:flex; justify-content:flex-end;">
       <button class="btn-primary" onclick="closeModal('newsModal')">👍 Alles klar</button>
@@ -1831,6 +1862,7 @@ window.addEventListener("message", ev => {
 // Martin 14.12.: pro Übungsversuch nur EINMAL prüfen und senden. Danach gesperrt, neuer Versuch über „Zurücksetzen“.
 function setAttemptLocked(locked) {
   state.checked = locked;
+  if (typeof updateFillBar === "function") updateFillBar();
   document.body.classList.toggle("attempt-done", locked);
   const btn = document.getElementById("checkBtn");
   if (btn && !state.exam) {
@@ -1889,6 +1921,8 @@ function renderWorkspace() {
   document.body.classList.toggle("mod-sprint", state.module === 9 || state.module === 10);
   ws.insertAdjacentHTML("afterbegin", merkboxHtml(state.module));
   restoreDraft();
+  renderLevelProgress();
+  setTimeout(updateFillBar, 0);
 }
 
 function renderModule1(sc) {
@@ -4443,7 +4477,7 @@ function showFbHint(el, txt) {
 }
 
 // v4.6: „Was ist neu“ – einmal pro Gerät; neue Schüler (noch kein Name) sehen es nicht
-const NEWS_VERSION = "4.6";
+const NEWS_VERSION = "4.7";
 function showNews() {
   try {
     if (localStorage.getItem("ufrw_news") === NEWS_VERSION) return;
@@ -4587,7 +4621,7 @@ function checkAll(silent) {
   entry.musterloesung = state.solUsed ? "ja" : "nein";
   entry.mode = "Übung";
   entry.dauer_min = Math.max(0, Math.round((Date.now() - (state.renderedAt || Date.now())) / 60000));
-  entry.version = "v4.6";
+  entry.version = "v4.7";
   if (state.exam) {
     entry.mode = "Schularbeit";
     entry.dauer_min = Math.round((Date.now() - state.exam.start) / 60000);
@@ -4597,7 +4631,7 @@ function checkAll(silent) {
   if (silent) { setAttemptLocked(true); return; } // wiederhergestellter, schon gesendeter Versuch: nichts erneut senden
   state.logs.unshift(entry);
   localStorage.setItem("ufrw_logs", JSON.stringify(state.logs.slice(0, 100)));
-  if (!state.exam) updateStudentMastery(state.module, pct, state.solUsed);
+  if (!state.exam) updateStudentMastery(state.module, pct, state.solUsed, state.level);
   sendToGoogleSheet(entry);
   if (state.exam) finishExam();
   else { setAttemptLocked(true); saveDraft(); }
@@ -4786,6 +4820,7 @@ function goNext() {
 }
 function showView(v) {
   state.view = v;
+  setTimeout(updateFillBar, 0);
   document.body.classList.toggle("view-home", v === "home");
   document.body.classList.toggle("view-module", v === "module");
   if (v === "module") {
@@ -5161,11 +5196,100 @@ function saveZiel() {
   sendToGoogleSheet({ mode: "Einstellungen", schwelle, sprint, student: "LEHRER", version: "v4.3" });
   document.getElementById("zielStatus").textContent = `✔ Gespeichert: jedes Modul ≥ ${schwelle} %, Sprint ≥ ${sprint} Punkte. Die Schüler sehen das beim nächsten Öffnen.`;
 }
-function updateStudentMastery(modNum, pct, solUsed) {
+// v4.7: Fortschritt je Stufe – alte Ergebnisse (ufrw_logs) einmalig übernehmen
+function migrateLevelStats() {
+  try {
+    if (localStorage.getItem("ufrw_lvmig") === "1") return;
+    const data = getMasteryData();
+    (state.logs || []).slice().reverse().forEach(e => {
+      const m = Number(e.modul), s = Number(e.stufe), p = Number(e.prozent);
+      if (!(m >= 1 && m <= 8 && s >= 1 && s <= 3) || isNaN(p) || e.mode === "Schularbeit") return;
+      const d = data["m" + m] = data["m" + m] || { bestPct: 0, mastered: false, attempts: 0 };
+      d.lv = d.lv || {};
+      const l = d.lv[s] = d.lv[s] || { best: 0, att: 0 };
+      l.att++;
+      if (e.musterloesung !== "ja" && p > l.best) l.best = p;
+    });
+    localStorage.setItem("ufrw_mastery", JSON.stringify(data));
+    localStorage.setItem("ufrw_lvmig", "1");
+  } catch (e) {}
+}
+function levelInfo(data, m, s, ziel) {
+  const l = data["m" + m] && data["m" + m].lv && data["m" + m].lv[s];
+  if (!l || !l.att) return { cls: "", txt: "–", title: "noch nicht geübt" };
+  if (l.best >= ziel.schwelle) return { cls: "done", txt: "✓ " + l.best + " %", title: "geschafft, Bestwert " + l.best + " %" };
+  return { cls: "tried", txt: l.best + " %", title: "geübt, Bestwert " + l.best + " % (Ziel " + ziel.schwelle + " %)" };
+}
+function renderLevelProgress(data, ziel) {
+  data = data || getMasteryData(); ziel = ziel || getZiel();
+  for (let m = 1; m <= 8; m++) {
+    const row = document.getElementById("modLv" + m);
+    if (!row) continue;
+    row.innerHTML = [1, 2, 3].map(s => { const i = levelInfo(data, m, s, ziel);
+      return `<span class="lvl-chip ${i.cls}" title="Stufe ${s}: ${i.title}">Stufe ${s} ${i.txt}</span>`; }).join("");
+  }
+  document.querySelectorAll("#levelPills .pill").forEach(p => {
+    let b = p.querySelector(".pill-best");
+    if (state.module > 8) { if (b) b.remove(); return; }
+    const i = levelInfo(data, state.module, Number(p.dataset.level), ziel);
+    if (!b) { b = document.createElement("span"); b.className = "pill-best"; p.appendChild(b); }
+    b.className = "pill-best " + i.cls; b.textContent = i.cls ? i.txt : ""; b.style.display = i.cls ? "" : "none";
+    b.title = "Dein Bestwert in Stufe " + p.dataset.level;
+  });
+}
+// v4.7: Ausfüll-Leiste – zählt nur, WIE VIEL ausgefüllt ist, nie ob es richtig ist
+function countFill() {
+  let total = 0, filled = 0;
+  document.querySelectorAll("#workspace [data-exp]").forEach(el => {
+    if (el.offsetParent === null) return;
+    const t = el.dataset.type, exp = el.dataset.exp;
+    const shouldBeEmpty = (t === "num" && parseFloat(exp) === 0) || (t === "acc" && exp === "");
+    if (!shouldBeEmpty) total++;
+    if (el.value.trim() !== "") filled++; // jedes ausgefüllte Feld zählt, auch eines, das leer bleiben sollte → verrät nichts
+  });
+  if (BK && BK.module === state.module) {
+    total += Object.values(BK.exp).reduce((t, a) => t + a.length, 0);
+    filled += [...document.querySelectorAll("#workspace .bk-row")].filter(r => { const a = r.querySelector(".bk-nr"), b = r.querySelector(".bk-amt"); return a && b && a.value && b.value.trim(); }).length;
+  }
+  if (state.module === 5 && typeof M5G !== "undefined" && M5G && document.getElementById("m5_g5_msg")) {
+    total += (M5G.soll.length + M5G.haben.length) * 2;
+    document.querySelectorAll("#workspace .g5-k, #workspace .g5-amt").forEach(e => { if ((e.value || "").trim()) filled++; });
+  }
+  return { total, filled: Math.min(filled, total) };
+}
+let fillRaf = 0;
+function updateFillBar() {
+  cancelAnimationFrame(fillRaf);
+  fillRaf = requestAnimationFrame(() => {
+    const bar = document.getElementById("fillBar");
+    if (!bar) return;
+    if (state.module > 8 || state.view !== "module" || state.checked) { bar.classList.remove("on"); return; }
+    const c = countFill();
+    if (!c.total) { bar.classList.remove("on"); return; }
+    const full = c.filled >= c.total;
+    bar.classList.add("on");
+    bar.classList.toggle("full", full);
+    document.getElementById("fillBarFill").style.width = Math.round(c.filled / c.total * 100) + "%";
+    document.getElementById("fillBarText").textContent = full ? "✔ Alles ausgefüllt – jetzt prüfen!" : `${c.filled} von ${c.total} Feldern ausgefüllt`;
+  });
+}
+document.addEventListener("input", ev => { if (ev.target.closest && ev.target.closest("#workspace")) updateFillBar(); });
+document.addEventListener("change", ev => { if (ev.target.closest && ev.target.closest("#workspace")) updateFillBar(); });
+window.addEventListener("resize", updateFillBar);
+
+function updateStudentMastery(modNum, pct, solUsed, level) {
   const data = getMasteryData();
   const key = "m" + modNum;
   const prev = data[key] || { bestPct: 0, mastered: false, attempts: 0 };
   prev.attempts = (prev.attempts || 0) + 1;
+  // v4.7: zusätzlich je Stufe merken (Bestwert nur ohne Musterlösung)
+  if (level) {
+    prev.lv = prev.lv || {};
+    const l = prev.lv[level] || { best: 0, att: 0 };
+    l.att++;
+    if (!solUsed && pct > l.best) l.best = pct;
+    prev.lv[level] = l;
+  }
   if (!solUsed && pct > (prev.bestPct || 0)) {
     prev.bestPct = pct;
   }
@@ -5177,6 +5301,7 @@ function updateStudentMastery(modNum, pct, solUsed) {
   renderStudentProgress();
 }
 function renderStudentProgress() {
+  migrateLevelStats();
   const data = getMasteryData();
   const row = document.getElementById("moduleBadgesRow");
   const sumText = document.getElementById("progressSummaryText");
@@ -5205,6 +5330,7 @@ function renderStudentProgress() {
     else if (info && info.attempts > 0) { el.className = "mod-stat tried"; el.textContent = (info.bestPct || 0) + " %"; }
     else { el.className = "mod-stat"; el.textContent = ""; }
   }
+  renderLevelProgress(data, ziel);
   const s9 = document.getElementById("modStat9");
   if (s9) { const sb = getSprintBest(); s9.className = "mod-stat" + (sb >= ziel.sprint ? " done" : sb ? " tried" : ""); s9.textContent = sb ? "🏅 " + sb : ""; }
   sumText.textContent = `${masteredCount} / 8 Module gemeistert`;
