@@ -303,6 +303,38 @@
   body.show-sol .sol-hint {
     display: block;
   }
+  /* v5.0 (Test): Tutor */
+  .tutor-tip-btn { margin-left: 6px; padding: 2px 9px; font-size: 0.78rem; border-radius: 12px; border: 1.5px solid var(--accent); background: transparent; color: var(--text); cursor: pointer; font-weight: 600; white-space: nowrap; }
+  .tutor-tip-btn:hover { background: var(--info-bg); }
+  .tutor-tip { margin-top: 6px; background: var(--info-bg); border-left: 4px solid var(--accent); border-radius: 6px; padding: 7px 10px; font-size: 0.85rem; line-height: 1.4; }
+  .tt-stufe + .tt-stufe { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+  .tt-lbl { display: block; font-weight: 700; font-size: 0.78rem; color: var(--primary); margin-bottom: 2px; }
+  .tt-more { margin-top: 6px; padding: 4px 12px; font-size: 0.82rem; border-radius: 14px; border: 0; background: var(--primary); color: #fff; cursor: pointer; font-weight: 700; }
+  .tt-note { margin-top: 6px; font-size: 0.78rem; color: var(--muted); font-style: italic; }
+  .tutor-box { border: 2px solid var(--accent); }
+  .tutor-box[hidden] { display: none; }
+  .tutor-head { font-size: 1.1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
+  .tutor-sub { font-size: 0.78rem; color: var(--muted); }
+  .tutor-box p { margin: 6px 0; }
+  .tutor-muster { background: #fef3c7; color: #78350f; border-radius: 8px; padding: 7px 10px; margin: 8px 0; font-size: 0.9rem; }
+  .tutor-regel { background: var(--info-bg); border-left: 4px solid var(--primary); border-radius: 6px; padding: 7px 10px; margin: 8px 0; font-size: 0.9rem; line-height: 1.45; }
+  .tutor-quiz { border: 1.5px dashed var(--accent); border-radius: 8px; padding: 8px 10px; margin: 8px 0; font-size: 0.9rem; }
+  .tq-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .tq-opts button { padding: 6px 14px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+  .tq-opts button.tq-ok { background: var(--ok-bg); border-color: var(--ok-bd); }
+  .tq-opts button.tq-err { background: var(--err-bg); border-color: #dc2626; }
+  .tq-fb { margin-top: 6px; font-weight: 600; }
+  .tutor-faelle-kopf { margin: 12px 0 4px; font-weight: 700; color: var(--primary); }
+  .tutor-fall { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: 0.88rem; line-height: 1.45; }
+  .tf-kopf { margin-bottom: 4px; }
+  .tf-betrag { white-space: nowrap; font-weight: 700; }
+  .tf-was { color: #b91c1c; font-weight: 600; }
+  .tf-s { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+  .tutor-actions { margin-top: 10px; }
+  body[data-theme="night"] .tutor-muster { background: #3a3212; color: #fde68a; }
+  body[data-theme="night"] .tf-was { color: #fca5a5; }
+  body[data-theme="night"] .tt-more { color: #0a120e; }
+  @media print { .tutor-box, .tutor-tip, .tutor-tip-btn { display: none !important; } }
   /* v4.3: erklärendes Feedback unter falschen Feldern */
   .fb-hint {
     color: #b91c1c;
@@ -1894,6 +1926,8 @@ function renderWorkspace() {
   const sc = generateScenario(state.seed);
   const ws = document.getElementById("workspace");
   state.renderedAt = Date.now();
+  state.tutorTips = 0;
+  tutorReset();
 
   if (state.module === 1) {
     ws.innerHTML = renderModule1(sc);
@@ -2292,7 +2326,7 @@ function renderModule3(sc) {
           ${cases.map((c, idx) => `
             <tr>
               <td><strong>(${idx + 1})</strong></td>
-              <td>${c.text} <span style="white-space:nowrap; font-weight:700;">(${fmt(c.betrag)} €)</span></td>
+              <td>${c.text} <span style="white-space:nowrap; font-weight:700;">(${fmt(c.betrag)} €)</span>${tutorTipBtn(idx)}</td>
               <td>${belegSelect(`m3_b_${idx}`, c.beleg)}</td>
             </tr>`).join("")}
         </tbody>
@@ -4898,6 +4932,311 @@ function showFbHint(el, txt) {
   else el.insertAdjacentHTML("afterend", html);
 }
 
+
+// === v5.0 (Test): TUTOR – erklärt WARUM etwas falsch ist, gestufte Tipps, erkennt Fehlermuster ===
+// Regelbasiert, ohne KI und ohne Internet: alle Texte stehen hier fest im Code. Nichts verlässt das Gerät.
+// Ausführlich in Modul 3 (Geschäftsfälle im T-Konto), in allen anderen Modulen: Fehlermuster + Merkregel + Kurz-Check.
+const TUTOR_KEY = "ufrw_tutor";
+const tSame = (a, b) => !!a && !!b && normAccount(a) === normAccount(b);
+const tSide = s => s === "s" ? "Soll" : "Haben";
+const tNear = (a, b) => Math.abs(a - b) < 0.05;
+function tKl(k) { // grobe Kontoart
+  const n = normAccount(k || "");
+  if (!n) return "";
+  if (/^0 /.test(n)) return "anlage";
+  if (/^1 /.test(n)) return "kl1";
+  if (n === normAccount("2 Kassa") || n === normAccount("2 Bank")) return "geld";
+  if (n === normAccount("2 Forderungen")) return "ford";
+  if (n === normAccount("3 Verbindlichkeiten")) return "verb";
+  if (/^4 /.test(n)) return "ertrag";
+  if (/^5/.test(n)) return "aufwand";
+  if (/^8 /.test(n)) return "finanz";
+  if (n === normAccount("9 Privat")) return "privat";
+  if (n === normAccount("9 Eigenkapital")) return "ek";
+  return "abschluss"; // 9 EBK, 9 GuV, 9 SBK
+}
+// Kontoart in Worten + Buchungsregel
+function tArt(k) {
+  return ({
+    anlage: ["ein Aktivkonto (Anlage)", "Aktivkonto: mehr → Soll, weniger → Haben."],
+    kl1: ["ein Aktivkonto (Umlaufvermögen)", "Aktivkonto: mehr → Soll, weniger → Haben."],
+    geld: ["ein Aktivkonto (Geld)", "Aktivkonto: mehr → Soll, weniger → Haben."],
+    ford: ["ein Aktivkonto (andere schulden uns Geld)", "Aktivkonto: mehr → Soll, weniger → Haben."],
+    verb: ["ein Passivkonto (wir schulden Geld)", "Passivkonto: mehr → Haben, weniger → Soll."],
+    ek: ["ein Passivkonto", "Passivkonto: mehr → Haben, weniger → Soll."],
+    ertrag: ["ein Ertragskonto", "Ertrag steht immer im Haben."],
+    aufwand: ["ein Aufwandskonto", "Aufwand steht immer im Soll."],
+    finanz: ["ein Erfolgskonto für Zinsen", "Zinsaufwand → Soll, Zinsertrag → Haben."],
+    privat: ["das Privatkonto", "Entnahme → Soll, Einlage → Haben."],
+    abschluss: ["ein Abschlusskonto", "Nur für Eröffnung und Abschluss."]
+  })[tKl(k)] || ["ein Konto", ""];
+}
+// Was passiert mit dem Konto bei diesem Fall? (Seite s/h ist die richtige Seite)
+function tWas(k, side) {
+  const n = normAccount(k), s = side === "s";
+  if (n === normAccount("2 Bank")) return s ? "Geld kommt aufs Bankkonto → mehr" : "Geld geht vom Bankkonto weg → weniger";
+  if (n === normAccount("2 Kassa")) return s ? "Bargeld kommt in die Kassa → mehr" : "Bargeld geht aus der Kassa → weniger";
+  switch (tKl(k)) {
+    case "anlage": return s ? "eine neue Anlage kommt dazu (hält viele Jahre, über 1.000 €) → mehr" : "die Anlage wird weniger wert → weniger";
+    case "ford": return s ? "ein Kunde schuldet uns jetzt Geld → mehr" : "der Kunde zahlt, er schuldet uns weniger → weniger";
+    case "verb": return s ? "wir zahlen Schulden zurück → weniger Schulden" : "wir schulden jetzt Geld, die Rechnung ist noch offen → mehr Schulden";
+    case "ertrag": return "der Betrieb verkauft etwas oder bekommt Geld für seine Leistung → Ertrag";
+    case "aufwand": return "der Betrieb kauft etwas zum Verbrauchen oder bezahlt eine Leistung → Aufwand";
+    case "finanz": return s ? "wir zahlen Zinsen → Zinsaufwand" : "wir bekommen Zinsen → Zinsertrag";
+    case "privat": return s ? "Geld geht in den privaten Haushalt → Privatentnahme" : "privates Geld kommt in den Betrieb → Privateinlage";
+    case "kl1": return "Vieh oder Vorräte";
+    default: return "";
+  }
+}
+// Stufe 1: Denkanstoß – eine Frage, keine Antwort
+function tFrage(c) {
+  const q = [], ks = [c.soll, c.haben].map(tKl), t = (c.text || "").toLowerCase();
+  if (/mast/.test(t) && ks.includes("aufwand")) q.push("Mastvieh wird zugekauft. Darf das unterjährig auf Klasse 1? Wenn nicht: Ist der Zukauf ein Ertrag oder ein Aufwand?");
+  else if (/mast/.test(t) && ks.includes("ertrag")) q.push("Mastvieh wird verkauft. Darf das unterjährig auf Klasse 1? Wenn nicht: Bringt der Verkauf einen Ertrag oder einen Aufwand?");
+  else if (ks.includes("anlage")) q.push("Wird das viele Jahre genutzt und kostet es über 1.000 €? Dann ist es kein Verbrauch, sondern eine …?");
+  else if (ks.includes("privat")) q.push("Für wen ist das Geld: für den Betrieb oder für den Haushalt der Familie? Und kommt Geld herein oder geht es hinaus?");
+  else if (ks.includes("finanz")) q.push("Es geht um Zinsen. Zahlen wir Zinsen oder bekommen wir welche? Und in welche Kontenklasse gehören Zinsen?");
+  else if (ks.includes("ford") && ks.includes("ertrag")) q.push("Der Betrieb verkauft etwas. Bekommt er das Geld sofort, oder schuldet ihm der Kunde das Geld noch?");
+  else if (ks.includes("ford")) q.push("Ein Kunde bezahlt eine alte Rechnung. Was passiert mit dem Betrag, den er uns schuldet?");
+  else if (ks.includes("verb") && c.haben === "3 Verbindlichkeiten") q.push("Wird gleich bezahlt oder erst später? „Auf Ziel“ oder „Rechnung“ heißt: Wir zahlen später und schulden das Geld.");
+  else if (ks.includes("verb")) q.push("Hier wird eine Schuld bezahlt. Werden unsere Schulden dadurch mehr oder weniger?");
+  else if (ks.includes("ertrag")) q.push("Verkauft der Betrieb hier etwas? Was bekommt er dafür?");
+  else if (ks.includes("aufwand")) q.push("Wird hier etwas verbraucht oder eine Leistung bezahlt (Futter, Diesel, Reparatur, Tierarzt)?");
+  if (ks.includes("geld")) q.push("Woher oder wohin fließt das Geld: bar (2 Kassa) oder über das Bankkonto (2 Bank)? Wird es mehr oder weniger?");
+  return q.slice(0, 2);
+}
+// Stufe 2 (vor dem Prüfen): welche Konten – aber nicht, auf welcher Seite
+function tKontenTipp(c) {
+  return `Betroffen sind <b>${c.soll}</b> und <b>${c.haben}</b>.<br>` + [c.soll, c.haben].map(k => {
+    const a = tArt(k), kl = tKl(k);
+    const frage = kl === "aufwand" || kl === "ertrag" ? "Auf welcher Seite steht das immer?" : "Wird es bei diesem Fall mehr oder weniger?";
+    return `• ${k} ist ${a[0]}. ${frage}`;
+  }).join("<br>");
+}
+// Stufe 3: Lösungsweg mit Begründung
+function tLoesung(c) {
+  const zeile = (k, side) => `• <b>${k}</b> – ${tArt(k)[0].replace(/^ein(e|en)? |^das /, "")}: ${tWas(k, side)} → <b>${tSide(side)}</b>`;
+  const beleg = { K: "K, weil bar bezahlt wird", B: "B, weil das Geld über die Bank geht", ER: "ER, weil wir eine Rechnung bekommen (Kauf auf Ziel)", AR: "AR, weil wir eine Rechnung schreiben (Verkauf auf Ziel)" }[c.beleg];
+  return `${zeile(c.soll, "s")}<br>${zeile(c.haben, "h")}<br>Buchungssatz: <b>${c.soll} an ${c.haben} ${fmt(c.betrag)} €</b>` + (beleg ? `<br>Beleg: ${beleg}.` : "");
+}
+// Erklärt den Unterschied zwischen dem gebuchten Konto x und dem richtigen Konto y
+function tKontrast(x, y, side) {
+  const a = tKl(x), b = tKl(y), pair = (p, q) => (a === p && b === q) || (a === q && b === p);
+  if (a === "kl1" && (b === "aufwand" || b === "ertrag")) return { cat: "klasse1", warum: "Klasse 1 (Vieh &amp; Vorräte) ruht unterjährig. Einkauf → 5-7 Betriebsaufwand, Verkauf → 4 Betriebserträge. Den Bestand passt man erst zum Jahresende an (Mehr- oder Minderwert)." };
+  if (a === "aufwand" && b === "anlage") return { cat: "anlage0", warum: "Hält viele Jahre und kostet über 1.000 € → das ist eine Anlage (Klasse 0), kein Verbrauch. Aufwand ist nur, was im Jahr verbraucht wird." };
+  if (a === "anlage" && b === "aufwand") return { cat: "anlage0", warum: "Das wird verbraucht oder ist eine Leistung (Futter, Diesel, Reparatur, Tierarzt) → Aufwand. Auf Klasse 0 kommt nur, was viele Jahre hält und über 1.000 € kostet." };
+  if (a === "geld" && b === "geld") return { cat: "geld", warum: "Bar → 2 Kassa. Überweisung, Abbuchung oder Gutschrift → 2 Bank. Lies im Text, wie bezahlt wird." };
+  if (pair("ford", "verb")) return { cat: "ziel", warum: "2 Forderungen: andere schulden <b>uns</b> Geld (wir haben verkauft). 3 Verbindlichkeiten: <b>wir</b> schulden anderen Geld (wir haben gekauft oder einen Kredit)." };
+  if (a === "geld" && (b === "ford" || b === "verb")) return { cat: "ziel", warum: "„Auf Ziel“ oder „auf Rechnung“ heißt: Es wird erst später bezahlt. Jetzt fließt noch kein Geld, also kein Geldkonto, sondern eine Forderung oder Verbindlichkeit." };
+  if ((a === "ford" || a === "verb") && b === "geld") return { cat: "ziel", warum: "Hier fließt wirklich Geld (bar oder über die Bank). Darum wird das Geldkonto gebucht." };
+  if (b === "finanz" && (a === "ertrag" || a === "aufwand")) return { cat: "zinsen", warum: "Zinsen kommen nicht aus der Landwirtschaft, sondern aus Geldgeschäften → 8 Finanzerträge und Finanzaufwände." };
+  if (a === "finanz" && (b === "ertrag" || b === "aufwand")) return { cat: "zinsen", warum: "Auf Klasse 8 kommen nur Zinsen. Verkäufe und Kosten des Betriebs gehören auf 4 bzw. 5-7." };
+  if (pair("privat", "aufwand") || pair("privat", "ertrag")) return { cat: "privat", warum: "Geld für den Haushalt der Familie (oder privates Geld für den Betrieb) ist kein Aufwand und kein Ertrag → 9 Privat. Sonst wäre der Gewinn falsch." };
+  if (pair("ertrag", "aufwand")) return { cat: "erfolg", warum: "4 Betriebserträge: Der Betrieb verkauft etwas. 5-7 Betriebsaufwand: Der Betrieb kauft oder verbraucht etwas." };
+  if (a === "ek") return { cat: "abschluss", warum: "9 Eigenkapital wird unterjährig nicht bebucht. Privates läuft über 9 Privat, der Gewinn kommt erst beim Abschluss dazu." };
+  if (a === "abschluss") return { cat: "abschluss", warum: "9 EBK, 9 GuV und 9 SBK braucht man nur bei Eröffnung und Abschluss, nicht für laufende Geschäftsfälle." };
+  return { cat: "konto", warum: `Gesucht ist <b>${y}</b>: ${tWas(y, side)}.` };
+}
+// Fehlerarten: Name, Merkregel, Kurz-Check (Denkanstoß-Frage mit sofortiger Rückmeldung)
+const T_CAT = {
+  seite: { name: "Soll und Haben verwechselt", regel: "Erst fragen: Wird das Konto <b>mehr oder weniger</b>? Aktivkonten (0, 1, 2): mehr → Soll. Passivkonten (3, 9 EK): mehr → Haben. Aufwand immer Soll, Ertrag immer Haben.",
+    quiz: [{ q: "Die Molkerei überweist Milchgeld. Auf welcher Seite steht das bei <b>2 Bank</b>?", o: ["Soll", "Haben"], a: 0, w: "Bank ist ein Aktivkonto und wird mehr → Soll." },
+      { q: "Wir bekommen eine Rechnung, zahlen aber erst später. Auf welcher Seite steht das bei <b>3 Verbindlichkeiten</b>?", o: ["Soll", "Haben"], a: 1, w: "Verbindlichkeiten sind ein Passivkonto und werden mehr → Haben." }] },
+  klasse1: { name: "Klasse 1 unterjährig bebucht", regel: "Klasse 1 (Vieh &amp; Vorräte) ruht während des Jahres. Zukauf → 5-7, Verkauf → 4. Erst zum Jahresende kommt der Mehr- oder Minderwert.",
+    quiz: [{ q: "Im Mai werden Mastferkel zugekauft. Wohin?", o: ["1 Vieh", "5-7 Betriebsaufwand"], a: 1, w: "Klasse 1 ruht unterjährig → Zukauf ist Betriebsaufwand." }] },
+  anlage0: { name: "Anlage und Aufwand verwechselt", regel: "Hält es viele Jahre und kostet es über 1.000 €? → Klasse 0. Wird es verbraucht oder ist es eine Leistung? → 5-7.",
+    quiz: [{ q: "Ein neues Güllefass um 18.000 € wird gekauft. Wohin?", o: ["0 Maschinen", "5-7 Betriebsaufwand"], a: 0, w: "Hält viele Jahre, über 1.000 € → Anlage auf Klasse 0." },
+      { q: "Die Traktorreparatur kostet 1.800 €. Wohin?", o: ["0 Maschinen", "5-7 Betriebsaufwand"], a: 1, w: "Eine Reparatur ist eine Leistung, keine neue Anlage → Aufwand." }] },
+  geld: { name: "Kassa und Bank verwechselt", regel: "Bar → 2 Kassa. Überweisung, Abbuchung, Gutschrift → 2 Bank.",
+    quiz: [{ q: "„Ab-Hof-Verkauf gegen Barzahlung“ – welches Geldkonto?", o: ["2 Kassa", "2 Bank"], a: 0, w: "Barzahlung → Kassa." }] },
+  ziel: { name: "„Auf Ziel“ falsch gebucht", regel: "Auf Ziel = später zahlen. Wir kaufen auf Ziel → 3 Verbindlichkeiten. Wir verkaufen auf Ziel → 2 Forderungen. Erst wenn bezahlt wird, kommt das Geldkonto.",
+    quiz: [{ q: "Wir verkaufen Holz auf Ziel. Welches Konto statt Bank?", o: ["2 Forderungen", "3 Verbindlichkeiten"], a: 0, w: "Der Kunde schuldet uns Geld → Forderung." }] },
+  zinsen: { name: "Zinsen falsch zugeordnet", regel: "Zinsen (zahlen oder bekommen) → immer 8 Finanzerträge und Finanzaufwände.",
+    quiz: [{ q: "Die Bank schreibt uns Guthabenzinsen gut. Welches Erfolgskonto?", o: ["4 Betriebserträge", "8 Finanzerträge und Finanzaufwände"], a: 1, w: "Zinsen → Klasse 8." }] },
+  privat: { name: "Privat und Betrieb vermischt", regel: "Alles für den Haushalt der Familie → 9 Privat (Entnahme im Soll). Privates Geld in den Betrieb → 9 Privat (Einlage im Haben).",
+    quiz: [{ q: "Der Betriebsleiter nimmt 800 € aus der Kassa für den Haushalt. Wohin im Soll?", o: ["5-7 Betriebsaufwand", "9 Privat"], a: 1, w: "Haushalt = privat → 9 Privat." }] },
+  erfolg: { name: "Ertrag und Aufwand verwechselt", regel: "Verkaufen → 4 Betriebserträge. Kaufen oder verbrauchen → 5-7 Betriebsaufwand." },
+  abschluss: { name: "Abschlusskonto falsch verwendet", regel: "Bestandskonten → 9 SBK. Erfolgskonten → 9 GuV. 9 GuV und 9 Privat → 9 Eigenkapital. 9 EBK nur bei der Eröffnung." },
+  konto: { name: "falsches Konto gewählt", regel: "Lies den Fall wie eine Geschichte: Was bekommt der Betrieb? Was gibt er dafür her (oder was schuldet er)? Das sind deine zwei Konten." },
+  einmal: { name: "Fall nur einmal gebucht", regel: "Doppelte Buchführung: Jeder Fall steht in <b>zwei</b> Konten, einmal im Soll und einmal im Haben, mit demselben Betrag." },
+  fehlt: { name: "Fall vergessen", regel: "Hak jeden Fall ab, wenn er in beiden Konten steht. Am Ende müssen alle Nummern zweimal vorkommen." },
+  doppelt: { name: "Fall zu oft gebucht", regel: "Jeder Fall genau zweimal: einmal Soll, einmal Haben." },
+  betrag: { name: "Betrag falsch", regel: "Der Betrag steht im Geschäftsfall. Er ist im Soll und im Haben gleich hoch." },
+  komma: { name: "Komma oder Tausenderpunkt", regel: "1.500,00 = eintausendfünfhundert. Punkt trennt Tausender, Komma die Cent." },
+  beleg: { name: "Beleg falsch", regel: "K = bar. B = über die Bank. ER = Rechnung an uns (Kauf auf Ziel). AR = Rechnung von uns (Verkauf auf Ziel)." },
+  afa: { name: "AfA falsch berechnet", regel: "AfA = Anschaffungswert ÷ Nutzungsdauer. Angeschafft bis 30.06. → volle AfA, ab 01.07. → halbe AfA." },
+  mm: { name: "Mehr-/Minderwert falsch", regel: "Differenz = Inventur 31.12. minus Buchbestand. Selbsterzeugt → 4, zugekauft → 5-7." },
+  saldo: { name: "Saldo falsch", regel: "Saldo = größere Seite minus kleinere Seite. Er steht auf der wertmäßig kleineren Seite." },
+  rechnen: { name: "Rechenfehler", regel: "Langsam nachrechnen: Summe = alle Beträge der größeren Seite." },
+  kontoname: { name: "Kontoname ungenau", regel: "Nimm den genauen Namen aus dem Kontenplan, z. B. 3 Verbindlichkeiten statt Fremdkapital." }
+};
+// Hinweistexte der übrigen Module → Fehlerart (für das Fehlermuster über alle Module)
+function tCatFromHint(txt) {
+  if (/fehlt|fehlen|Benenne zuerst/.test(txt)) return ""; // nur unvollständig, kein Denkfehler
+  const r = [[/vertauscht|andere Seite|kleineren Seite|falschen Seite|Aufwände ins Soll/, "seite"], [/Klasse 1 ruht/, "klasse1"], [/Klasse 0/, "anlage0"],
+    [/AfA|Halbjahr/, "afa"], [/Komma|Tausenderpunkt/, "komma"], [/Inventur 31\.12|Selbsterzeugt/, "mm"], [/Beleg/, "beleg"],
+    [/9 SBK|9 GuV|9 Eigenkapital|9 EBK/, "abschluss"], [/Saldo/, "saldo"], [/Oberbegriff|Kapital\?|Nummer und Name|Welches Vieh|Seiten der Bilanz/, "kontoname"],
+    [/Nachrechnen|Kontensumme|Zwischensumme|zusammenzählen|addieren|Zahl eingeben/, "rechnen"], [/Konto|Kontenklasse/, "konto"]];
+  for (const [re, c] of r) if (re.test(txt)) return c;
+  return "";
+}
+// Was hat der Schüler in den T-Konten gebucht? → je Fallnummer [{konto, side, amt}]
+function tStudentEntries() {
+  const out = {};
+  document.querySelectorAll("#workspace .bk-konto").forEach(box => {
+    const head = box.querySelector(".bk-head");
+    let konto = box.dataset.konto || "";
+    if (head) {
+      const raw = head.value.trim(), n = normAccount(raw);
+      konto = raw ? (KONTEN_ALLE.find(k => normAccount(k) === n) || raw) : "";
+    }
+    box.querySelectorAll(".bk-row").forEach(r => {
+      const nr = parseInt(r.querySelector(".bk-nr").value, 10) || 0;
+      if (!nr) return;
+      (out[nr] = out[nr] || []).push({ konto, side: r.dataset.side, amt: parseNum(r.querySelector(".bk-amt").value) });
+    });
+  });
+  return out;
+}
+// Diagnose für einen Geschäftsfall: was ist passiert, welche Fehlerart, warum
+function tDiag(c, nr, E) {
+  E = E || [];
+  if (!E.length) return { cat: "fehlt", was: `Fall (${nr}) hast du nicht gebucht.`, warum: T_CAT.einmal.regel };
+  const S = c.soll, H = c.haben;
+  const sOk = E.find(e => tSame(e.konto, S) && e.side === "s"), hOk = E.find(e => tSame(e.konto, H) && e.side === "h");
+  if (sOk && hOk) {
+    const bad = [sOk, hOk].filter(e => isNaN(e.amt) || !tNear(e.amt, c.betrag));
+    if (bad.length) {
+      const v = bad[0].amt, t = c.betrag;
+      const komma = !isNaN(v) && [v * 10, v * 100, v / 10, v / 100].some(x => tNear(x, t));
+      return { cat: komma ? "komma" : "betrag", was: `Die Konten stimmen, aber bei ${bad.map(e => e.konto).join(" und ")} steht ${isNaN(v) ? "kein gültiger Betrag" : fmt(v) + " €"}.`, warum: komma ? T_CAT.komma.regel : T_CAT.betrag.regel };
+    }
+    if (E.length > 2) return { cat: "doppelt", was: `Fall (${nr}) steht bei dir ${E.length}-mal in den Konten.`, warum: T_CAT.doppelt.regel };
+    return null; // alles richtig
+  }
+  if (E.some(e => !e.konto)) return { cat: "konto", was: `Fall (${nr}) steht in einem Konto ohne Namen.`, warum: "Benenne zuerst das Konto, dann buchst du hinein." };
+  const sH = E.find(e => tSame(e.konto, S) && e.side === "h"), hS = E.find(e => tSame(e.konto, H) && e.side === "s");
+  if (sH && hS) return { cat: "seite", frage: [`Frag dich bei beiden Konten: Wird <b>${S}</b> bei diesem Fall mehr oder weniger? Und <b>${H}</b>?`], was: `Du hast <b>${S}</b> im Haben und <b>${H}</b> im Soll gebucht – genau verkehrt.`, warum: `${S} ist ${tArt(S)[0]}. ${tArt(S)[1]}<br>${H} ist ${tArt(H)[0]}. ${tArt(H)[1]}` };
+  if (sH || hS) {
+    const k = sH ? S : H, e = sH || hS, richtig = sH ? "s" : "h";
+    return { cat: "seite", frage: [`Wird <b>${k}</b> bei diesem Fall mehr oder weniger? Und was für ein Konto ist es: Aktiv, Passiv, Aufwand oder Ertrag?`], was: `<b>${k}</b> steht bei dir im ${tSide(e.side)}.`, warum: `${k} ist ${tArt(k)[0]}. Hier gilt: ${tWas(k, richtig)}. ${tArt(k)[1]}` };
+  }
+  const fehlt = [!sOk && { k: S, side: "s" }, !hOk && { k: H, side: "h" }].filter(Boolean);
+  const falsch = E.filter(e => !tSame(e.konto, S) && !tSame(e.konto, H));
+  if (falsch.length && fehlt.length) {
+    const f = falsch[0], soll = fehlt.find(x => x.side === f.side) || fehlt[0];
+    const k = tKontrast(f.konto, soll.k, soll.side);
+    return { cat: k.cat, was: `Du hast <b>${f.konto}</b> gebucht. Gesucht ist ein anderes Konto.`, warum: k.warum };
+  }
+  return { cat: "einmal", was: `Fall (${nr}) steht nur in einem Konto${E.length > 1 ? " bzw. zweimal auf derselben Seite" : ""}.`, warum: T_CAT.einmal.regel };
+}
+
+// --- Tipp-Knopf während der Übung (Modul 3): Stufe 1 Denkanstoß, Stufe 2 Konten; Stufe 3 erst nach dem Prüfen ---
+const tTipStage = {};
+function tutorTipBtn(idx) {
+  if (state.exam) return "";
+  return `<button type="button" class="tutor-tip-btn no-print" onclick="tutorTip(${idx})" title="Tipp vom Tutor">🤔 Tipp</button><div class="tutor-tip no-print" id="tt_${idx}" hidden></div>`;
+}
+function tutorTip(idx) {
+  const sc = generateScenario(state.seed), c = sc.casesMod3[idx], key = `${state.seed}-${state.level}-${idx}`;
+  const max = state.checked ? 3 : 2;
+  const st = Math.min((tTipStage[key] || 0) + 1, max);
+  if (st > (tTipStage[key] || 0)) { tTipStage[key] = st; state.tutorTips = (state.tutorTips || 0) + 1; }
+  const box = document.getElementById(`tt_${idx}`);
+  let h = `<div class="tt-stufe"><span class="tt-lbl">💭 Denkanstoß</span>${tFrage(c).join("<br>")}</div>`;
+  if (st >= 2) h += `<div class="tt-stufe"><span class="tt-lbl">🧭 Welche Konten?</span>${tKontenTipp(c)}</div>`;
+  if (st >= 3) h += `<div class="tt-stufe"><span class="tt-lbl">✅ Lösungsweg</span>${tLoesung(c)}</div>`;
+  if (st < max) h += `<button type="button" class="tt-more" onclick="tutorTip(${idx})">${st === 1 ? "Noch ein Tipp" : "Lösungsweg"}</button>`;
+  else if (!state.checked) h += `<div class="tt-note">Den ganzen Lösungsweg zeigt dir der Tutor nach dem Prüfen. Versuch es jetzt selbst!</div>`;
+  box.innerHTML = h; box.hidden = false;
+}
+
+// --- Gedächtnis: Fehlerarten der letzten Versuche (nur auf diesem Gerät) ---
+function tHist() { try { return JSON.parse(localStorage.getItem(TUTOR_KEY) || "{}").h || []; } catch (e) { return []; } }
+function tSaveHist(h) { try { localStorage.setItem(TUTOR_KEY, JSON.stringify({ h: h.slice(-30) })); } catch (e) {} }
+
+// --- Nach dem Prüfen: Tutor-Kasten unter dem Ergebnis ---
+function tutorAfterCheck(silent) {
+  let box = document.getElementById("tutorBox");
+  if (!box) {
+    document.getElementById("resultBanner").insertAdjacentHTML("afterend", `<div id="tutorBox" class="card tutor-box no-print"></div>`);
+    box = document.getElementById("tutorBox");
+  }
+  if (state.exam) { box.hidden = true; return; }
+  const cats = {}, add = c => { if (c) cats[c] = (cats[c] || 0) + 1; };
+  let faelle = "";
+  let nFalsch = 0, nFaelle = 0;
+  if (state.module === 3) {
+    const cases = generateScenario(state.seed).casesMod3, E = tStudentEntries();
+    nFaelle = cases.length;
+    cases.forEach((c, i) => {
+      const nr = i + 1, d = tDiag(c, nr, E[nr]);
+      const bel = document.getElementById(`m3_b_${i}`);
+      const belFalsch = bel && bel.value && bel.value !== c.beleg;
+      if (belFalsch) add("beleg");
+      if (!d && !belFalsch) return;
+      nFalsch++;
+      if (d && d.cat !== "fehlt") add(d.cat); // vergessen = unvollständig, kein Denkfehler-Muster
+      const was = [d && d.was, belFalsch && `Beleg: Du hast <b>${bel.value}</b> gewählt.`].filter(Boolean).join(" ");
+      const warum = [d && d.warum, belFalsch && T_CAT.beleg.regel].filter(Boolean).join("<br>");
+      faelle += `<div class="tutor-fall" data-stufe="0">
+        <div class="tf-kopf"><b>(${nr})</b> ${c.text} <span class="tf-betrag">${fmt(c.betrag)} €</span></div>
+        <div class="tf-was">❌ ${was}</div>
+        <div class="tf-s tf-s1" hidden><span class="tt-lbl">💭 Denkanstoß</span>${((d && d.frage) || tFrage(c)).join("<br>") || "Lies den Fall noch einmal langsam: Was bekommt der Betrieb, was gibt er her?"}</div>
+        <div class="tf-s tf-s2" hidden><span class="tt-lbl">❓ Warum?</span>${warum}</div>
+        <div class="tf-s tf-s3" hidden><span class="tt-lbl">✅ Lösungsweg</span>${tLoesung(c)}</div>
+        <button type="button" class="tt-more" onclick="tutorStep(this)">💭 Denkanstoß</button>
+      </div>`;
+    });
+  } else {
+    document.querySelectorAll("#workspace .fb-hint:not(.fb-ok)").forEach(h => add(tCatFromHint(h.textContent)));
+  }
+  const prio = Object.keys(T_CAT), top = Object.entries(cats).sort((a, b) => b[1] - a[1] || prio.indexOf(a[0]) - prio.indexOf(b[0]));
+  const hist = tHist();
+  const prev = hist.filter(x => !(x.code === getExampleCode() && x.t === state.renderedAt)).slice(-5);
+  if (!silent && (top.length || document.querySelector("#workspace .ok"))) {
+    hist.push({ t: state.renderedAt, m: state.module, code: getExampleCode(), c: cats });
+    tSaveHist(hist);
+  }
+  let h = `<div class="tutor-head">🧑‍🏫 <b>Dein Tutor</b><span class="tutor-sub">erklärt, warum – nach festen Regeln, ohne KI</span></div>`;
+  if (!top.length && nFalsch) {
+    h += `<p>Bei <b>${nFalsch} von ${nFaelle}</b> Geschäftsfällen fehlt noch etwas. Unten hilft dir der Tutor Fall für Fall.</p><div class="tutor-faelle-kopf">Fall für Fall – tippe dich Schritt für Schritt zur Lösung:</div>${faelle}`;
+  } else if (!top.length) {
+    const last = prev[prev.length - 1], lastTop = last && Object.entries(last.c || {}).sort((a, b) => b[1] - a[1])[0];
+    h += `<p>💪 Kein Fehlermuster in diesem Versuch.${lastTop && T_CAT[lastTop[0]] ? ` Letztes Mal war es noch „${T_CAT[lastTop[0]].name}“ – diesmal nicht mehr!` : ""}</p>`;
+  } else {
+    const [cat, n] = top[0], info = T_CAT[cat] || T_CAT.konto;
+    const haupt = n > 1 || top.length === 1 ? `Am häufigsten: <b>${info.name}</b>${n > 1 ? ` (${n}×)` : ""}.` : `Verschiedene Fehler. Fang hier an: <b>${info.name}</b>.`;
+    if (state.module === 3) h += `<p>Bei <b>${nFalsch} von ${nFaelle}</b> Geschäftsfällen ist etwas schiefgegangen. ${haupt}</p>`;
+    else h += `<p>${haupt}</p>`;
+    const wieder = prev.filter(x => x.c && x.c[cat]).length;
+    if (wieder) h += `<div class="tutor-muster">🔁 <b>Muster erkannt:</b> „${info.name}“ ist dir ${wieder === prev.length && wieder === 1 ? "auch in deiner letzten Übung" : `auch in ${wieder} von deinen letzten ${prev.length} Übungen`} passiert.</div>`;
+    h += `<div class="tutor-regel">📌 <b>Merkregel:</b> ${info.regel}</div>`;
+    const qz = info.quiz && info.quiz[(hist.length) % info.quiz.length];
+    if (qz) h += `<div class="tutor-quiz" data-a="${qz.a}" data-w="${qz.w.replace(/"/g, "&quot;")}"><span class="tt-lbl">🎯 Kurz-Check</span>${qz.q}<div class="tq-opts">${qz.o.map((o, i) => `<button type="button" onclick="tutorQuiz(this, ${i})">${o}</button>`).join("")}</div><div class="tq-fb"></div></div>`;
+    if (faelle) h += `<div class="tutor-faelle-kopf">Fall für Fall – tippe dich Schritt für Schritt zur Lösung:</div>${faelle}`;
+    if (state.module !== 3) h += `<div class="tt-note">In dieser Testversion erklärt der Tutor in Modul 3 jeden Geschäftsfall einzeln.</div>`;
+  }
+  h += `<div class="tutor-actions"><button type="button" class="btn-outline" onclick="restartAttempt(true)">↺ Gleiches Beispiel nochmal versuchen</button></div>`;
+  box.innerHTML = h; box.hidden = false;
+}
+function tutorStep(btn) {
+  const f = btn.closest(".tutor-fall"), st = Number(f.dataset.stufe) + 1;
+  f.dataset.stufe = st;
+  const el = f.querySelector(`.tf-s${st}`); if (el) el.hidden = false;
+  state.tutorTips = (state.tutorTips || 0) + 1;
+  if (st >= 3) btn.remove(); else btn.textContent = st === 1 ? "❓ Warum?" : "✅ Lösungsweg";
+}
+function tutorQuiz(btn, i) {
+  const q = btn.closest(".tutor-quiz"), ok = i === Number(q.dataset.a);
+  q.querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (j === Number(q.dataset.a)) b.classList.add("tq-ok"); else if (b === btn) b.classList.add("tq-err"); });
+  q.querySelector(".tq-fb").innerHTML = (ok ? "✅ Richtig! " : "❌ Nicht ganz. ") + q.dataset.w;
+}
+function tutorReset() {
+  const b = document.getElementById("tutorBox");
+  if (b) { b.hidden = true; b.innerHTML = ""; }
+}
+
 // v4.6: „Was ist neu“ – einmal pro Gerät; neue Schüler (noch kein Name) sehen es nicht
 const NEWS_VERSION = "4.7";
 function showNews() {
@@ -5022,6 +5361,8 @@ function checkAll(silent) {
     ${state.exam ? "" : `<div style="margin-top:6px;font-weight:600;">🔒 Dieser Versuch ist abgeschlossen. Nicht zufrieden? <button class="btn-outline" style="padding:4px 10px;margin-left:4px;" onclick="restartAttempt()">↺ Neu starten</button></div><div style="margin-top:6px;font-size:0.9rem;">Etwas ist rot, obwohl du sicher bist, dass es stimmt? <button class="btn-outline" style="padding:4px 10px;margin-left:4px;" onclick="openReport()">🐞 Problem melden</button></div>`}
   `;
 
+  tutorAfterCheck(silent); // v5.0: Tutor erklärt die Fehler
+
   // Lokal speichern & an Google Sheet senden
   const entry = {
     timestamp: new Date().toLocaleString("de-AT"),
@@ -5043,7 +5384,8 @@ function checkAll(silent) {
   entry.musterloesung = state.solUsed ? "ja" : "nein";
   entry.mode = "Übung";
   entry.dauer_min = Math.max(0, Math.round((Date.now() - (state.renderedAt || Date.now())) / 60000));
-  entry.version = "v4.7";
+  entry.version = "v5.0";
+  entry.tutor_tipps = state.tutorTips || 0;
   if (state.exam) {
     entry.mode = "Schularbeit";
     entry.dauer_min = Math.round((Date.now() - state.exam.start) / 60000);
