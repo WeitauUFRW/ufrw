@@ -510,20 +510,43 @@
   .pill .pill-best { margin-left: 6px; font-size: 0.74rem; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: rgba(0,0,0,.08); }
   .pill .pill-best.done { background: #16a34a; color: #fff; }
   .pill .pill-best.tried { background: #f59e0b; color: #1e293b; }
-  #fillBar { display: none; position: sticky; top: 0; z-index: 850; align-items: center; gap: 10px; padding: 6px 12px; margin: 0 0 10px; border-radius: 0 0 10px 10px; background: var(--card, #fff); border: 1px solid var(--border); border-top: 0; box-shadow: 0 2px 8px rgba(0,0,0,.12); font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+  /* v5.1: Bedienbalken – bleibt immer am unteren Bildschirmrand (erweitert die Ausfüll-Leiste aus v4.7) */
+  #fillBar { display: none; position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 850; width: min(100%, 1120px); box-sizing: border-box; align-items: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 12px 12px 0 0; background: var(--card, #fff); border: 1px solid var(--border); border-bottom: 0; box-shadow: 0 -3px 12px rgba(0,0,0,.14); font-size: 0.8rem; font-weight: 700; color: var(--muted); }
   body.view-module #fillBar.on { display: flex; }
-  body.view-home #fillBar, body.mod-sprint #fillBar { display: none !important; }
-  body.exam #fillBar { top: 44px; }
-  #fillBar .fill-track { flex: 1; height: 6px; border-radius: 99px; background: var(--pill-bg); overflow: hidden; }
+  body.view-home #fillBar, body.mod-sprint #fillBar, body.kb-open #fillBar { display: none !important; }
+  body.fb-on { padding-bottom: 72px; }
+  html.fb-on { scroll-padding-bottom: 80px; }
+  #fillBar .fb-prog { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  #fillBar .fill-track { height: 6px; border-radius: 99px; background: var(--pill-bg); overflow: hidden; }
   #fillBar .fill-track i { display: block; height: 100%; width: 0; background: #3b82f6; border-radius: 99px; transition: width .25s; }
-  #fillBar.full .fill-track i { background: #16a34a; }
-  #fillBar.full { color: #16a34a; }
-  #fillBarText { white-space: nowrap; }
+  #fillBar.full .fill-track i, #fillBar.done .fill-track i { background: #16a34a; }
+  #fillBar.full #fillBarText, #fillBar.done #fillBarText { color: #16a34a; }
+  #fillBarText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #fillBarText .fb-short { display: none; }
+  #fillBar .fb-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  #fillBar .fb-btn:hover { border-color: var(--accent); }
+  #fillBar .fb-main { background: var(--primary); border-color: var(--primary); color: #fff; }
+  #fillBar.full .fb-main { box-shadow: 0 0 0 3px rgba(22,163,74,.35); }
+  #fillBar .fb-btn[hidden] { display: none; }
+  #fillBar .fb-flash { color: var(--primary); }
+  @media (max-width: 600px) {
+    #fillBar { gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); border-radius: 10px 10px 0 0; }
+    #fillBar .fb-lbl { display: none; }
+    #fillBar .fb-btn { padding: 6px 10px; font-size: 1rem; min-height: 40px; }
+    #fillBar .fb-main { font-size: 0.88rem; }
+    #fillBarText .fb-long { display: none; }
+    #fillBarText .fb-short { display: inline; }
+    body.fb-on { padding-bottom: 64px; }
+  }
+  @media (max-width: 380px) { #fillBarText .fb-xs { display: none; } #fillBar .fb-btn { padding: 6px 8px; } }
   body[data-theme="night"] #fillBar { background: #111d17; border-color: #23392f; }
   body[data-theme="night"] #fillBar .fill-track { background: #1a2d24; }
   body[data-theme="night"] #fillBar .fill-track i { background: #60a5fa; }
-  body[data-theme="night"] #fillBar.full .fill-track i { background: #34d399; }
-  body[data-theme="night"] #fillBar.full { color: #34d399; }
+  body[data-theme="night"] #fillBar.full .fill-track i, body[data-theme="night"] #fillBar.done .fill-track i { background: #34d399; }
+  body[data-theme="night"] #fillBar.full #fillBarText, body[data-theme="night"] #fillBar.done #fillBarText { color: #34d399; }
+  body[data-theme="night"] #fillBar .fb-btn { border-color: #23392f; color: #e9f3ee; }
+  body[data-theme="night"] #fillBar .fb-main { background: #ffd166; border-color: #ffd166; color: #1a1405; }
+  @media print { #fillBar { display: none !important; } body.fb-on { padding-bottom: 0; } }
   @media (max-width: 640px) { #modHead { flex-wrap: wrap; } #modHead .mh-title { order: -1; flex-basis: 100%; } #modHead h2 { font-size: 1.05rem; } }
   /* Lehrer: Ergebnis-Ansicht (16.12.) */
   .res-modal { max-width: 1180px !important; max-height: 92vh; overflow: auto; }
@@ -1101,7 +1124,13 @@
 
   <!-- Arbeitsbereich -->
   <div id="examBar" class="no-print"><span id="examInfo">📝 Schularbeit</span><span id="examTimer">--:--</span></div>
-  <div id="fillBar" class="no-print" aria-live="polite"><div class="fill-track"><i id="fillBarFill"></i></div><span id="fillBarText"></span></div>
+  <div id="fillBar" class="no-print" role="toolbar" aria-label="Bedienbalken">
+    <button type="button" class="fb-btn exam-hide" id="fbHome" onclick="goHome()" title="Zurück zur Übersicht">←<span class="fb-lbl"> Übersicht</span></button>
+    <div class="fb-prog"><div class="fill-track"><i id="fillBarFill"></i></div><span id="fillBarText" aria-live="polite"></span></div>
+    <button type="button" class="fb-btn exam-hide" id="fbTip" onclick="barTip()" title="Tipp vom Tutor">🤔<span class="fb-lbl"> Tipp</span></button>
+    <button type="button" class="fb-btn exam-hide" id="fbNew" onclick="barNew()" title="Neues Beispiel">🎲<span class="fb-lbl"> Neues Beispiel</span></button>
+    <button type="button" class="fb-btn fb-main" id="fbCheck" onclick="barCheck()">✓ Prüfen</button>
+  </div>
   <div id="workspace"></div>
 
   <div id="resultBanner" class="result-banner"></div>
@@ -6038,24 +6067,97 @@ function countFill() {
   return { total, filled: Math.min(filled, total) };
 }
 let fillRaf = 0;
+let fbFlashT = 0;
 function updateFillBar() {
   cancelAnimationFrame(fillRaf);
   fillRaf = requestAnimationFrame(() => {
     const bar = document.getElementById("fillBar");
     if (!bar) return;
-    if (state.module > 8 || state.view !== "module" || state.checked) { bar.classList.remove("on"); return; }
-    const c = countFill();
-    if (!c.total) { bar.classList.remove("on"); return; }
-    const full = c.filled >= c.total;
-    bar.classList.add("on");
+    const c = (state.module > 8 || state.view !== "module") ? { total: 0, filled: 0 } : countFill();
+    const on = c.total > 0;
+    bar.classList.toggle("on", on);
+    document.body.classList.toggle("fb-on", on);
+    document.documentElement.classList.toggle("fb-on", on);
+    if (!on) return;
+    const done = !!state.checked, full = !done && c.filled >= c.total;
     bar.classList.toggle("full", full);
-    document.getElementById("fillBarFill").style.width = Math.round(c.filled / c.total * 100) + "%";
-    document.getElementById("fillBarText").textContent = full ? "✔ Alles ausgefüllt – jetzt prüfen!" : `${c.filled} von ${c.total} Feldern ausgefüllt`;
+    bar.classList.toggle("done", done);
+    document.getElementById("fillBarFill").style.width = (done ? 100 : Math.round(c.filled / c.total * 100)) + "%";
+    const t = document.getElementById("fillBarText");
+    if (!fbFlashT) t.innerHTML = done ? `<span class="fb-long">✔ Geprüft – dein Ergebnis steht oben</span><span class="fb-short">✔ Geprüft</span>`
+      : full ? `<span class="fb-long">✔ Alles ausgefüllt – jetzt prüfen!</span><span class="fb-short">✔ Alles ausgefüllt</span>`
+      : `<span class="fb-long">${c.filled} von ${c.total} Feldern ausgefüllt</span><span class="fb-short">${c.filled} / ${c.total}<span class="fb-xs"> ausgefüllt</span></span>`;
+    const chk = document.getElementById("fbCheck");
+    chk.innerHTML = done ? `📊<span class="fb-lbl"> Ergebnis</span>` : "✓ Prüfen";
+    chk.title = done ? "Zum Ergebnis springen" : "Alles prüfen & Punkte senden";
+    const tip = document.getElementById("fbTip");
+    const m3 = state.module === 3;
+    tip.hidden = done && !m3;
+    tip.innerHTML = m3 ? `🤔<span class="fb-lbl"> Tipp</span>` : `🔎<span class="fb-lbl"> Leeres Feld</span>`;
+    tip.title = m3 ? "Tipp zum nächsten Geschäftsfall" : "Zum nächsten leeren Feld springen";
   });
+}
+function fbFlash(msg) {
+  const t = document.getElementById("fillBarText");
+  clearTimeout(fbFlashT);
+  t.innerHTML = `<span class="fb-flash">${msg}</span>`;
+  fbFlashT = setTimeout(() => { fbFlashT = 0; updateFillBar(); }, 2600);
+}
+function fbGoto(el, focus) {
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (focus) setTimeout(() => el.focus({ preventScroll: true }), 350);
+}
+// 🤔 Tipp: Modul 3 = Tutor-Tipp zum ersten Geschäftsfall, der noch nicht fertig gebucht ist; sonst zum nächsten leeren Feld
+function barTip() {
+  if (state.module === 3) {
+    if (state.checked) { fbGoto(document.getElementById("tutorBox") || document.getElementById("resultBanner")); return; }
+    const sc = generateScenario(state.seed), n = sc.casesMod3.length;
+    const soll = {}, ist = {};
+    if (BK && BK.module === 3) Object.values(BK.exp).forEach(a => a.forEach(e => { soll[e.nr] = (soll[e.nr] || 0) + 1; }));
+    document.querySelectorAll("#workspace .bk-row").forEach(r => {
+      const nr = parseInt(r.querySelector(".bk-nr").value, 10), amt = r.querySelector(".bk-amt");
+      if (nr && amt && amt.value.trim()) ist[nr] = (ist[nr] || 0) + 1;
+    });
+    let idx = -1;
+    for (let i = 0; i < n; i++) if ((ist[i + 1] || 0) < (soll[i + 1] || 2)) { idx = i; break; }
+    if (idx < 0) { fbFlash("👍 Alle Fälle gebucht – jetzt prüfen!"); return; }
+    tutorTip(idx);
+    fbGoto(document.getElementById("tt_" + idx));
+    return;
+  }
+  if (state.checked) return;
+  const e = countEmptyFields();
+  if (!e.first) { fbFlash("👍 Kein leeres Feld mehr – jetzt prüfen!"); return; }
+  fbGoto(e.first, true);
+}
+function barNew() {
+  const c = countFill();
+  if (!state.checked && c.filled > 0) {
+    askChoice({ title: "🎲 Neues Beispiel?", text: `Dein angefangenes Beispiel <strong>${getExampleCode()}</strong> bleibt auf diesem Gerät gespeichert.<br>Mit <strong>🔢 Nr. laden</strong> kannst du später weitermachen.`, safe: "Zurück zur Übung", go: "Neues Beispiel", onGo: () => barNew2() });
+    return;
+  }
+  barNew2();
+}
+function barNew2() {
+  newRandomExample();
+  window.scrollTo({ top: document.getElementById("workspace").offsetTop - 80, behavior: "smooth" });
+}
+function barCheck() {
+  if (state.checked) { fbGoto(document.getElementById("resultBanner")); return; }
+  checkAllAsk();
 }
 document.addEventListener("input", ev => { if (ev.target.closest && ev.target.closest("#workspace")) updateFillBar(); });
 document.addEventListener("change", ev => { if (ev.target.closest && ev.target.closest("#workspace")) updateFillBar(); });
 window.addEventListener("resize", updateFillBar);
+// Am Handy: solange die Tastatur offen ist (Tippen in ein Feld), Balken ausblenden
+(function () {
+  const touch = window.matchMedia ? matchMedia("(pointer: coarse)") : { matches: false };
+  const isTypeField = el => el && ((el.tagName === "INPUT" && !/^(checkbox|radio|button|submit)$/i.test(el.type)) || el.tagName === "TEXTAREA");
+  let kbT = 0;
+  document.addEventListener("focusin", ev => { if (touch.matches && isTypeField(ev.target)) { clearTimeout(kbT); document.body.classList.add("kb-open"); } });
+  document.addEventListener("focusout", () => { clearTimeout(kbT); kbT = setTimeout(() => { if (!isTypeField(document.activeElement)) document.body.classList.remove("kb-open"); }, 150); });
+})();
 
 function updateStudentMastery(modNum, pct, solUsed, level) {
   const data = getMasteryData();
