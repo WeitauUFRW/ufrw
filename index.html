@@ -1126,8 +1126,9 @@
   <div class="modal" style="max-width:440px;">
     <h3>🆕 Neu in der Lernplattform</h3>
     <ul style="list-style:none; padding:0; margin:0 0 16px; font-size:1.02rem; line-height:1.45; display:grid; gap:10px;">
-      <li>📏 In jeder Übung zeigt eine <strong>Leiste</strong> oben, wie viele Felder du schon <strong>ausgefüllt</strong> hast. Ob sie richtig sind, siehst du erst beim Prüfen.</li>
-      <li>✅ In der <strong>Modulübersicht</strong> siehst du deinen <strong>Bestwert je Stufe</strong>. Ein Häkchen heißt: Ziel geschafft.</li>
+      <li>🧑‍🏫 <strong>Dein Tutor:</strong> Nach dem Prüfen erklärt er dir, <strong>warum</strong> etwas falsch ist, und gibt dir eine Merkregel.</li>
+      <li>🤔 In <strong>Modul 3</strong> gibt es bei jedem Geschäftsfall einen <strong>Tipp-Knopf</strong>: erst ein Denkanstoß, dann die Konten.</li>
+      <li>🔁 Der Tutor merkt sich, welche Fehler dir <strong>öfter</strong> passieren, und sagt es dir.</li>
     </ul>
     <div style="display:flex; justify-content:flex-end;">
       <button class="btn-primary" onclick="closeModal('newsModal')">👍 Alles klar</button>
@@ -5238,7 +5239,7 @@ function tutorReset() {
 }
 
 // v4.6: „Was ist neu“ – einmal pro Gerät; neue Schüler (noch kein Name) sehen es nicht
-const NEWS_VERSION = "4.7";
+const NEWS_VERSION = "5.0";
 function showNews() {
   try {
     if (localStorage.getItem("ufrw_news") === NEWS_VERSION) return;
