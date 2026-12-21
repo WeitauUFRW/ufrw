@@ -538,7 +538,8 @@
     #fillBarText .fb-short { display: inline; }
     body.fb-on { padding-bottom: 64px; }
   }
-  @media (max-width: 380px) { #fillBarText .fb-xs { display: none; } #fillBar .fb-btn { padding: 6px 8px; } }
+  @media (max-width: 430px) { #fillBarText .fb-xs { display: none; } }
+  @media (max-width: 380px) { #fillBar #fbPrint { display: none; } #fillBar .fb-btn { padding: 6px 8px; } }
   body[data-theme="night"] #fillBar { background: #111d17; border-color: #23392f; }
   body[data-theme="night"] #fillBar .fill-track { background: #1a2d24; }
   body[data-theme="night"] #fillBar .fill-track i { background: #60a5fa; }
@@ -1129,6 +1130,7 @@
     <div class="fb-prog"><div class="fill-track"><i id="fillBarFill"></i></div><span id="fillBarText" aria-live="polite"></span></div>
     <button type="button" class="fb-btn exam-hide" id="fbTip" onclick="barTip()" title="Tipp vom Tutor">🤔<span class="fb-lbl"> Tipp</span></button>
     <button type="button" class="fb-btn exam-hide" id="fbNew" onclick="barNew()" title="Neues Beispiel">🎲<span class="fb-lbl"> Neues Beispiel</span></button>
+    <button type="button" class="fb-btn" id="fbPrint" onclick="printWorksheet()" title="Arbeitsblatt drucken">🖨️<span class="fb-lbl"> Drucken</span></button>
     <button type="button" class="fb-btn fb-main" id="fbCheck" onclick="barCheck()">✓ Prüfen</button>
   </div>
   <div id="workspace"></div>
