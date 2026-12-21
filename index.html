@@ -5214,7 +5214,21 @@ function updateBadges() {
 }
 const MOD_ORDER = [1, 2, 9, 3, 4, 5, 6, 10, 7, 8];
 function modHash() { return "#" + (state.module === 9 ? "sprint" : state.module === 10 ? "landkarte" : getExampleCode().toLowerCase()); }
+// 21.12.: Beim Öffnen eines Moduls ein zufälliges Beispiel ziehen – außer es gibt ein angefangenes (nicht geprüftes) Beispiel, dann dort weitermachen.
+// Feste Nummern über Link/QR (#m3-s1-1001), „Code laden“ und Schularbeit bleiben unverändert.
+function randomSeedFor(m) { return m === 7 ? m7vSeed() : Math.floor(1000 + Math.random() * 8999); }
+function startSeedFor(m) {
+  const pre = "ufrw_draft_M" + m + "-S" + state.level + "-";
+  let best = null;
+  Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) {}
+    if (d && !d.checked && (!best || (d.ts || 0) > best.ts)) best = { ts: d.ts || 0, seed: Number(k.slice(pre.length)) };
+  });
+  return best && best.seed > 0 ? best.seed : randomSeedFor(m);
+}
 function setModule(m) {
+  if (m >= 1 && m <= 8 && !state.exam) state.seed = startSeedFor(m);
   state.module = m;
   state.solUsed = false;
   document.querySelectorAll(".mod-card").forEach(c => c.classList.toggle("active", Number(c.dataset.mod) === m));
@@ -5264,7 +5278,7 @@ function routeFromHash() {
   if (hash === "SPRINT") state.module = 9;
   else if (hash === "LANDKARTE") state.module = 10;
   else if (m) { state.module = +m[1]; state.level = +m[2]; state.seed = +m[3]; }
-  else if (mm) state.module = +mm[1];
+  else if (mm) { state.module = +mm[1]; if (state.module <= 8) state.seed = startSeedFor(state.module); }
   else { showView("home"); return false; }
   document.querySelectorAll(".mod-card").forEach(c => c.classList.toggle("active", Number(c.dataset.mod) === state.module));
   document.querySelectorAll("#levelPills .pill").forEach(p => p.classList.toggle("active", Number(p.dataset.level) === state.level));
@@ -5318,7 +5332,7 @@ function setLevel(l) {
 function newRandomExample() {
   saveDraft();
   // 18.12.: Modul 7 zieht neue Beispiele aus dem 5-stelligen Bereich (abwechslungsreiche Fälle); 4-stellige Nummern bleiben wie bisher
-  state.seed = state.module === 7 ? m7vSeed() : Math.floor(1000 + Math.random() * 8999);
+  state.seed = randomSeedFor(state.module);
   state.solUsed = false;
   renderWorkspace();
 }
