@@ -1157,6 +1157,7 @@
   <div class="modal" style="max-width:440px;">
     <h3>🆕 Neu in der Lernplattform</h3>
     <ul style="list-style:none; padding:0; margin:0 0 16px; font-size:1.02rem; line-height:1.45; display:grid; gap:10px;">
+      <li>⬇️ <strong>Bedienbalken unten:</strong> Prüfen, Tipp, Neues Beispiel, Drucken und Übersicht sind jetzt immer am unteren Rand – du musst nicht mehr scrollen.</li>
       <li>🧑‍🏫 <strong>Dein Tutor:</strong> Nach dem Prüfen erklärt er dir, <strong>warum</strong> etwas falsch ist, und gibt dir eine Merkregel.</li>
       <li>🤔 In <strong>Modul 3</strong> gibt es bei jedem Geschäftsfall einen <strong>Tipp-Knopf</strong>: erst ein Denkanstoß, dann die Konten.</li>
       <li>🔁 Der Tutor merkt sich, welche Fehler dir <strong>öfter</strong> passieren, und sagt es dir.</li>
@@ -5270,7 +5271,7 @@ function tutorReset() {
 }
 
 // v4.6: „Was ist neu“ – einmal pro Gerät; neue Schüler (noch kein Name) sehen es nicht
-const NEWS_VERSION = "5.0";
+const NEWS_VERSION = "5.1";
 function showNews() {
   try {
     if (localStorage.getItem("ufrw_news") === NEWS_VERSION) return;
@@ -5416,7 +5417,7 @@ function checkAll(silent) {
   entry.musterloesung = state.solUsed ? "ja" : "nein";
   entry.mode = "Übung";
   entry.dauer_min = Math.max(0, Math.round((Date.now() - (state.renderedAt || Date.now())) / 60000));
-  entry.version = "v5.0";
+  entry.version = "v5.1";
   entry.tutor_tipps = state.tutorTips || 0;
   if (state.exam) {
     entry.mode = "Schularbeit";
