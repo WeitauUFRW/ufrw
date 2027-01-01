@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landkarte der doppelten Buchführung</title>
+<style>
+:root{--g1:#1b4332;--g2:#2d6a4f;--gelb:#ffd166;--blau:#1d4ed8;--schwarz:#222;--rot:#c1121f;--ok:#2d6a4f;--bg:#f4f6f3}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#1a1a1a}
+header{background:var(--g1);color:#fff;padding:10px 14px}
+header h1{font-size:18px;margin:0 0 8px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.seg{display:inline-flex;border:1px solid #ffffff66;border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:#fff;border:0;padding:6px 10px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--gelb);color:var(--g1);font-weight:700}
+.leg{display:inline-flex;gap:10px;align-items:center;margin-left:auto}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+.btnNeu{background:var(--gelb);color:var(--g1);border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer}
+.nr{font-weight:700;font-variant-numeric:tabular-nums}
+label.chk{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+#wrap{position:relative;max-width:1150px;margin:0 auto;padding:16px 10px}
+#map{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 56px;
+}
+#arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:3}
+.konto{min-width:0;background:#fff;border-radius:10px;padding:6px 8px 8px;box-shadow:0 1px 3px #0002;align-self:start;position:relative;z-index:1}
+.konto.zentral{border:2px solid var(--g2)}
+.kh{display:flex;align-items:baseline;gap:6px;border-bottom:2.5px solid #222;padding-bottom:3px}
+.kh b{flex:1;text-align:center;font-size:14px}
+.kh small{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.03em}
+.sub{font-size:10.5px;color:#777;text-align:center;margin:-1px 0 2px}
+.tb{display:grid;grid-template-columns:1fr 1fr;min-height:46px}
+.half{display:flex;flex-direction:column;padding:3px 4px;min-height:46px;border-radius:4px;transition:background .2s}
+.half.S{border-right:2.5px solid #222}
+.ent{display:flex;justify-content:space-between;gap:4px;font-size:12px;line-height:1.55;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:3px;padding:0 2px}
+.ent span:first-child{color:#555;overflow:hidden;text-overflow:ellipsis}
+.ent.pending{opacity:0}
+.ent.neu{background:var(--gelb)}
+.ent.saldo span{color:var(--rot);font-weight:700}
+.sum{margin-top:auto;border-top:1px solid #222;border-bottom:3px double #222;text-align:right;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;padding:0 2px}
+body.quiz .half{cursor:pointer}
+body.quiz .half:hover{background:#ffd16655}
+.half.falsch{background:#c1121f33!important;animation:wackel .35s}
+.half.richtig{background:#2d6a4f33!important}
+.half.tipp{animation:puls 1s infinite}
+@keyframes wackel{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes puls{50%{background:#ffd166}}
+.chip{position:fixed;z-index:50;background:var(--gelb);color:var(--g1);font-weight:800;font-size:13px;padding:3px 8px;border-radius:12px;box-shadow:0 2px 6px #0004;pointer-events:none;transform:translate(-50%,-50%);transition:left .85s cubic-bezier(.5,0,.3,1),top .85s cubic-bezier(.5,0,.3,1)}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:3px solid var(--g2);box-shadow:0 -2px 10px #0002;padding:8px 12px 10px}
+#bar .in{max-width:900px;margin:0 auto}
+.row1{display:flex;align-items:center;gap:8px}
+.pill{font-size:12px;font-weight:700;color:#fff;padding:2px 9px;border-radius:10px;background:var(--g2)}
+.pill.b{background:var(--blau)}.pill.k{background:var(--schwarz)}.pill.r{background:var(--rot)}
+#cnt{font-size:12px;color:#666}
+.sp{flex:1}
+#bar button{font:inherit;font-size:14px;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;background:#e8efe9;color:var(--g1);font-weight:600}
+#bar button#next{background:var(--g2);color:#fff}
+#bar button:disabled{opacity:.4;cursor:default}
+#gf{display:none;margin-top:7px;background:#fff8e1;border:2px solid var(--gelb);border-radius:8px;padding:6px 10px;font-size:14.5px}
+#gf b{font-variant-numeric:tabular-nums}
+#gf .satz{display:block;margin-top:2px;font-size:13px;color:var(--g2);font-weight:700}
+#txt{margin-top:6px;font-size:15px;line-height:1.35}
+#msg{margin-top:4px;font-size:14px;font-weight:700;min-height:0}
+#msg.err{color:var(--rot)}#msg.ok{color:var(--ok)}
+#score{font-size:12px;color:#444}
+@media (max-width:760px){
+ header h1{font-size:16px}
+ .leg{margin-left:0}
+ #map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 12px;
+}
+ .konto.zentral{justify-self:center;width:min(100%,330px)}
+ .konto{padding:5px 5px 7px}
+ .kh b{font-size:12.5px}.kh small{font-size:9px}
+ .ent{font-size:11px}
+ .sum{font-size:11px}
+ #txt{font-size:14px}
+ #bar button{padding:8px 10px}
+}
+body.emb header h1{display:none}
+body.emb header{border-radius:12px}
+body.night{background:#0a120e;color:#e9f3ee}
+body.night .konto{background:#13221b;box-shadow:0 0 0 1px #23392f}
+body.night .konto.zentral{border-color:#5ee39a}
+body.night .kh,body.night .half.S{border-color:#cfe3d8}
+body.night .sum{border-color:#cfe3d8}
+body.night .kh small,body.night .sub,body.night .ent span:first-child{color:#9db5aa}
+body.night .ent.neu{background:#ffd166;color:#1a1405}body.night .ent.neu span{color:#1a1405!important}
+body.night .ent.saldo span{color:#f87171}
+body.night #bar{background:#111d17;border-top-color:#5ee39a}
+body.night #bar button{background:#1a2d24;color:#e9f3ee}
+body.night #bar button#next{background:#ffd166;color:#1a1405}
+body.night #gf{background:#3a3212;border-color:#ffd166;color:#e9f3ee}
+body.night #gf .satz{color:#5ee39a}
+body.night #cnt,body.night #score{color:#9db5aa}
+body.night #msg.ok{color:#34d399}body.night #msg.err{color:#f87171}
+body.night .pill.k{background:#e9f3ee;color:#0a120e}
+body.night .leg span:nth-child(2) i{background:#e9f3ee!important}
+@media (max-width:370px){.ent,.sum{font-size:10px}.kh b{font-size:11.5px}.kh small{display:none}#wrap{padding:12px 6px}}
+body.emb header{padding:8px 10px}body.emb .ctrl{gap:6px}
+#printHead,#printGF{display:none}
+#theoWrap{display:none;max-width:1100px;margin:0 auto;padding:12px 8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.stufe1 #theoWrap{display:block}
+body.stufe1 #wrap,body.stufe1 #neu,body.stufe1 #nr,body.stufe1 #druck,body.stufe1 #scenSeg,body.stufe1 label.chk,body.stufe1 header .leg{display:none!important}
+body:not(.stufe1) .schemaWrap{display:none!important}
+#theo{background:#fff;border-radius:12px;box-shadow:0 1px 4px #0002;overflow:hidden}
+@media (max-width:760px){#theo{min-width:940px}}
+#theo .hit{cursor:pointer}
+#theo .mk.src{fill:#ffd166}#theo .mk.ok{fill:#b7e4c7}#theo .mk.err{fill:#f8b4b4}
+#theo .mk.tipp{fill:#ffd166;animation:tipp 1s infinite}
+@keyframes tipp{50%{fill:#fff3c4}}
+#theo path.neu{stroke-dasharray:2400;stroke-dashoffset:2400;animation:zieh 1.1s ease-out forwards}
+@keyframes zieh{to{stroke-dashoffset:0}}
+.schemaWrap{position:relative;display:inline-block}
+#schemaMenu{display:none;position:absolute;top:110%;left:0;z-index:60;flex-direction:column;gap:6px;background:#fff;border-radius:10px;padding:8px;box-shadow:0 4px 16px #0005;min-width:190px}
+#schemaMenu button{font:inherit;font-size:13px;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;background:#e8efe9;color:#1b4332;font-weight:700;text-align:left}
+#schemaPrint{display:none}
+body.printSchema>*:not(#schemaPrint){display:none!important}
+body.printSchema #schemaPrint{display:block;background:#fff}
+body.printSchema,body.printing{padding-bottom:0!important}
+body.printSchema{background:#fff}
+body.printing{background:#fff}
+body.printing header,body.printing #bar{display:none!important}
+body.printing #printHead,body.printing #printGF{display:block}
+body.printing #wrap{width:1040px;max-width:none;margin:0;padding:0}
+body.printing #map{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 70px}
+body.printing .konto{box-shadow:none;border:1px solid #888;padding:5px 8px 7px}
+body.printing .konto.zentral{border:2px solid #2d6a4f;justify-self:stretch;width:auto}
+body.printing .kh b{font-size:14px}body.printing .kh small{display:inline;font-size:9.5px}
+body.printing .ent,body.printing .sum{font-size:12.5px;line-height:1.3}
+body.printing .sub{margin:0 0 1px}body.printing .tb,body.printing .half{min-height:30px}
+body.printing .ent span:first-child{color:#444}
+#printHead .ph1{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #1b4332;padding-bottom:4px}
+#printHead .ph1 b{font-size:24px;color:#1b4332}#printHead .ph1 span{font-size:16px;font-weight:700}
+#printHead .ph2{display:flex;gap:28px;align-items:center;font-size:13px;margin:8px 0 14px}
+#printHead .leg{margin-left:auto;gap:16px;color:#222}
+#printHead .leg i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:5px}
+#printGF h2{font-size:16px;color:#1b4332;margin:0 0 6px;border-bottom:3px solid #1b4332;padding-bottom:4px}
+#printGF{margin-top:16px}
+#printGF table{width:100%;border-collapse:collapse;font-size:12.5px}
+#printGF th,#printGF td{border-bottom:1px solid #bbb;padding:3px 8px;text-align:left;vertical-align:top}
+#printGF th{background:#e8efe9}#printGF .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#printGF tr.tr-vor td{border-top:2px solid #1b4332}
+#printGF small{color:#666}
+#printGF .pres{display:flex;gap:40px;font-size:15px;margin:8px 0 0}
+#printGF .pwege{font-size:14px;line-height:1.6;padding-left:20px}
+@media print{@page{size:A3 portrait;margin:10mm}
+ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .konto{break-inside:avoid}}
+@media print{#bar,header .ctrl{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>🗺️ Landkarte der doppelten Buchführung</h1>
+ <div class="ctrl">
+  <span class="seg" id="stufeSeg"><button data-st="1" class="on">Stufe 1: Theorie</button><button data-st="2">Stufe 2: Mit Zahlen</button></span>
+  <span class="seg" id="modeSeg"><button data-m="view" class="on">👀 Ansehen</button><button data-m="quiz">✋ Selbst buchen</button></span>
+  <button id="neu" class="btnNeu">🎲 Neues Beispiel</button><span id="nr" class="nr"></span>
+  <button id="druck" class="btnNeu" title="Dieses Beispiel fertig gebucht als A3 drucken">🖨️ Mit Zahlen (A3)</button>
+  <span class="schemaWrap"><button id="schemaBtn" class="btnNeu" title="Landkarte ohne Zahlen als A3 drucken">🗺️ Schema (A3)</button>
+   <span id="schemaMenu"><button id="schemaL">Lösung mit Pfeilen</button><button id="schemaA">Arbeitsblatt ohne Pfeile</button></span></span>
+  <span class="seg" id="scenSeg"><button data-s="g" class="on">Gewinn-Jahr</button><button data-s="v">Verlust-Jahr</button></span>
+  <label class="chk"><input type="checkbox" id="allArr"> alle Pfeile kräftig</label>
+  <span class="leg"><span><i style="background:var(--blau)"></i>Eröffnung</span><span><i style="background:var(--schwarz)"></i>Buchung</span><span><i style="background:var(--rot)"></i>Abschluss</span></span>
+ </div>
+</header>
+<div id="schemaPrint"></div>
+<div id="theoWrap"><div id="theo"></div></div>
+<div id="wrap"><div id="printHead"></div><div id="map"></div><div id="printGF"></div></div>
+<div id="bar"><div class="in">
+ <div class="row1"><span id="phase" class="pill">Start</span><span id="cnt"></span><span id="score"></span><span class="sp"></span>
+  <button id="back" title="Zurück">◀</button><button id="play">▶ Abspielen</button><button id="next">Weiter ▶</button></div>
+ <div id="gf"></div>
+ <div id="txt"></div>
+ <div id="msg"></div>
+</div></div>
+
+<script>
+"use strict";
+const fmt = n => n.toLocaleString('de-DE');
+const other = s => s==='S'?'H':'S';
+const PH = {ero:['Eröffnung','b'],lauf:['Laufende Buchungen','k'],vor:['Vor dem Abschluss','k'],abs:['Abschluss','r']};
+const SIDE = {S:'Soll',H:'Haben'};
+
+/* ---------- Zufallsgenerator ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let R;
+const ri=(a,b,s)=>a+s*Math.floor(R()*(Math.floor((b-a)/s)+1));
+const pick=a=>a[Math.floor(R()*a.length)];
+const chance=p=>R()<p;
+
+const ANL=[
+ {k:'A0g',n:'0 Grund und Boden',sh:'0 Grund',ab:[40000,120000,5000],afa:0,sub:'aktives Bestandskonto'},
+ {k:'A0b',n:'0 Gebäude',sh:'0 Gebäude',ab:[60000,200000,5000],afa:1,sub:'aktives Bestandskonto'},
+ {k:'A0m',n:'0 Maschinen',sh:'0 Masch.',ab:[20000,90000,1000],afa:1,sub:'aktives Bestandskonto'},
+ {k:'A0z',n:'0 Zuchtvieh',sh:'0 Zuchtvieh',ab:[8000,30000,1000],afa:0,sub:'aktives Bestandskonto (mehrjährig)'}];
+const UML={
+ A1v:{n:'1 Vorräte',sh:'1 Vorräte',ab:[5000,20000,500],sub:'aktives Bestandskonto',selbst:'bei selbsterzeugten Vorräten',zuk:'bei zugekauften Vorräten'},
+ A1t:{n:'1 Vieh',sh:'1 Vieh',ab:[6000,25000,500],sub:'aktives Bestandskonto (Mastvieh)',selbst:'beim selbsterzeugten Mastvieh',zuk:'beim zugekauften Mastvieh'}};
+
+function gen(seed,scen){
+ R=mulberry32(seed*2654435761%4294967296);
+ const ACC={
+  BIL:{n:'Bilanz 1.1.',L:'Aktiva',R:'Passiva',z:1},
+  EBK:{n:'9 EBK',sub:'Eröffnungsbilanzkonto',z:1},
+  P3:{n:'3 Verbindlichkeiten',sh:'3 Verb.',sub:'passives Bestandskonto'},
+  EK:{n:'9 Eigenkapital',sh:'9 EK',sub:'passives Bestandskonto'},
+  PR:{n:'9 Privat',sh:'9 Privat',sub:'Unterkonto des Eigenkapitals'},
+  AU:{n:'5-7 Betriebsaufwand',sh:'5-7 Aufw.',sub:'Erfolgskonto'},
+  ER:{n:'4 Betriebserträge',sh:'4 Ertr.',sub:'Erfolgskonto'},
+  F8:{n:'8 Finanzerträge und Finanzaufwände',sh:'8 Finanz',sub:'Erfolgskonto'},
+  GUV:{n:'9 GuV',sh:'9 GuV',sub:'Gewinn- und Verlustkonto',z:1},
+  SBK:{n:'9 SBK',sub:'Schlussbilanzkonto',z:1}};
+ // Anlagevermögen: 1–4 Konten, Maschinen immer dabei (AfA)
+ const nA=ri(1,4,1);
+ const rest=ANL.filter(a=>a.k!=='A0m');
+ const chosen=new Set(['A0m']);
+ while(chosen.size<nA)chosen.add(pick(rest).k);
+ const anl=ANL.filter(a=>chosen.has(a.k));
+ const uml=chance(.5)?['A1v']:['A1v','A1t'];
+ const ab={};
+ for(const a of anl){ACC[a.k]={n:a.n,sh:a.sh,sub:a.sub};ab[a.k]=ri(...a.ab);}
+ for(const u of uml){ACC[u]={n:UML[u].n,sh:UML[u].sh,sub:UML[u].sub};ab[u]=ri(...UML[u].ab);}
+ ACC.A2={n:'2 Bank',sh:'2 Bank',sub:'aktives Bestandskonto'};ab.A2=ri(5000,30000,1000);
+ ab.P3=ri(10000,60000,1000);
+ const vieh=uml.includes('A1t');
+ // Geschäftsfälle
+ const lauf=[],vor=[];
+ const sale={text:vieh?'Verkauf von Mastschweinen, Geld kommt aufs Bankkonto':pick(['Verkauf von Getreide','Verkauf von Milch','Verkauf von Kartoffeln','Verkauf von Holz'])+', Geld kommt aufs Bankkonto',amt:0,s:'A2',h:'ER'};
+ lauf.push(sale);
+ const kauf={text:pick(['Kauf von Futtermitteln','Kauf von Dünger','Kauf von Saatgut','Reparatur einer Maschine'])+', Zahlung über Bank',amt:ri(1500,6000,100),s:'AU',h:'A2'};
+ lauf.push(kauf);
+ if(vieh)lauf.push({text:'Kauf von Mastferkeln, Zahlung über Bank',amt:ri(1500,5000,100),s:'AU',h:'A2'});
+ if(chance(.5))lauf.push({text:'Kauf einer Maschine auf Ziel (Rechnung noch offen)',amt:ri(3000,12000,500),s:'A0m',h:'P3'});
+ lauf.push({text:'Wir bezahlen eine offene Rechnung über Bank',amt:ri(1000,Math.min(5000,ab.P3),500),s:'P3',h:'A2'});
+ lauf.push({text:'Zinsen für den Kredit, Zahlung über Bank',amt:ri(300,1500,50),s:'F8',h:'A2'});
+ if(chance(.5))lauf.push({text:'Die Bank schreibt uns Guthabenzinsen gut',amt:ri(50,300,50),s:'A2',h:'F8'});
+ lauf.push({text:'Privatentnahme vom Bankkonto',amt:ri(1000,4000,100),s:'PR',h:'A2'});
+ if(chance(.5))lauf.push({text:'Privateinlage auf das Bankkonto',amt:ri(500,2000,100),s:'A2',h:'PR'});
+ for(const a of anl)if(ANL.find(x=>x.k===a.k).afa){
+  let base=ab[a.k];const z=lauf.find(g=>g.s===a.k);if(z)base+=z.amt;
+  vor.push({text:'AfA (Abschreibung) '+(a.k==='A0b'?'der Gebäude':'der Maschinen'),amt:Math.max(500,Math.round(base*ri(4,10,1)/100/100)*100),s:'AU',h:a.k});}
+ for(const u of uml){
+  const typen=[['MW','selbst'],['MinW','selbst'],['MW','zuk'],['MinW','zuk']];
+  const t1=pick(typen);const list=[t1];
+  if(chance(.4)){const t2=pick(typen.filter(t=>t[1]!==t1[1]));list.push(t2);}
+  for(const [art,her] of list){
+   const amt=ri(300,Math.min(3000,Math.floor(ab[u]*0.3/100)*100),100);
+   const erfolg=her==='selbst'?'ER':'AU';
+   vor.push({text:(art==='MW'?'Mehrwert ':'Minderwert ')+UML[u][her],amt,s:art==='MW'?u:erfolg,h:art==='MW'?erfolg:u});}}
+ // Verkaufsbetrag so wählen, dass Gewinn bzw. Verlust herauskommt
+ const all=[...lauf,...vor];
+ const net=acc=>all.reduce((t,g)=>t+(g.s===acc?g.amt:0)-(g.h===acc?g.amt:0),0);
+ const target=scen==='g'?ri(2000,12000,100):-ri(1000,6000,100);
+ let aufw=net('AU');if(aufw<2500){kauf.amt+=2500-aufw;aufw=2500;}
+ const f8=net('F8'), ertrOhne=-net('ER');
+ let s=target+aufw+f8-ertrOhne;
+ const smin=Math.max(3000,2000-ertrOhne);
+ if(s<smin){kauf.amt+=smin-s;s=smin;}
+ sale.amt=s;
+ // Bank darf nie negativ werden
+ let bank=ab.A2,min=bank;for(const g of lauf){if(g.s==='A2')bank+=g.amt;if(g.h==='A2')bank-=g.amt;min=Math.min(min,bank);}
+ if(min<1000)ab.A2+=Math.ceil((1000-min)/1000)*1000;
+ const akt=[...anl.map(a=>a.k),...uml,'A2'];
+ ab.EK=akt.reduce((t,k)=>t+ab[k],0)-ab.P3;
+ let nr=0;
+ const gfs=[...lauf.map(g=>({...g,ph:'lauf',nr:++nr})),...vor.map(g=>({...g,ph:'vor',nr:++nr}))];
+ return {seed,ACC,ab,akt,pas:['P3','EK'],left:['P3','EK','PR','AU','ER','F8'],right:akt,gfs};
+}
+
+/* ---------- Schritte ---------- */
+let EX,ACC,STEPS,N;
+const SHn=a=>ACC[a].sh||ACC[a].n;
+function gfStep(g){
+ return {ph:g.ph,gf:g,run(){
+  return {pre:[],pair:true,close:[],moves:[
+   {from:'gf',acc:g.s,side:'S',label:'('+g.nr+')',amt:g.amt,color:'k'},
+   {from:'gf',acc:g.h,side:'H',label:'('+g.nr+')',amt:g.amt,color:'k'}],
+   text:'Jeder Geschäftsfall wird <b>doppelt</b> gebucht: einmal im <b>Soll</b>, einmal im <b>Haben</b>, mit demselben Betrag.',
+   q:'Wo wird gebucht? Tippe die <b>Soll-Seite</b> und die <b>Haben-Seite</b> der richtigen Konten.'};}};
+}
+function closeStep(accs,target,textFn,q){
+ return {ph:'abs',run(s){
+  const pre=[],moves=[];let info;
+  for(const a of accs){const S=sum(s,a,'S'),H=sum(s,a,'H');const side=S<H?'S':'H';const amt=Math.abs(S-H);
+   info={side,amt,acc:a};pre.push({acc:a,side,label:'Saldo',amt,cls:'saldo',key:'sal-'+a});
+   moves.push({from:'sal-'+a,acc:target,side:other(side),label:SHn(a),amt,color:'r'});}
+  return {pre,moves,close:accs,text:textFn(info,s),q:q||'Der Saldo ist berechnet. <b>Wohin kommt er?</b> Tippe die richtige Kontoseite.'};}};
+}
+const erfolgText=i=>`${ACC[i.acc].n} saldieren: der Saldo steht im ${SIDE[i.side]} und kommt ins <b>GuV-${SIDE[other(i.side)]}</b>.`;
+function buildSteps(){
+ const {ab,akt,pas}=EX;
+ const st=[
+ {ph:'ero',run(){return {pre:[...akt.map(a=>({acc:'BIL',side:'S',label:SHn(a),amt:ab[a],key:'bil-'+a})),...pas.map(a=>({acc:'BIL',side:'H',label:SHn(a),amt:ab[a],key:'bil-'+a}))],
+  moves:[],close:['BIL'],text:'Die <b>Inventur</b> ergibt die <b>Bilanz</b> zum 1.1.: links Aktiva (Vermögen), rechts Passiva (Kapital).'};}},
+ {ph:'ero',run(){return {pre:[],close:['EBK'],moves:[...akt.map(a=>({from:'bil-'+a,acc:'EBK',side:'H',label:SHn(a),amt:ab[a],key:'ebk-'+a,color:'b',vert:1})),...pas.map(a=>({from:'bil-'+a,acc:'EBK',side:'S',label:SHn(a),amt:ab[a],key:'ebk-'+a,color:'b',vert:1}))],
+  text:'Bilanz → 9 EBK: die Seiten werden <b>getauscht</b>! Aktiva ins <b>Haben</b>, Passiva ins <b>Soll</b>.',q:'Die Bilanz kommt ins <b>9 EBK</b>. Tippe die richtige EBK-Seite für die <b>Aktiva</b> und für die <b>Passiva</b>.'};}},
+ {ph:'ero',run(){return {pre:[],close:[],moves:akt.map(a=>({from:'ebk-'+a,acc:a,side:'S',label:'AB',amt:ab[a],color:'b'})),
+  text:'9 EBK → aktive Bestandskonten: der Anfangsbestand (AB) kommt ins <b>Soll</b>.',q:`Wohin kommen die <b>Anfangsbestände</b> der aktiven Konten? Tippe die ${akt.length} Kontoseiten.`};}},
+ {ph:'ero',run(){return {pre:[],close:[],moves:pas.map(a=>({from:'ebk-'+a,acc:a,side:'H',label:'AB',amt:ab[a],color:'b'})),
+  text:'9 EBK → passive Bestandskonten: der Anfangsbestand (AB) kommt ins <b>Haben</b>.',q:'Wohin kommen die <b>Anfangsbestände</b> der passiven Konten (3, 9 EK)? Tippe die 2 Kontoseiten.'};}},
+ ...EX.gfs.map(gfStep),
+ closeStep(['ER'],'GUV',erfolgText),
+ closeStep(['AU'],'GUV',erfolgText),
+ closeStep(['F8'],'GUV',i=>i.side==='H'
+   ?'8 saldieren: mehr Zinsaufwand als Zinsertrag. Der Saldo steht im Haben und kommt ins <b>GuV-Soll</b>.'
+   :'8 saldieren: mehr Zinsertrag als Zinsaufwand. Der Saldo steht im Soll und kommt ins <b>GuV-Haben</b>.'),
+ closeStep(['GUV'],'EK',i=>i.side==='S'
+   ?`Erträge > Aufwände = <b>Gewinn ${fmt(i.amt)}</b>. Der GuV-Saldo steht im Soll und kommt ins <b>EK-Haben</b>: das Eigenkapital wird größer.`
+   :`Aufwände > Erträge = <b>Verlust ${fmt(i.amt)}</b>. Der GuV-Saldo steht im Haben und kommt ins <b>EK-Soll</b>: das Eigenkapital wird kleiner.`,
+   'Der GuV-Saldo ist berechnet. <b>Gewinn oder Verlust?</b> Tippe die richtige Seite im Eigenkapital.'),
+ closeStep(['PR'],'EK',i=>i.side==='H'
+   ?'9 Privat saldieren: Entnahmen > Einlagen. Der Saldo kommt ins <b>EK-Soll</b>: das Eigenkapital wird kleiner.'
+   :'9 Privat saldieren: Einlagen > Entnahmen. Der Saldo kommt ins <b>EK-Haben</b>: das Eigenkapital wird größer.'),
+ closeStep(akt,'SBK',()=>'Aktive Bestandskonten saldieren: der Schlussbestand kommt ins <b>SBK-Soll</b>.','Die Schlussbestände der aktiven Konten sind berechnet. <b>Wohin kommen sie?</b>'),
+ closeStep(['P3'],'SBK',()=>'3 Verbindlichkeiten saldieren: der Schlussbestand kommt ins <b>SBK-Haben</b>.'),
+ closeStep(['EK'],'SBK',()=>'9 Eigenkapital saldieren: das neue Eigenkapital kommt ins <b>SBK-Haben</b>.'),
+ {ph:'abs',run(s){const S=sum(s,'SBK','S'),H=sum(s,'SBK','H');return {pre:[],moves:[],close:['SBK'],
+  text:S===H?`Fertig! <b>9 SBK: Soll = Haben = ${fmt(S)}</b> ✓<br>Alles wurde doppelt gebucht, darum geht es auf.`:'SBK geht nicht auf.'};}}
+ ];
+ return st;
+}
+
+let scen='g', mode='view', cur=0, st, anim=false, quiz=null, score={ok:0,err:0}, playing=false, shown=null, seed;
+
+function newState(){const e={};for(const a in ACC)e[a]={S:[],H:[]};return {e,closed:{},arrows:[],keys:{},n:0};}
+function sum(s,a,side){return s.e[a][side].reduce((t,x)=>t+x.amt,0);}
+function addE(s,acc,side,label,amt,cls,pending){const id='e'+(s.n++);s.e[acc][side].push({id,label,amt,cls:cls||'',pending:!!pending});return id;}
+function applyPre(s,res){for(const p of res.pre){const id=addE(s,p.acc,p.side,p.label,p.amt,p.cls);if(p.key)s.keys[p.key]=id;p.id=id;}}
+function applyMove(s,res,m,k,pending){const id=addE(s,m.acc,m.side,m.label,m.amt,'',pending);m.id=id;if(m.key)s.keys[m.key]=id;
+ if(!res.pair&&m.from!=='gf')s.arrows.push({from:s.keys[m.from],to:id,color:m.color,step:k,vert:m.vert});}
+function finalize(s,res,k){for(const a in s.e)for(const side of['S','H'])s.e[a][side].forEach(x=>x.pending=false);
+ if(res.pair)s.arrows.push({from:res.moves[0].id,to:res.moves[1].id,color:'k',pair:true,step:k});
+ for(const a of res.close)s.closed[a]=true;}
+function replay(n){const s=newState();for(let k=0;k<n;k++){const r=STEPS[k].run(s);applyPre(s,r);r.moves.forEach(m=>applyMove(s,r,m,k));finalize(s,r,k);}return s;}
+
+/* ---------- Darstellung ---------- */
+const map=document.getElementById('map');
+function positions(){
+ const phone=innerWidth<=760&&!PRINTING,L=EX.left,Rt=EX.right,n=Math.max(L.length,Rt.length),pos={};
+ if(PRINTING){pos.BIL=[1,2];pos.EBK=[2,2];L.forEach((a,i)=>pos[a]=[1+i,1]);Rt.forEach((a,i)=>pos[a]=[1+i,3]);pos.GUV=[2+Math.ceil(n/2),2];pos.SBK=[1+n,2];return pos;}
+ if(phone){pos.BIL=[1,'1 / span 2'];pos.EBK=[2,'1 / span 2'];L.forEach((a,i)=>pos[a]=[3+i,1]);Rt.forEach((a,i)=>pos[a]=[3+i,2]);pos.GUV=[3+n,'1 / span 2'];pos.SBK=[4+n,'1 / span 2'];}
+ else{pos.BIL=[1,2];pos.EBK=[2,2];L.forEach((a,i)=>pos[a]=[2+i,1]);Rt.forEach((a,i)=>pos[a]=[2+i,3]);pos.GUV=[2+Math.ceil(n/2),2];pos.SBK=[2+n,2];}
+ return pos;
+}
+function render(neu){
+ neu=neu||new Set();
+ const pos=positions();
+ let h='';
+ for(const a in ACC){const A=ACC[a];const [r,c]=pos[a];
+  h+=`<div class="konto${A.z?' zentral':''}" style="grid-row:${r};grid-column:${c}" id="k-${a}"><div class="kh"><small>${A.L||'Soll'}</small><b>${A.n}</b><small>${A.R||'Haben'}</small></div>`+
+   (A.sub?`<div class="sub">${A.sub}</div>`:'')+'<div class="tb">';
+  const tot=Math.max(sum(st,a,'S'),sum(st,a,'H'));
+  for(const side of['S','H']){
+   h+=`<div class="half ${side}" data-acc="${a}" data-side="${side}" id="h-${a}-${side}">`;
+   for(const x of st.e[a][side])h+=`<div class="ent ${x.cls}${x.pending?' pending':''}${neu.has(x.id)?' neu':''}" id="${x.id}"><span>${x.label}</span><span>${fmt(x.amt)}</span></div>`;
+   if(st.closed[a])h+=`<div class="sum">${fmt(tot)}</div>`;
+   h+='</div>';}
+  h+='</div></div>';}
+ map.innerHTML=h+'<svg id="arrows"></svg>';
+ drawArrows();
+}
+const EMB=window.parent!==window;
+let NIGHT=false;try{NIGHT=EMB&&parent.document.body.dataset.theme==='night';}catch(e){}
+if(EMB)document.body.classList.add('emb');if(NIGHT)document.body.classList.add('night');
+const COL_HELL={b:'#1d4ed8',k:'#222',r:'#c1121f'},COL_NACHT={b:'#60a5fa',k:'#e9f3ee',r:'#f87171'};
+let COL=NIGHT?COL_NACHT:COL_HELL,PRINTING=false;
+function drawArrows(){
+ const svg=document.getElementById('arrows');if(!svg)return;
+ const mr=map.getBoundingClientRect();
+ svg.setAttribute('width',mr.width);svg.setAttribute('height',map.scrollHeight);
+ let d='<defs>'+Object.entries(COL).map(([c,v])=>`<marker id="m${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${v}"/></marker>`).join('')+'</defs>';
+ const strong=document.getElementById('allArr').checked||cur>=N;
+ const last=Math.max(...st.arrows.map(a=>a.step),-1);
+ for(const ar of st.arrows){
+  const fe=document.getElementById(ar.from),te=document.getElementById(ar.to);if(!fe||!te||te.classList.contains('pending'))continue;
+  const f=fe.getBoundingClientRect(),t=te.getBoundingClientRect();
+  const fx=f.left+f.width/2-mr.left,fy=f.top+f.height/2-mr.top,tx=t.left+t.width/2-mr.left,ty=t.top+t.height/2-mr.top;
+  const dx=tx-fx,dy=ty-fy;let p;
+  if(!ar.vert&&Math.abs(dx)>Math.abs(dy)*0.7){const sg=Math.sign(dx)||1;const sx=sg>0?f.right-mr.left:f.left-mr.left,ex=sg>0?t.left-mr.left-2:t.right-mr.left+2;const k=Math.max(30,Math.abs(ex-sx)/2);
+   p=`M${sx},${fy} C${sx+sg*k},${fy} ${ex-sg*k},${ty} ${ex},${ty}`;}
+  else{const sg=Math.sign(dy)||1;const sy=sg>0?f.bottom-mr.top:f.top-mr.top,ey=sg>0?t.top-mr.top-2:t.bottom-mr.top+2;const k=Math.max(25,Math.abs(ey-sy)/2);
+   p=`M${fx},${sy} C${fx},${sy+sg*k} ${tx},${ey-sg*k} ${tx},${ey}`;}
+  const isNow=ar.step===last&&!(cur>=N);
+  const op=PRINTING?(ar.pair?.35:.9):isNow?1:(ar.pair&&!document.getElementById('allArr').checked&&cur>=N?.12:(strong?.75:.2));
+  d+=`<path d="${p}" fill="none" stroke="${COL[ar.color]}" stroke-width="${isNow?2.6:1.8}" opacity="${op}" ${ar.pair?'stroke-dasharray="5 4"':`marker-end="url(#m${ar.color})"`}/>`;
+ }
+ svg.innerHTML=d;
+}
+
+/* ---------- Leiste ---------- */
+const $=id=>document.getElementById(id);
+function showBar(k,res,opts){
+ opts=opts||{};
+ const ph=k==null?['Start','']:PH[STEPS[k].ph];
+ $('phase').textContent=ph[0];$('phase').className='pill '+ph[1];
+ $('cnt').textContent=`Schritt ${Math.min(cur+(opts.ask?1:0),N)}/${N}`;
+ $('score').textContent=mode==='quiz'?`· ✔ ${score.ok}  ✖ ${score.err}`:'';
+ const gf=k!=null&&STEPS[k].gf;
+ if(gf){$('gf').style.display='block';
+  $('gf').innerHTML=`<b>(${gf.nr})</b> ${gf.text}: <b>${fmt(gf.amt)} €</b>`+(opts.ask?'':`<span class="satz">${ACC[gf.s].n} an ${ACC[gf.h].n}</span>`);}
+ else $('gf').style.display='none';
+ $('txt').innerHTML=k==null?(mode==='quiz'
+   ?'Jetzt buchst <b>du</b>: Tippe bei jeder Aufgabe auf die richtige <b>Kontoseite</b> (Soll oder Haben). Los mit „Weiter“.'
+   :'Folge dem Geld: von der <b>Bilanz</b> über die <b>Konten</b> bis ins <b>Schlussbilanzkonto</b>. Tippe auf „Weiter“ oder „Abspielen“.')
+  :(opts.ask?res.q:res.text);
+ if(!opts.keepMsg){$('msg').textContent='';$('msg').className='';}
+ $('back').disabled=cur===0||anim;
+ $('next').disabled=anim||(cur>=N&&!(quiz&&!quiz.solved));
+ $('next').textContent=(quiz&&!quiz.solved)?'Lösung zeigen':(cur>=N?'Fertig ✓':'Weiter ▶');
+ $('play').style.display=mode==='view'?'':'none';
+ $('play').textContent=innerWidth<500?(playing?'⏸':'▶'):(playing?'⏸ Pause':'▶ Abspielen');
+ document.body.style.paddingBottom=($('bar').offsetHeight+20)+'px';
+}
+
+/* ---------- Animation ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function scrollToEl(el){
+ const r=el.getBoundingClientRect(),bh=$('bar').offsetHeight;
+ if(r.top<10||r.bottom>window.innerHeight-bh-10){
+  window.scrollBy({top:r.top-(window.innerHeight-bh)/2+r.height/2,behavior:'smooth'});await sleep(500);}
+}
+async function fly(moves){
+ if(!moves.length)return;
+ await scrollToEl(document.getElementById(moves[0].id));
+ const chips=[];
+ for(const m of moves){
+  const fe=m.from==='gf'?$('gf'):document.getElementById(st.keys[m.from]);
+  const te=document.getElementById(m.id);
+  const f=fe.getBoundingClientRect(),t=te.getBoundingClientRect();
+  const c=document.createElement('div');c.className='chip';c.textContent=fmt(m.amt);
+  c.style.left=(f.left+f.width/2)+'px';c.style.top=(f.top+f.height/2)+'px';
+  document.body.appendChild(c);chips.push([c,t]);}
+ await sleep(30);
+ chips.forEach(([c,t])=>{c.style.left=(t.left+t.width/2)+'px';c.style.top=(t.top+t.height/2)+'px';});
+ await sleep(900);
+ chips.forEach(([c])=>c.remove());
+}
+async function doStep(){
+ if(anim||cur>=N)return;
+ anim=true;const k=cur;
+ const res=STEPS[k].run(st);applyPre(st,res);
+ res.moves.forEach(m=>applyMove(st,res,m,k,true));
+ render(new Set(res.pre.map(p=>p.id)));showBar(k,res);
+ if(res.pre.length&&res.moves.length){await scrollToEl(document.getElementById(res.pre[0].id));await sleep(700);}
+ await fly(res.moves);
+ finalize(st,res,k);cur++;shown={k,res};
+ render(new Set(res.moves.map(m=>m.id)));
+ anim=false;showBar(k,res);
+}
+
+/* ---------- Selbst buchen ---------- */
+function startQuiz(){
+ if(cur>=N)return;
+ const k=cur,res=STEPS[k].run(st);applyPre(st,res);
+ if(!res.moves.length){finalize(st,res,k);cur++;quiz=null;render(new Set(res.pre.map(p=>p.id)));shown={k,res};showBar(k,res);return;}
+ const groups={};res.moves.forEach(m=>{(groups[m.acc+m.side]=groups[m.acc+m.side]||[]).push(m);});
+ quiz={k,res,groups,done:new Set(),wrong:0,solved:false};
+ render(new Set(res.pre.map(p=>p.id)));showBar(k,res,{ask:true});
+ if(res.pre.length)scrollToEl(document.getElementById(res.pre[0].id));
+}
+function msg(t,c){$('msg').innerHTML=t;$('msg').className=c;}
+async function solveGroup(key){
+ const q=quiz;q.done.add(key);anim=true;
+ const ms=q.groups[key];ms.forEach(m=>applyMove(st,q.res,m,q.k,true));
+ render();await fly(ms);
+ st.e; ms.forEach(m=>{for(const a in st.e)for(const s of['S','H'])st.e[a][s].forEach(x=>{if(x.id===m.id)x.pending=false;});});
+ anim=false;
+ if(q.done.size===Object.keys(q.groups).length){
+  finalize(st,q.res,q.k);cur++;q.solved=true;shown={k:q.k,res:q.res};
+  render(new Set(q.res.moves.map(m=>m.id)));showBar(q.k,q.res,{keepMsg:true});
+ }else{render(new Set(ms.map(m=>m.id)));showBar(q.k,q.res,{ask:true,keepMsg:true});}
+}
+map.addEventListener('click',e=>{
+ if(mode!=='quiz'||!quiz||quiz.solved||anim)return;
+ const h=e.target.closest('.half');if(!h)return;
+ const key=h.dataset.acc+h.dataset.side;
+ document.querySelectorAll('.tipp').forEach(x=>x.classList.remove('tipp'));
+ if(quiz.groups[key]&&!quiz.done.has(key)){
+  score.ok++;const rest=Object.keys(quiz.groups).length-quiz.done.size-1;
+  msg(rest?`✔ Richtig! Noch ${rest}.`:'✔ Richtig!','ok');solveGroup(key);
+ }else if(quiz.done.has(key)){msg('Hast du schon. Such die nächste Seite.','err');}
+ else{
+  score.err++;quiz.wrong++;h.classList.add('falsch');setTimeout(()=>h.classList.remove('falsch'),600);
+  const accOk=Object.values(quiz.groups).some(g=>g[0].acc===h.dataset.acc);
+  msg(accOk?'✖ Richtiges Konto, aber die <b>andere Seite</b>!':'✖ Nicht dieses Konto.','err');
+  if(quiz.wrong>=2)for(const k in quiz.groups)if(!quiz.done.has(k)){const g=quiz.groups[k][0];document.getElementById('h-'+g.acc+'-'+g.side).classList.add('tipp');}
+  $('score').textContent=`· ✔ ${score.ok}  ✖ ${score.err}`;
+ }
+});
+async function showSolution(){
+ for(const k of Object.keys(quiz.groups))if(!quiz.done.has(k)){if(!quiz)return;await solveGroup(k);}
+ msg('Lösung angezeigt.','err');
+}
+
+/* ---------- Steuerung ---------- */
+function reset(newSeed){if(newSeed!=null)seed=newSeed;EX=gen(seed,scen);ACC=EX.ACC;STEPS=buildSteps();N=STEPS.length;
+ try{if(!EMB)history.replaceState(null,'','#'+seed);}catch(e){}$('nr').textContent='Beispiel Nr. '+seed;
+ playing=false;cur=0;quiz=null;shown=null;score={ok:0,err:0};st=newState();render();showBar(null);window.scrollTo({top:0});}
+$('next').onclick=()=>{
+ if(STUFE===1){playing=false;theoNext();return;}
+ if(mode==='view'){playing=false;doStep();return;}
+ if(quiz&&!quiz.solved){if(!anim)showSolution();return;}
+ startQuiz();
+};
+$('back').onclick=()=>{
+ if(STUFE===1){theoBack();return;}
+ if(anim)return;playing=false;
+ const target=Math.max(0,(quiz&&!quiz.solved?cur:cur)-1);
+ cur=target;quiz=null;st=replay(cur);
+ if(mode==='quiz'&&cur>0){render();startQuiz();return;}
+ const k=cur-1;
+ if(k>=0){const s2=replay(k);const r=STEPS[k].run(s2);shown={k,res:r};render();showBar(k,r);}else{render();showBar(null);}
+};
+$('play').onclick=async()=>{
+ if(STUFE===1){theoPlay();return;}
+ playing=!playing;showBar(shown?shown.k:null,shown?shown.res:null);
+ while(playing&&cur<N){await doStep();if(!playing)break;await sleep(1600);}
+ playing=false;showBar(shown?shown.k:null,shown?shown.res:null);
+};
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{
+ if(anim)return;mode=b.dataset.m;document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));
+ document.body.classList.toggle('quiz',mode==='quiz');if(STUFE===1)theoReset();else reset();});
+document.querySelectorAll('#scenSeg button').forEach(b=>b.onclick=()=>{
+ if(anim)return;scen=b.dataset.s;document.querySelectorAll('#scenSeg button').forEach(x=>x.classList.toggle('on',x===b));reset();});
+$('allArr').onchange=drawArrows;
+/* ---------- Druck (A3, fertige Landkarte) ---------- */
+let SAVED=null;
+function preparePrint(){
+ SAVED={st,cur,night:document.body.classList.contains('night')};
+ PRINTING=true;COL=COL_HELL;document.body.classList.remove('night');document.body.classList.add('printing');
+ st=replay(N);cur=N;
+ const gew=st.e.GUV.S.find(x=>x.label==='Saldo'),ver=st.e.GUV.H.find(x=>x.label==='Saldo');
+ const sbk=sum(st,'SBK','S');
+ $('printHead').innerHTML=`<div class="ph1"><b>Landkarte der doppelten Buchführung</b><span>Beispiel Nr. ${seed} · ${gew?'Gewinn':'Verlust'}-Jahr</span></div>
+  <div class="ph2"><span>Name: ______________________</span><span>Klasse: ________</span><span class="leg"><span><i style="background:${COL.b}"></i>Eröffnung</span><span><i style="border-top:2px dashed ${COL.k};height:0"></i>Geschäftsfall (Soll ↔ Haben)</span><span><i style="background:${COL.r}"></i>Abschluss</span></span></div>`;
+ $('printGF').innerHTML=`<h2>Geschäftsfälle – Beispiel Nr. ${seed}</h2><table><thead><tr><th>Nr.</th><th>Geschäftsfall</th><th>Buchungssatz</th><th class="r">Betrag</th></tr></thead><tbody>`+
+  EX.gfs.map(g=>`<tr${g.ph==='vor'&&EX.gfs[g.nr-2]&&EX.gfs[g.nr-2].ph==='lauf'?' class="tr-vor"':''}><td>(${g.nr})</td><td>${g.text}${g.ph==='vor'?' <small>(Abschluss)</small>':''}</td><td>${ACC[g.s].n} an ${ACC[g.h].n}</td><td class="r">${fmt(g.amt)}</td></tr>`).join('')+
+  `</tbody></table><div class="pres"><span>${gew?'Gewinn':'Verlust'}: <b>${fmt((gew||ver).amt)}</b></span><span>9 SBK: Soll = Haben = <b>${fmt(sbk)}</b></span></div>`;
+ render();
+}
+// alles auf genau eine A3-Seite (nutzbare Höhe ~1512 px bei 10 mm Rand)
+function fitPage(){const w=$('wrap');w.style.zoom='';const h=w.scrollHeight;w.style.zoom=String(Math.min(1,1470/h));}
+function restorePrint(){
+ if(!SAVED)return;$('wrap').style.zoom='';
+ PRINTING=false;document.body.classList.remove('printing');
+ if(SAVED.night){document.body.classList.add('night');COL=COL_NACHT;}
+ st=SAVED.st;cur=SAVED.cur;SAVED=null;
+ $('printHead').innerHTML='';$('printGF').innerHTML='';
+ render();
+}
+$('druck').onclick=()=>{
+ if(anim)return;playing=false;
+ preparePrint();
+ setTimeout(()=>{drawArrows();fitPage();window.print();setTimeout(restorePrint,300);},150);
+};
+/* ---------- Schema-Landkarte ohne Zahlen (Stufe 1 Theorie + A3-Druck Lösung/Arbeitsblatt) ---------- */
+const SCH=(function(){
+const W=280,HD=40,RH=24;
+const C={b:'#1d4ed8',r:'#c1121f',g1:'#1b4332',g2:'#2d6a4f',k:'#222'};
+// Konten: Zeile = [Text, Buchstabe?, Ziel?, 'alt'?]
+const K={
+ BIL:{x:383,y:84,t:'Bilanz 1.1.',L:'AKTIVA',R:'PASSIVA',sub:'Vermögen | Kapital',S:[['0 Anlagevermögen'],['1 Umlaufvermögen'],['2 Geld und Forderungen']],H:[['3 Verbindlichkeiten (FK)'],['9 Eigenkapital (EK)']],z:1},
+ EBK:{x:383,y:270,t:'9 EBK',sub:'Eröffnungsbilanzkonto',S:[['3 Verbindlichkeiten'],['9 Eigenkapital']],H:[['0 Anlagevermögen'],['1 Umlaufvermögen'],['2 Geld und Ford.']],z:1},
+ P3:{x:40,y:270,t:'3 Verbindlichkeiten',sub:'passives Bestandskonto',S:[['Abgänge (Zahlung)'],['Saldo','','9 SBK']],H:[['AB aus 9 EBK'],['Zugänge']]},
+ A0:{x:727,y:270,t:'0 Anlagevermögen',sub:'Grund und Boden, Gebäude, Maschinen, Zuchtvieh',S:[['AB aus 9 EBK'],['Zugänge (Kauf)']],H:[['Abgänge'],['AfA','A'],['Saldo','','9 SBK']]},
+ EK:{x:40,y:420,t:'9 Eigenkapital',sub:'passives Bestandskonto',S:[['Saldo 9 Privat'],['Verlust (9 GuV)','','','alt'],['Saldo','','9 SBK']],H:[['AB aus 9 EBK'],['Gewinn (9 GuV)']]},
+ A1:{x:727,y:420,t:'1 Umlaufvermögen',sub:'Vorräte, Vieh – nur beim Jahresabschluss',S:[['AB aus 9 EBK'],['Mehrwert selbsterz.','B'],['Mehrwert zugek.','D']],H:[['Minderwert selbsterz.','C'],['Minderwert zugek.','E'],['Saldo','','9 SBK']]},
+ PR:{x:40,y:600,t:'9 Privat',sub:'Unterkonto des Eigenkapitals',S:[['Privatentnahmen']],H:[['Privateinlagen'],['Saldo','','9 EK']]},
+ A2:{x:727,y:600,t:'2 Geld und Forderungen',sub:'Kassa, Bank, Forderungen',S:[['AB aus 9 EBK'],['Zugänge']],H:[['Abgänge'],['Saldo','','9 SBK']]},
+ AU:{x:40,y:736,t:'5-7 Betriebsaufwand',sub:'Erfolgskonto',S:[['Einkauf (Aufwände)'],['AfA','A'],['Minderwert zugek.','E']],H:[['Mehrwert zugek.','D'],['Saldo','','9 GuV']]},
+ GUV:{x:383,y:760,t:'9 GuV',sub:'Gewinn- und Verlustkonto',S:[['Saldo 5-7'],['Saldo 8 *'],['Gewinn','','9 EK']],H:[['Saldo 4'],['Saldo 8 *','','','alt'],['Verlust','','9 EK','alt']],z:1},
+ ER:{x:727,y:736,t:'4 Betriebserträge',sub:'Erfolgskonto',S:[['Minderwert selbsterz.','C'],['Saldo','','9 GuV']],H:[['Verkauf (Erträge)'],['Mehrwert selbsterz.','B']]},
+ F8:{x:40,y:930,t:'8 Finanzerträge und Finanzaufwände',sub:'Erfolgskonto (Zinsen)',S:[['Zinsaufwand'],['Saldo *','','9 GuV','alt']],H:[['Zinsertrag'],['Saldo *','','9 GuV']]},
+ SBK:{x:383,y:1100,t:'9 SBK',sub:'Schlussbilanzkonto',S:[['SB 0 Anlagevermögen'],['SB 1 Umlaufvermögen'],['SB 2 Geld und Ford.']],H:[['SB 3 Verbindlichk.'],['SB 9 Eigenkapital']],z:1}
+};
+const ry=(k,i)=>K[k].y+HD+i*RH+RH/2, xl=k=>K[k].x, xr=k=>K[k].x+W;
+const nrows=k=>Math.max(K[k].S.length,K[k].H.length);
+const bb=K.BIL.y+HD+3*RH+8;
+// Pfeile: id, Farbe, Punkte, Quelle [Konto,Seite,Zeile], Ziel [Konto,Seite,Zeile]
+const P=[
+ {id:'bA',c:'b',p:[[453,bb],[593,268]],src:['BIL','S',-1],t:['EBK','H',-1]},
+ {id:'bP',c:'b',p:[[593,bb],[453,268]],src:['BIL','H',-1],t:['EBK','S',-1]},
+ {id:'e3',c:'b',p:[[xl('EBK'),ry('EBK',0)],[xr('P3')+2,ry('P3',0)]],src:['EBK','S',0],t:['P3','H',0]},
+ {id:'eEK',c:'b',p:[[xl('EBK'),ry('EBK',1)],[352,ry('EBK',1)],[352,ry('EK',0)],[xr('EK')+2,ry('EK',0)]],src:['EBK','S',1],t:['EK','H',0]},
+ {id:'e0',c:'b',p:[[xr('EBK'),ry('EBK',0)],[xl('A0')-2,ry('A0',0)]],src:['EBK','H',0],t:['A0','S',0]},
+ {id:'e1',c:'b',p:[[xr('EBK'),ry('EBK',1)],[690,ry('EBK',1)],[690,ry('A1',0)],[xl('A1')-2,ry('A1',0)]],src:['EBK','H',1],t:['A1','S',0]},
+ {id:'e2',c:'b',p:[[xr('EBK'),ry('EBK',2)],[705,ry('EBK',2)],[705,ry('A2',0)],[xl('A2')-2,ry('A2',0)]],src:['EBK','H',2],t:['A2','S',0]},
+ {id:'s0',c:'r',p:[[xr('A0'),ry('A0',2)],[1036,ry('A0',2)],[1036,1080],[358,1080],[358,ry('SBK',0)],[xl('SBK')-2,ry('SBK',0)]],src:['A0','H',2],t:['SBK','S',0]},
+ {id:'s1',c:'r',p:[[xr('A1'),ry('A1',2)],[1028,ry('A1',2)],[1028,1072],[366,1072],[366,ry('SBK',1)],[xl('SBK')-2,ry('SBK',1)]],src:['A1','H',2],t:['SBK','S',1]},
+ {id:'s2',c:'r',p:[[xr('A2'),ry('A2',1)],[1020,ry('A2',1)],[1020,1064],[374,1064],[374,ry('SBK',2)],[xl('SBK')-2,ry('SBK',2)]],src:['A2','H',1],t:['SBK','S',2]},
+ {id:'s3',c:'r',p:[[xl('P3'),ry('P3',1)],[12,ry('P3',1)],[12,1240],[696,1240],[696,ry('SBK',0)],[xr('SBK')+2,ry('SBK',0)]],src:['P3','S',1],t:['SBK','H',0]},
+ {id:'sEK',c:'r',p:[[xl('EK'),ry('EK',2)],[20,ry('EK',2)],[20,1232],[688,1232],[688,ry('SBK',1)],[xr('SBK')+2,ry('SBK',1)]],src:['EK','S',2],t:['SBK','H',1]},
+ {id:'gAU',c:'r',p:[[xr('AU'),ry('AU',1)],[xl('GUV')-2,ry('GUV',0)]],src:['AU','H',1],t:['GUV','S',0]},
+ {id:'gER',c:'r',p:[[xl('ER'),ry('ER',1)],[xr('GUV')+2,ry('GUV',0)]],src:['ER','S',1],t:['GUV','H',0]},
+ {id:'g8',c:'r',p:[[xr('F8'),ry('F8',1)],[365,ry('F8',1)],[365,ry('GUV',1)],[xl('GUV')-2,ry('GUV',1)]],src:['F8','H',1],t:['GUV','S',1]},
+ {id:'gEK',c:'r',p:[[xl('GUV'),ry('GUV',2)],[345,ry('GUV',2)],[345,ry('EK',1)],[xr('EK')+2,ry('EK',1)]],src:['GUV','S',2],t:['EK','H',1]},
+ {id:'pEK',c:'r',p:[[xr('PR'),ry('PR',1)],[332,ry('PR',1)],[332,566],[34,566],[34,ry('EK',0)],[xl('EK')-2,ry('EK',0)]],src:['PR','H',1],t:['EK','S',0]}
+];
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function txt(x,y,t,o){o=o||{};return `<text x="${x}" y="${y}" font-size="${o.fs||11.5}" ${o.b?'font-weight="700"':''} fill="${o.c||'#1a1a1a'}" text-anchor="${o.a||'start'}" ${o.it?'font-style="italic"':''}>${esc(t)}</text>`;}
+function tag(x,y,l){return `<circle cx="${x}" cy="${y}" r="8" fill="#ffd166" stroke="#b08900"/>`+txt(x,y+4,l,{fs:10.5,b:1,a:'middle'});}
+function rowRect(k,side,i){const A=K[k],n=nrows(k);
+ if(i<0)return {x:A.x+(side==='S'?4:W/2+2),y:A.y+HD,w:W/2-6,h:n*RH};
+ return {x:A.x+(side==='S'?4:W/2+2),y:A.y+HD+i*RH,w:W/2-6,h:RH};}
+function konto(k,o){
+ const A=K[k],n=nrows(k),h=HD+n*RH+8;
+ let s=`<rect x="${A.x}" y="${A.y}" width="${W}" height="${h}" rx="9" fill="${A.z?'#f3f8f4':'#fff'}" stroke="${A.z?C.g2:'#888'}" stroke-width="${A.z?2:1.2}"/>`;
+ // Markierungen (Quelle gelb, richtig grün, falsch rot, Tipp orange)
+ for(const m of (o.hl||[]))if(m[0]===k){const r=rowRect(k,m[1],m[2]);s+=`<rect class="mk ${m[3]}" x="${r.x}" y="${r.y+1}" width="${r.w}" height="${r.h-2}" rx="4"/>`;}
+ s+=txt(A.x+8,A.y+17,A.L||'SOLL',{fs:9,c:'#666'})+txt(A.x+W-8,A.y+17,A.R||'HABEN',{fs:9,c:'#666',a:'end'});
+ s+=txt(A.x+W/2,A.y+18,A.t,{fs:A.t.length>24?10.5:14.5,b:1,a:'middle',c:C.g1});
+ s+=txt(A.x+W/2,A.y+32,A.sub,{fs:9.5,c:'#555',a:'middle'});
+ s+=`<line x1="${A.x+6}" y1="${A.y+HD-2}" x2="${A.x+W-6}" y2="${A.y+HD-2}" stroke="#222" stroke-width="2.2"/>`;
+ s+=`<line x1="${A.x+W/2}" y1="${A.y+HD-2}" x2="${A.x+W/2}" y2="${A.y+h-4}" stroke="#222" stroke-width="2.2"/>`;
+ for(const side of['S','H'])A[side].forEach((r,i)=>{
+  const x0=A.x+(side==='S'?8:W/2+8),y=ry(k,i)+4,sal=!!r[2],alt=r[3]==='alt';
+  let t=r[0];if(r[2]&&o.ziele&&!t.includes('→'))t+=' → '+r[2];
+  const rot=sal&&o.ziele&&!alt;
+  s+=txt(x0,y,t,{fs:r[1]?10:(t.length>21?10:11),c:alt?'#8a8a8a':rot?C.r:'#1a1a1a',b:rot,it:alt});
+  if(r[1]&&(o.tags===true||(o.tags&&o.tags.has(r[1]))))s+=tag(A.x+(side==='S'?W/2-12:W-12),ry(k,i),r[1]);
+  if(i<n-1)s+=`<line x1="${A.x+(side==='S'?6:W/2+4)}" y1="${A.y+HD+(i+1)*RH}" x2="${A.x+(side==='S'?W/2-4:W-6)}" y2="${A.y+HD+(i+1)*RH}" stroke="#ddd"/>`;
+ });
+ if(o.click)for(const side of['S','H']){
+  let r=rowRect(k,side,-1);s+=`<rect class="hit" data-k="${k}" data-s="${side}" data-i="-1" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="transparent"/>`;
+  A[side].forEach((_,i)=>{r=rowRect(k,side,i);s+=`<rect class="hit" data-k="${k}" data-s="${side}" data-i="${i}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="transparent"/>`;});
+ }
+ return s;
+}
+function pfeil(pts,col,o){
+ let d='M'+pts[0].join(',');
+ for(let i=1;i<pts.length;i++){
+  const p=pts[i];
+  if(i<pts.length-1){const a=pts[i-1],c=pts[i+1],r=8;
+   const v1=[Math.sign(p[0]-a[0]),Math.sign(p[1]-a[1])],v2=[Math.sign(c[0]-p[0]),Math.sign(c[1]-p[1])];
+   d+=` L${p[0]-v1[0]*r},${p[1]-v1[1]*r} Q${p[0]},${p[1]} ${p[0]+v2[0]*r},${p[1]+v2[1]*r}`;
+  }else d+=` L${p.join(',')}`;
+ }
+ return `<path class="${o&&o.neu?'neu':''}" d="${d}" fill="none" stroke="${C[col]}" stroke-width="${o&&o.neu?3:2.2}" opacity="${o&&o.blass?.35:1}" marker-end="url(#m${col})"/>`;
+}
+const inventurPfeil=`<path d="M298,140 L330,140 L330,124 L372,154 L330,184 L330,168 L298,168 Z" fill="#dbe6fb" stroke="${C.b}" stroke-width="2"/>`;
+// o: {blatt:'L'|'A', pfeile:Set|'alle', neu:Set, tags:Set|true|false, hl:[[k,s,i,cls]], click, ziele, box:bool (Mitte hervorheben), kopf:bool}
+function svg(o){
+ const alle=o.pfeile==='alle',zeig=id=>alle||(o.pfeile&&o.pfeile.has(id));
+ let s=`<defs>${['b','r'].map(c=>`<marker id="m${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${C[c]}"/></marker>`).join('')}</defs>`;
+ s+=`<rect width="1047" height="${o.kopf?1440:1262}" fill="#fff"/>`;
+ if(o.kopf){
+  s+=txt(40,36,'Landkarte der doppelten Buchführung',{fs:26,b:1,c:C.g1});
+  s+=txt(1007,36,o.blatt==='L'?'Lösung':'Arbeitsblatt: Zeichne die Pfeile ein!',{fs:15,b:1,a:'end',c:o.blatt==='L'?C.g2:C.r});
+  s+=`<line x1="40" y1="48" x2="1007" y2="48" stroke="${C.g1}" stroke-width="3"/>`;
+  s+=txt(40,68,'Name: ______________________     Klasse: ________',{fs:12});
+ }
+ // Inventur
+ s+=`<rect x="40" y="84" width="262" height="150" rx="9" fill="#fff" stroke="#888" stroke-width="1.2"/>`+txt(52,104,'INVENTUR',{fs:13,b:1,c:C.g1});
+ [['0 Anlagevermögen',1],['Grund und Boden, Gebäude, Maschinen,',0],['Zuchtvieh',0],['1 Umlaufvermögen',1],['Vorräte, Vieh',0],['2 Geld und Forderungen',1],['Kassa, Bank, Forderungen',0],['3 Verbindlichkeiten (FK)',1]].forEach(([t,b],i)=>s+=txt(b?52:64,122+i*13.8,t,{fs:b?11.5:10.5,b:b,c:b?'#1a1a1a':'#555'}));
+ // Legende
+ s+=`<rect x="727" y="84" width="280" height="150" rx="9" fill="#fffdf3" stroke="#e0c060"/>`+txt(739,104,'LEGENDE',{fs:13,b:1,c:C.g1});
+ const lg=(y,col,t)=>`<line x1="741" y1="${y}" x2="781" y2="${y}" stroke="${C[col]}" stroke-width="2.6"/>`+txt(790,y+4,t,{fs:11});
+ s+=lg(124,'b','Eröffnung (Anfangsbestände)')+lg(144,'r','Abschluss (Saldo wird übertragen)')+txt(741,168,'grau kursiv',{fs:11,it:1,c:'#8a8a8a'})+txt(810,168,'= nur im anderen Fall (Verlust, …)',{fs:11});
+ s+=tag(749,184,'A')+txt(762,188,'gleicher Buchstabe = EINE Buchung',{fs:11})+txt(762,202,'(im Soll und im Haben)',{fs:10.5,c:'#555'});
+ s+=txt(741,224,'* Saldo 8: mehr Zinsaufwand → GuV-Soll (Normalfall)',{fs:10,c:'#555'});
+ for(const k in K)s+=konto(k,o);
+ // Mitte: laufende Buchungen
+ s+=`<rect x="403" y="430" width="240" height="250" rx="9" fill="${o.box?'#fff3c4':'#f7f7f7'}" stroke="${o.box?'#e0a800':'#bbb'}" stroke-width="${o.box?2.5:1}" stroke-dasharray="4 3"/>`;
+ [['LAUFENDE BUCHUNGEN',1,13,C.g1],['Jeder Geschäftsfall wird',0],['einmal im SOLL und',0],['einmal im HABEN gebucht.',0],['',0],['Bestandskonten 0, 2, 3:',1],['Zugänge und Abgänge',0],['Verkauf → 4 Betriebserträge',0],['Einkauf → 5-7 Betriebsaufwand',0],['Zinsen → 8',0],['Entnahme/Einlage → 9 Privat',0],['Klasse 1 nur beim Abschluss!',1,11.5,C.r]].forEach(([t,b,fs,c],i)=>s+=txt(523,452+i*19,t,{fs:fs||11.5,b:b,a:'middle',c:c||'#1a1a1a'}));
+ if(zeig('inv'))s+=inventurPfeil;
+ if(zeig('bA')||zeig('bP'))s+=txt(612,bb+44,'Seiten tauschen!',{fs:10.5,b:1,c:C.b});
+ for(const a of P)if(zeig(a.id))s+=pfeil(a.p,a.c,{neu:o.neu&&o.neu.has(a.id),blass:o.neu&&o.neu.size&&!o.neu.has(a.id)&&!alle});
+ if(o.kopf){
+  const fy=1270;
+  s+=`<rect x="40" y="${fy}" width="967" height="140" rx="9" fill="#f3f8f4" stroke="${C.g2}"/>`+txt(54,fy+24,'SO LIEST DU DIE LANDKARTE',{fs:13,b:1,c:C.g1});
+  [['1  Eröffnung:','Inventur → Bilanz → 9 EBK (Seiten tauschen) → Anfangsbestände: aktive Konten im SOLL, passive Konten im HABEN.',C.b],
+   ['2  Laufend:','jeder Geschäftsfall einmal im SOLL und einmal im HABEN (Zugänge, Abgänge, Aufwände, Erträge, Zinsen, Privat).','#1a1a1a'],
+   ['3  Jahresabschluss:','AfA (A) und Mehr-/Minderwerte (B–E) buchen.','#1a1a1a'],
+   ['4  Abschluss:','Erfolgskonten 4, 5-7, 8 → 9 GuV → Gewinn/Verlust ins 9 EK · 9 Privat → 9 EK · alle Bestandskonten → 9 SBK.',C.r]]
+   .forEach(([a,b,c],i)=>{s+=txt(54,fy+50+i*22,a,{fs:12.5,b:1,c})+txt(200,fy+50+i*22,b,{fs:12});});
+ }
+ const h=o.kopf?1440:1262,y0=o.kopf?0:76;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${y0} 1047 ${h-y0}" style="display:block;width:100%;height:auto">${s}</svg>`;
+}
+// Druck: Lösung = alle Pfeile + Ziele + Buchstaben; Arbeitsblatt = nichts davon
+const druck=b=>svg({blatt:b,kopf:1,pfeile:b==='L'?'alle':null,ziele:b==='L',tags:b==='L'});
+return {svg,druck,K,P,rowRect};
+})();
+const SCHEMA=SCH.druck;
+function druckSchema(b){
+ if(anim)return;playing=false;$('schemaMenu').style.display='none';
+ $('schemaPrint').innerHTML=SCHEMA(b);document.body.classList.add('printSchema');
+ setTimeout(()=>{window.print();setTimeout(()=>{document.body.classList.remove('printSchema');$('schemaPrint').innerHTML='';},300);},150);
+}
+$('schemaBtn').onclick=()=>{const m=$('schemaMenu');m.style.display=m.style.display==='flex'?'none':'flex';};
+$('schemaL').onclick=()=>druckSchema('L');
+$('schemaA').onclick=()=>druckSchema('A');
+$('neu').onclick=()=>{if(anim)return;reset(1000+Math.floor(Math.random()*9000));};
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(PRINTING||STUFE===1)return;if(!anim)render();if(quiz&&!quiz.solved)showBar(quiz.k,quiz.res,{ask:true,keepMsg:true});else showBar(shown?shown.k:null,shown?shown.res:null,{keepMsg:true});},150);});/* ---------- Stufe 1: Theorie (Schema ohne Zahlen) ---------- */
+let STUFE=1;
+const QA=(id,q)=>({id,q});
+const TS=[
+ {ph:'ero',pf:['inv'],text:'Die <b>Inventur</b> zählt alles auf, was der Betrieb hat und schuldet. Daraus entsteht die <b>Bilanz</b> zum 1.1.: links Aktiva, rechts Passiva.'},
+ {ph:'ero',pf:['bA','bP'],text:'Bilanz → <b>9 EBK</b>: die Seiten werden <b>getauscht</b>! Aktiva ins Haben, Passiva ins Soll.',
+  q:[QA('bA','Die <b>Aktiva</b> der Bilanz kommen ins 9 EBK. Auf welche <b>Seite</b>? Tippe sie an.'),QA('bP','Und die <b>Passiva</b>? Tippe die richtige EBK-Seite an.')]},
+ {ph:'ero',pf:['e0','e1','e2'],text:'Aktive Bestandskonten: der Anfangsbestand (AB) kommt aus dem 9 EBK ins <b>Soll</b>.',
+  q:[QA('e0','Wohin kommt der Anfangsbestand von <b>0 Anlagevermögen</b>? Tippe die Zeile an.'),QA('e1','Und der Anfangsbestand von <b>1 Umlaufvermögen</b>?'),QA('e2','Und von <b>2 Geld und Forderungen</b>?')]},
+ {ph:'ero',pf:['e3','eEK'],text:'Passive Bestandskonten: der Anfangsbestand kommt ins <b>Haben</b>.',
+  q:[QA('e3','Wohin kommt der Anfangsbestand von <b>3 Verbindlichkeiten</b>?'),QA('eEK','Und der Anfangsbestand vom <b>9 Eigenkapital</b>?')]},
+ {ph:'lauf',box:1,text:'<b>Laufende Buchungen:</b> jeder Geschäftsfall wird einmal im <b>Soll</b> und einmal im <b>Haben</b> gebucht. Mit Zahlen übst du das in <b>Stufe 2</b>.'},
+ {ph:'vor',tags:['A','B','C','D','E'],text:'<b>Jahresabschluss:</b> AfA und Mehr-/Minderwerte. Gleicher Buchstabe = <b>eine</b> Buchung, im Soll und im Haben.',
+  q:[{tag:'A',q:'<b>AfA</b> (Abschreibung): Wo wird gebucht? Tippe die <b>zwei</b> Zeilen an.',t:[['AU','S',1],['A0','H',1]],satz:'5-7 Betriebsaufwand an 0 Anlagevermögen'},
+     {tag:'B',q:'<b>Mehrwert</b> bei <b>selbsterzeugten</b> Vorräten/Vieh: Tippe die <b>zwei</b> Zeilen an.',t:[['A1','S',1],['ER','H',1]],satz:'1 Umlaufvermögen an 4 Betriebserträge'},
+     {tag:'C',q:'<b>Minderwert</b> bei <b>selbsterzeugten</b> Vorräten/Vieh: Tippe die <b>zwei</b> Zeilen an.',t:[['ER','S',0],['A1','H',0]],satz:'4 Betriebserträge an 1 Umlaufvermögen'},
+     {tag:'D',q:'<b>Mehrwert</b> bei <b>zugekauften</b> Vorräten/Vieh: Tippe die <b>zwei</b> Zeilen an.',t:[['A1','S',2],['AU','H',0]],satz:'1 Umlaufvermögen an 5-7 Betriebsaufwand'},
+     {tag:'E',q:'<b>Minderwert</b> bei <b>zugekauften</b> Vorräten/Vieh: Tippe die <b>zwei</b> Zeilen an.',t:[['AU','S',2],['A1','H',1]],satz:'5-7 Betriebsaufwand an 1 Umlaufvermögen'}]},
+ {ph:'abs',pf:['gAU','gER','g8'],text:'Erfolgskonten saldieren: die Salden kommen ins <b>9 GuV</b>. Aufwände ins Soll, Erträge ins Haben.',
+  q:[QA('gAU','Wohin kommt der Saldo von <b>5-7 Betriebsaufwand</b>?'),QA('gER','Wohin kommt der Saldo von <b>4 Betriebserträge</b>?'),QA('g8','Wohin kommt der Saldo von <b>8</b> (mehr Zinsaufwand als Zinsertrag)?')]},
+ {ph:'abs',pf:['gEK'],text:'9 GuV saldieren: der <b>Gewinn</b> kommt ins <b>EK-Haben</b>, das Eigenkapital wird größer. Ein <i>Verlust</i> käme ins EK-Soll.',
+  q:[QA('gEK','Der Betrieb macht <b>Gewinn</b>. Wohin kommt er im 9 Eigenkapital?')]},
+ {ph:'abs',pf:['pEK'],text:'9 Privat saldieren: mehr Entnahmen als Einlagen → Saldo ins <b>EK-Soll</b>, das Eigenkapital wird kleiner.',
+  q:[QA('pEK','Wohin kommt der Saldo von <b>9 Privat</b> (mehr Entnahmen als Einlagen)?')]},
+ {ph:'abs',pf:['s0','s1','s2'],text:'Aktive Bestandskonten saldieren: der Schlussbestand kommt ins <b>SBK-Soll</b>.',
+  q:[QA('s0','Wohin kommt der Saldo von <b>0 Anlagevermögen</b>?'),QA('s1','Und der Saldo von <b>1 Umlaufvermögen</b>?'),QA('s2','Und von <b>2 Geld und Forderungen</b>?')]},
+ {ph:'abs',pf:['s3','sEK'],text:'Passive Bestandskonten saldieren: der Schlussbestand kommt ins <b>SBK-Haben</b>. <b>Fertig!</b> Jetzt mit Zahlen üben: Stufe 2.',
+  q:[QA('s3','Wohin kommt der Saldo von <b>3 Verbindlichkeiten</b>?'),QA('sEK','Und der Saldo vom <b>9 Eigenkapital</b>?')]}
+];
+const TN=TS.length;
+const PF=id=>SCH.P.find(p=>p.id===id);
+let T=null;
+function theoState(k){const s={k,shown:new Set(),tags:new Set(),neu:new Set(),hl:[],box:false,q:null,qi:0,sc:{ok:0,err:0}};
+ for(let i=0;i<k;i++){(TS[i].pf||[]).forEach(x=>s.shown.add(x));(TS[i].tags||[]).forEach(x=>s.tags.add(x));}return s;}
+function theoRender(){
+ $('theo').innerHTML=SCH.svg({pfeile:T.shown,neu:T.neu,tags:T.tags,hl:T.hl,click:mode==='quiz'&&!!T.q,ziele:mode==='view',box:T.box});
+}
+function theoBar(text,ask){
+ const k=Math.max(0,Math.min(TN-1,(T.q?T.k:T.k-1))),ph=T.k===0&&!T.q?['Start','']:PH[TS[k].ph];
+ $('phase').textContent=ph[0];$('phase').className='pill '+ph[1];
+ $('cnt').textContent=`Schritt ${Math.min(T.k+(T.q?1:0),TN)}/${TN}`;
+ $('score').textContent=mode==='quiz'?`· ✔ ${T.sc.ok}  ✖ ${T.sc.err}`:'';
+ $('gf').style.display='none';
+ $('txt').innerHTML=text;
+ $('back').disabled=T.k===0&&!T.q;
+ $('next').disabled=T.k>=TN&&!T.q;
+ $('next').textContent=T.q?'Lösung zeigen':(T.k>=TN?'Fertig ✓':'Weiter ▶');
+ $('play').style.display=mode==='view'?'':'none';
+ $('play').textContent=innerWidth<500?(playing?'⏸':'▶'):(playing?'⏸ Pause':'▶ Abspielen');
+ document.body.style.paddingBottom=($('bar').offsetHeight+20)+'px';
+}
+function theoScroll(m){if(!m)return;const el=document.querySelector(`#theo .hit[data-k="${m[0]}"][data-s="${m[1]}"][data-i="${m[2]}"]`)||document.querySelector(`#theo .hit[data-k="${m[0]}"]`);
+ if(el)el.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});}
+function theoReset(){playing=false;T=theoState(0);$('msg').textContent='';theoRender();
+ theoBar(mode==='quiz'?'Jetzt ordnest <b>du</b> zu: Tippe bei jeder Frage die richtige <b>Zeile</b> in der Landkarte an. Los mit „Weiter“.'
+  :'Die <b>Landkarte</b> zeigt den Weg durch die Buchhaltung: von der <b>Inventur</b> bis ins <b>Schlussbilanzkonto</b>. Tippe auf „Weiter“ oder „Abspielen“.');}
+function theoNext(){
+ if(T.q){theoLoesung();return;}
+ $('msg').textContent='';$('msg').className='';
+ if(T.k>=TN)return;
+ const st=TS[T.k];T.neu=new Set();T.hl=[];T.box=!!st.box;
+ if(mode==='quiz'&&st.q){T.q=st.q;T.qi=0;theoAsk();return;}
+ (st.pf||[]).forEach(x=>{T.shown.add(x);T.neu.add(x);const a=PF(x);if(a&&a.t)T.hl.push([...a.t,'ok']);});
+ (st.tags||[]).forEach(x=>T.tags.add(x));
+ T.k++;theoRender();theoBar(st.text);
+ const a=st.pf&&PF(st.pf[0]);theoScroll(a?a.t:st.tags?['A1','S',1]:null);
+}
+function theoAsk(){
+ const q=T.q[T.qi];T.wrong=0;T.part=[];T.hl=[];
+ if(q.id){const a=PF(q.id);T.hl.push([...a.src,'src']);}
+ theoRender();theoBar(q.q,true);
+ if(q.id)theoScroll(PF(q.id).src);else{const w=$('theoWrap');w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;const r=$('theo').getBoundingClientRect();window.scrollTo({top:r.top+scrollY+r.height*0.33-innerHeight/2,behavior:'smooth'});}
+}
+function qTargets(q){return q.id?[PF(q.id).t]:q.t;}
+function treffer(t,k,s,i){return t[0]===k&&t[1]===s&&(t[2]===-1||t[2]===i);}
+function theoGeloest(text){
+ const q=T.q[T.qi];
+ if(q.id){T.shown.add(q.id);T.neu=new Set([q.id]);}
+ if(q.tag)T.tags.add(q.tag);
+ T.hl=qTargets(q).map(t=>[...t,'ok']);
+ T.qi++;
+ if(T.qi>=T.q.length){const st=TS[T.k];T.q=null;T.k++;theoRender();theoBar(st.text);$('msg').innerHTML=text;return;}
+ T.wait=true;theoRender();theoBar(T.q[T.qi].q,true);$('msg').innerHTML=text;
+ setTimeout(()=>{T.wait=false;if(T.q)theoAsk();},1100);
+}
+function theoLoesung(){T.sc.err++;const q=T.q[T.qi];theoGeloest('Lösung gezeigt.'+(q.satz?' Buchungssatz: <b>'+q.satz+'</b>':''));$('msg').className='err';}
+$('theo').addEventListener('click',e=>{
+ if(STUFE!==1||mode!=='quiz'||!T||!T.q||T.wait)return;
+ const h=e.target.closest('.hit');if(!h)return;
+ const k=h.dataset.k,s=h.dataset.s,i=+h.dataset.i,q=T.q[T.qi],ts=qTargets(q);
+ const hit=ts.findIndex(t=>treffer(t,k,s,i));
+ if(hit>=0&&!T.part.includes(hit)){
+  T.part.push(hit);T.sc.ok++;
+  if(T.part.length<ts.length){T.hl=T.hl.filter(m=>m[3]!=='tipp');T.hl.push([...ts[hit],'ok']);theoRender();theoBar(q.q,true);$('msg').innerHTML='✔ Richtig! Jetzt die zweite Zeile.';$('msg').className='ok';return;}
+  theoGeloest('✔ Richtig!'+(q.satz?' Buchungssatz: <b>'+q.satz+'</b>':''));$('msg').className='ok';return;
+ }
+ if(hit>=0)return;
+ T.sc.err++;T.wrong++;
+ const kontoOk=ts.some(t=>t[0]===k),seiteOk=ts.some(t=>t[0]===k&&t[1]===s);
+ const mark=[k,s,i,'err'];T.hl.push(mark);
+ if(T.wrong>=2)ts.forEach((t,j)=>{if(!T.part.includes(j))T.hl.push([...t,'tipp']);});
+ theoRender();theoBar(q.q,true);
+ $('msg').innerHTML=seiteOk&&i===-1?'Fast! Tippe genau die <b>Zeile</b> an.':seiteOk?'✖ Richtige Seite, aber eine andere <b>Zeile</b>.':kontoOk?'✖ Richtiges Konto, aber die <b>andere Seite</b>!':'✖ Nicht dieses Konto.';$('msg').className='err';
+ setTimeout(()=>{T.hl=T.hl.filter(m=>m!==mark);if(T.q)theoRender();},700);
+});
+function theoBack(){
+ if(!T)return;playing=false;
+ const k=Math.max(0,T.q?T.k-1:T.k-1),sc=T.sc;
+ T=theoState(Math.max(0,k));T.sc=sc;
+ if(mode==='quiz'&&T.k<TN&&TS[T.k].q&&k>=0&&!(k===0&&!TS[0].q)){theoRender();theoNext();return;}
+ theoRender();
+ if(T.k===0){theoReset();T.sc=sc;return;}
+ theoBar(TS[T.k-1].text);
+}
+async function theoPlay(){
+ playing=!playing;theoBar($('txt').innerHTML);
+ while(playing&&T.k<TN){theoNext();await sleep(2600);}
+ playing=false;theoBar($('txt').innerHTML);
+}
+function setStufe(n){
+ if(anim)return;STUFE=n;
+ document.querySelectorAll('#stufeSeg button').forEach(x=>x.classList.toggle('on',+x.dataset.st===n));
+ document.body.classList.toggle('stufe1',n===1);
+ document.querySelector('#modeSeg button[data-m="quiz"]').textContent=n===1?'✋ Selbst zuordnen':'✋ Selbst buchen';
+ if(n===1)theoReset();else reset();
+ window.scrollTo({top:0});
+}
+document.querySelectorAll('#stufeSeg button').forEach(b=>b.onclick=()=>setStufe(+b.dataset.st));
+
+const hs=parseInt(location.hash.slice(1));
+reset(hs>0&&hs<100000?hs:1000+Math.floor(Math.random()*9000));
+setStufe(hs>0&&hs<100000?2:1);
+</script>
+</body>
+</html>
