@@ -2343,6 +2343,7 @@ function bkBlock(cases, prefix) {
 function renderModule3(sc) {
   const cases = sc.casesMod3;
   const bkHtml = bkBlock(cases, "m3_tk");
+  BK.cases = cases.map((c, i) => ({ ...c, kind: "gf", belegId: `m3_b_${i}` })); // v5.2: Tutor
   return `
     <div class="card">
       <h2 class="section-title">Modul 3: Laufende Geschäftsfälle verbuchen – ${sc.betrieb}</h2>
@@ -2540,6 +2541,11 @@ function renderModule4(sc) {
   const nA = afaList.length;
   const bkHtml4 = bkBlock(cases4, "m4_tk");
   BK.mm = mmList.map((_, i) => nA + i + 1); // Fallnummern der Mehr-/Minderwerte
+  // v5.2: Fälle für den Tutor (Rechnung + Buchung)
+  BK.cases = [
+    ...afaList.map((x, i) => ({ kind: "afa", text: `AfA ${x.gegenstand}`, soll: "5-7 Betriebsaufwand", haben: x.konto, betrag: x.afa, calcId: `m4_afa_calc_${i}`, afa: { aw: x.aw, nd: x.nd, datum: x.datum, halbjahr: x.halbjahr } })),
+    ...mmList.map((x, i) => ({ kind: "mm", text: `Mehr- oder Minderwert – ${x.name}`, soll: x.sollKonto, haben: x.habenKonto, betrag: x.betrag, calcId: `m4_mm_calc_${i}`, mm: { art: x.art, buch: x.sollStand, inv: x.istStand, konto: x.konto } }))
+  ];
   const tkontenSection = `
       <h3 style="margin:18px 0 6px; color:var(--primary);">3. Alle ${cases4.length} Fälle in den T-Konten verbuchen</h3>
       <div class="info-box">
@@ -2577,7 +2583,7 @@ function renderModule4(sc) {
           ${afaList.map((item, i) => `
             <tr>
               <td><strong>(${i + 1})</strong></td>
-              <td><strong>${item.gegenstand}</strong><br><span style="font-size:0.84rem; color:var(--muted);">Anschaffung: <strong>${state.level === 1 ? (item.halbjahr ? "2. Halbjahr" : "1. Halbjahr") : item.datum}</strong> | AW: <strong>${fmt(item.aw)} €</strong> | ND: <strong>${item.nd} Jahre</strong></span></td>
+              <td><strong>${item.gegenstand}</strong><br><span style="font-size:0.84rem; color:var(--muted);">Anschaffung: <strong>${state.level === 1 ? (item.halbjahr ? "2. Halbjahr" : "1. Halbjahr") : item.datum}</strong> | AW: <strong>${fmt(item.aw)} €</strong> | ND: <strong>${item.nd} Jahre</strong></span>${tutorTipBtn(i)}</td>
               <td>${moneyInput(`m4_afa_calc_${i}`, item.afa)}</td>
             </tr>
           `).join("")}
@@ -2597,7 +2603,7 @@ function renderModule4(sc) {
           ${mmList.map((item, i) => `
             <tr>
               <td><strong>(${nA + i + 1})</strong></td>
-              <td><strong>${item.name}</strong><br><span style="font-size:0.84rem; color:var(--muted);">Buchbestand: <strong>${fmt(item.sollStand)} €</strong> → Inventur 31.12.: <strong>${fmt(item.istStand)} €</strong></span></td>
+              <td><strong>${item.name}</strong><br><span style="font-size:0.84rem; color:var(--muted);">Buchbestand: <strong>${fmt(item.sollStand)} €</strong> → Inventur 31.12.: <strong>${fmt(item.istStand)} €</strong></span>${tutorTipBtn(nA + i)}</td>
               <td>${moneyInput(`m4_mm_calc_${i}`, item.betrag)}</td>
             </tr>
           `).join("")}
@@ -3640,6 +3646,12 @@ function renderModule7(sc) {
   ];
   const exp7 = bkBuildExpected(cases7);
   BK = { module: 7, exp: exp7, konten: Object.keys(exp7), mm: [12] };
+  BK.cases = [ // v5.2: Tutor
+    ...gfsM7.map((g, i) => ({ ...g, kind: "gf", belegId: `m7_gf_b_${i}` })),
+    { kind: "afa", text: "Lineare AfA der Wirtschaftsgebäude", soll: "5-7 Betriebsaufwand", haben: "0 Gebäude", betrag: afaGebBetrag },
+    { kind: "afa", text: "Lineare AfA der Maschinen und Geräte", soll: "5-7 Betriebsaufwand", haben: "0 Maschinen", betrag: afaMaschBetrag },
+    { kind: "mm", text: "Bestandsveränderung selbsterzeugter Vorräte", soll: mmSoll, haben: mmHaben, betrag: mmBetrag, calcId: "m7_ja_mm_calc", mm: { art: "selbsterzeugt", buch: vorStart, inv: vorEnd, konto: "1 Vorräte" } }
+  ];
   const m7bk = (acc, side) => {
     const n = (exp7[acc] || []).length;
     const slug = "m7_bk_" + acc.replace(/[^a-z0-9]/gi, "");
@@ -3862,7 +3874,7 @@ function renderModule7(sc) {
           ${gfsM7.map((g, i) => `
             <tr>
               <td><strong>(${g.nr})</strong></td>
-              <td>${g.text} <strong>(${fmt(g.betrag)} €)</strong></td>
+              <td>${g.text} <strong>(${fmt(g.betrag)} €)</strong>${tutorTipBtn(i)}</td>
               <td>${belegSelect(`m7_gf_b_${i}`, g.beleg)}</td>
             </tr>`).join("")}
         </tbody>
@@ -3872,9 +3884,9 @@ function renderModule7(sc) {
       <table>
         <thead><tr><th style="width:6%;">Nr.</th><th>Abschlussfall zum 31.12.</th><th style="width:22%;">Mehr-/<wbr>Minder&shy;wert (€)</th></tr></thead>
         <tbody>
-          <tr><td><strong>(10)</strong></td><td>Lineare AfA der Wirtschaftsgebäude (<strong>${fmt(afaGebBetrag)} €</strong>)</td><td>&nbsp;</td></tr>
-          <tr><td><strong>(11)</strong></td><td>Lineare AfA der Maschinen und Geräte (<strong>${fmt(afaMaschBetrag)} €</strong>)</td><td>&nbsp;</td></tr>
-          <tr><td><strong>(12)</strong></td><td>Bestandsveränderung selbsterzeugter Vorräte: Buchbestand <strong>${fmt(vorStart)} €</strong> → Inventur 31.12.: <strong>${fmt(vorEnd)} €</strong></td><td>${moneyInput("m7_ja_mm_calc", mmBetrag)}</td></tr>
+          <tr><td><strong>(10)</strong></td><td>Lineare AfA der Wirtschaftsgebäude (<strong>${fmt(afaGebBetrag)} €</strong>)${tutorTipBtn(9)}</td><td>&nbsp;</td></tr>
+          <tr><td><strong>(11)</strong></td><td>Lineare AfA der Maschinen und Geräte (<strong>${fmt(afaMaschBetrag)} €</strong>)${tutorTipBtn(10)}</td><td>&nbsp;</td></tr>
+          <tr><td><strong>(12)</strong></td><td>Bestandsveränderung selbsterzeugter Vorräte: Buchbestand <strong>${fmt(vorStart)} €</strong> → Inventur 31.12.: <strong>${fmt(vorEnd)} €</strong>${tutorTipBtn(11)}</td><td>${moneyInput("m7_ja_mm_calc", mmBetrag)}</td></tr>
         </tbody>
       </table>
     </div>
@@ -4404,6 +4416,10 @@ function renderModule7V(sc) {
   const nGF = gfs.length, nAll = cases7.length;
   const exp7 = bkBuildExpected(cases7);
   BK = { module: 7, exp: exp7, konten: Object.keys(exp7), mm: abs.map((c, i) => c.mm ? nGF + i + 1 : 0).filter(Boolean) };
+  { const mmc = abs.filter(c => c.mm); // v5.2: Tutor
+    BK.cases = [...gfs.map((g, i) => ({ ...g, kind: "gf", belegId: `m7_gf_b_${i}` })),
+      ...abs.map(c => c.mm ? { kind: "mm", text: `Mehr- oder Minderwert – ${c.name}`, soll: c.soll, haben: c.haben, betrag: c.betrag, calcId: "m7_ja_mm_calc_" + mmc.indexOf(c), mm: { art: c.art, buch: c.buch, inv: c.inv } }
+        : { kind: "afa", text: c.text, soll: c.soll, haben: c.haben, betrag: c.betrag })]; }
 
   // === BILANZ / KONTEN ===
   const grundStart = grund1 + grund2, gebStart = geb1 + geb2, maschStart = masch1 + masch2, viehStart = vieh1 + vieh2, vorStart = vor1 + vor2, verbStart = verb1 + verb2;
@@ -4597,7 +4613,7 @@ function renderModule7V(sc) {
       <table>
         <thead><tr><th style="width:6%;">Nr.</th><th>Geschäftsfall</th><th style="width:14%;">Beleg</th></tr></thead>
         <tbody>
-          ${gfs.map((g, i) => `<tr><td><strong>(${i + 1})</strong></td><td>${g.text} <strong>(${fmt(g.betrag)} €)</strong></td><td>${belegSelect(`m7_gf_b_${i}`, g.beleg)}</td></tr>`).join("")}
+          ${gfs.map((g, i) => `<tr><td><strong>(${i + 1})</strong></td><td>${g.text} <strong>(${fmt(g.betrag)} €)</strong>${tutorTipBtn(i)}</td><td>${belegSelect(`m7_gf_b_${i}`, g.beleg)}</td></tr>`).join("")}
         </tbody>
       </table>
       <h3 style="margin:14px 0 6px; color:var(--primary);">Abschlussbuchungen zum 31.12. (${nGF + 1})–(${nAll})</h3>
@@ -4606,8 +4622,8 @@ function renderModule7V(sc) {
         <thead><tr><th style="width:6%;">Nr.</th><th>Abschlussfall zum 31.12.</th><th style="width:22%;">Mehr-/<wbr>Minder&shy;wert (€)</th></tr></thead>
         <tbody>
           ${abs.map((c, i) => c.mm
-            ? `<tr><td><strong>(${nGF + i + 1})</strong></td><td>Mehr- oder Minderwert – ${c.name}: Buchbestand <strong>${fmt(c.buch)} €</strong> → Inventur 31.12.: <strong>${fmt(c.inv)} €</strong></td><td>${moneyInput("m7_ja_mm_calc_" + mmCases.indexOf(c), c.betrag)}</td></tr>`
-            : `<tr><td><strong>(${nGF + i + 1})</strong></td><td>${c.text} (<strong>${fmt(c.betrag)} €</strong>)</td><td>&nbsp;</td></tr>`).join("")}
+            ? `<tr><td><strong>(${nGF + i + 1})</strong></td><td>Mehr- oder Minderwert – ${c.name}: Buchbestand <strong>${fmt(c.buch)} €</strong> → Inventur 31.12.: <strong>${fmt(c.inv)} €</strong>${tutorTipBtn(nGF + i)}</td><td>${moneyInput("m7_ja_mm_calc_" + mmCases.indexOf(c), c.betrag)}</td></tr>`
+            : `<tr><td><strong>(${nGF + i + 1})</strong></td><td>${c.text} (<strong>${fmt(c.betrag)} €</strong>)${tutorTipBtn(nGF + i)}</td><td>&nbsp;</td></tr>`).join("")}
         </tbody>
       </table>
     </div>
@@ -4966,9 +4982,9 @@ function showFbHint(el, txt) {
 }
 
 
-// === v5.0 (Test): TUTOR – erklärt WARUM etwas falsch ist, gestufte Tipps, erkennt Fehlermuster ===
+// === v5.0: TUTOR – erklärt WARUM etwas falsch ist, gestufte Tipps, erkennt Fehlermuster ===
 // Regelbasiert, ohne KI und ohne Internet: alle Texte stehen hier fest im Code. Nichts verlässt das Gerät.
-// Ausführlich in Modul 3 (Geschäftsfälle im T-Konto), in allen anderen Modulen: Fehlermuster + Merkregel + Kurz-Check.
+// v5.2: Fall für Fall in Modul 3, 4 und 7 (BK.cases: Geschäftsfälle, AfA, Mehr-/Minderwerte), sonst Fehlermuster + Merkregel + Kurz-Check.
 const TUTOR_KEY = "ufrw_tutor";
 const tSame = (a, b) => !!a && !!b && normAccount(a) === normAccount(b);
 const tSide = s => s === "s" ? "Soll" : "Haben";
@@ -4997,32 +5013,76 @@ function tArt(k) {
     ford: ["ein Aktivkonto (andere schulden uns Geld)", "Aktivkonto: mehr → Soll, weniger → Haben."],
     verb: ["ein Passivkonto (wir schulden Geld)", "Passivkonto: mehr → Haben, weniger → Soll."],
     ek: ["ein Passivkonto", "Passivkonto: mehr → Haben, weniger → Soll."],
-    ertrag: ["ein Ertragskonto", "Ertrag steht immer im Haben."],
-    aufwand: ["ein Aufwandskonto", "Aufwand steht immer im Soll."],
+    ertrag: ["ein Ertragskonto", "Ertrag → Haben, weniger Ertrag → Soll."],
+    aufwand: ["ein Aufwandskonto", "Aufwand → Soll, weniger Aufwand → Haben."],
     finanz: ["ein Erfolgskonto für Zinsen", "Zinsaufwand → Soll, Zinsertrag → Haben."],
     privat: ["das Privatkonto", "Entnahme → Soll, Einlage → Haben."],
     abschluss: ["ein Abschlusskonto", "Nur für Eröffnung und Abschluss."]
   })[tKl(k)] || ["ein Konto", ""];
 }
 // Was passiert mit dem Konto bei diesem Fall? (Seite s/h ist die richtige Seite)
-function tWas(k, side) {
-  const n = normAccount(k), s = side === "s";
+function tWas(k, side, c) {
+  const n = normAccount(k), s = side === "s", kind = c && c.kind;
+  if (kind === "mm" && tKl(k) === "ertrag") return s ? "selbsterzeugte Vorräte sind weniger geworden → der Ertrag wird kleiner" : "selbsterzeugte Vorräte sind mehr geworden → zusätzlicher Ertrag";
+  if (kind === "mm" && tKl(k) === "aufwand") return s ? "zugekaufte Vorräte sind weniger geworden → mehr verbraucht → Aufwand" : "zugekaufte Vorräte sind noch da, nicht verbraucht → der Aufwand wird kleiner";
+  if (kind === "afa" && tKl(k) === "aufwand") return "der Wertverlust der Anlage ist ein Aufwand";
   if (n === normAccount("2 Bank")) return s ? "Geld kommt aufs Bankkonto → mehr" : "Geld geht vom Bankkonto weg → weniger";
   if (n === normAccount("2 Kassa")) return s ? "Bargeld kommt in die Kassa → mehr" : "Bargeld geht aus der Kassa → weniger";
   switch (tKl(k)) {
-    case "anlage": return s ? "eine neue Anlage kommt dazu (hält viele Jahre, über 1.000 €) → mehr" : "die Anlage wird weniger wert → weniger";
+    case "anlage": return s ? "eine neue Anlage kommt dazu (hält viele Jahre, über 1.000 €) → mehr" : "die Anlage nutzt sich ab und verliert an Wert (AfA) → weniger";
     case "ford": return s ? "ein Kunde schuldet uns jetzt Geld → mehr" : "der Kunde zahlt, er schuldet uns weniger → weniger";
     case "verb": return s ? "wir zahlen Schulden zurück → weniger Schulden" : "wir schulden jetzt Geld, die Rechnung ist noch offen → mehr Schulden";
     case "ertrag": return "der Betrieb verkauft etwas oder bekommt Geld für seine Leistung → Ertrag";
     case "aufwand": return "der Betrieb kauft etwas zum Verbrauchen oder bezahlt eine Leistung → Aufwand";
     case "finanz": return s ? "wir zahlen Zinsen → Zinsaufwand" : "wir bekommen Zinsen → Zinsertrag";
     case "privat": return s ? "Geld geht in den privaten Haushalt → Privatentnahme" : "privates Geld kommt in den Betrieb → Privateinlage";
-    case "kl1": return "Vieh oder Vorräte";
+    case "kl1": return s ? "bei der Inventur ist mehr da als im Buch → Mehrwert → mehr" : "bei der Inventur ist weniger da als im Buch → Minderwert → weniger";
     default: return "";
   }
 }
+// Fälle des aktuellen Moduls (gesetzt beim Aufbau von Modul 3, 4 und 7)
+function tCasesNow() { return BK && BK.module === state.module && BK.cases ? BK.cases : null; }
+const tMmDiff = m => m.inv - m.buch;
+// Rechenweg AfA / Mehr-Minderwert in Worten
+function tRechnung(c) {
+  if (c.kind === "afa" && c.afa) {
+    const a = c.afa, j = a.aw / a.nd;
+    return `Jahres-AfA = ${fmt(a.aw)} € ÷ ${a.nd} Jahre = <b>${fmt(j)} €</b>. Angeschafft ${a.datum || (a.halbjahr ? "im 2. Halbjahr" : "im 1. Halbjahr")}: ${a.halbjahr ? "ab 01.07. → nur die Hälfte = <b>" + fmt(j / 2) + " €</b>" : "bis 30.06. → volle AfA = <b>" + fmt(j) + " €</b>"}.`;
+  }
+  if (c.kind === "afa") return `Die AfA ist schon ausgerechnet: <b>${fmt(c.betrag)} €</b>. Du musst sie nur buchen.`;
+  if (c.kind === "mm" && c.mm) {
+    const d = tMmDiff(c.mm);
+    return `Inventur ${fmt(c.mm.inv)} € − Buchbestand ${fmt(c.mm.buch)} € = ${d > 0 ? "+" : "−"}${fmt(Math.abs(d))} € → <b>${d > 0 ? "Mehrwert" : "Minderwert"} ${fmt(Math.abs(d))} €</b>. ${c.mm.art === "selbsterzeugt" ? "Selbsterzeugt → Gegenkonto 4 Betriebserträge." : "Zugekauft → Gegenkonto 5-7 Betriebsaufwand."}`;
+  }
+  return "";
+}
+// Rechenfeld (AfA / Mehr-Minderwert) prüfen: was ist schiefgegangen?
+function tCalcDiag(c) {
+  const el = c.calcId && document.getElementById(c.calcId);
+  if (!el || el.value.trim() === "") return null;
+  const v = parseNum(el.value);
+  if (!isNaN(v) && tNear(v, c.betrag)) return null;
+  if (c.kind === "afa" && c.afa) {
+    const a = c.afa, j = a.aw / a.nd;
+    if (tNear(v, j) && a.halbjahr) return { cat: "afa", was: `Du hast die volle Jahres-AfA (${fmt(v)} €) gerechnet.`, warum: `Angeschafft am ${a.datum || "im 2. Halbjahr"}, also ab 01.07. → nur die halbe Jahres-AfA.` };
+    if (tNear(v, j / 2) && !a.halbjahr) return { cat: "afa", was: `Du hast die AfA halbiert (${fmt(v)} €).`, warum: `Angeschafft am ${a.datum || "im 1. Halbjahr"}, also bis 30.06. → die volle Jahres-AfA.` };
+    if (tNear(v, a.aw) || tNear(v, a.aw / 2)) return { cat: "afa", was: `Du hast den Anschaffungswert nicht durch die Nutzungsdauer geteilt.`, warum: T_CAT.afa.regel };
+    return { cat: "afa", was: `Bei der AfA-Rechnung steht ${isNaN(v) ? "keine gültige Zahl" : fmt(v) + " €"}.`, warum: T_CAT.afa.regel };
+  }
+  if (c.kind === "mm" && c.mm) {
+    const m = c.mm;
+    if (tNear(v, m.inv) || tNear(v, m.buch)) return { cat: "mm", was: `Du hast einen Bestand (${fmt(v)} €) eingetragen, nicht die Differenz.`, warum: T_CAT.mm.regel };
+    if (tNear(v, m.inv + m.buch)) return { cat: "mm", was: `Du hast die beiden Bestände addiert.`, warum: "Gesucht ist der Unterschied: Inventur minus Buchbestand." };
+    return { cat: "mm", was: `Beim Mehr-/Minderwert steht ${isNaN(v) ? "keine gültige Zahl" : fmt(v) + " €"}.`, warum: T_CAT.mm.regel };
+  }
+  return null;
+}
 // Stufe 1: Denkanstoß – eine Frage, keine Antwort
 function tFrage(c) {
+  if (c.kind === "afa") return [c.afa ? "Wie viel Wert verliert die Anlage pro Jahr? Und wann wurde sie angeschafft: vor oder nach dem 01.07.?" : "AfA ist der Wertverlust einer Anlage im Jahr.",
+    `Wird <b>${c.haben}</b> durch die Abnutzung mehr oder weniger wert? Und ist der Wertverlust für den Betrieb ein Ertrag oder ein Aufwand?`];
+  if (c.kind === "mm" && c.mm) return ["Vergleiche Buchbestand und Inventur: Ist am 31.12. mehr oder weniger da, als im Buch steht?",
+    "Hat der Betrieb das selbst erzeugt oder zugekauft? Davon hängt das Gegenkonto ab (4 oder 5-7)."];
   const q = [], ks = [c.soll, c.haben].map(tKl), t = (c.text || "").toLowerCase();
   if (/mast/.test(t) && ks.includes("aufwand")) q.push("Mastvieh wird zugekauft. Darf das unterjährig auf Klasse 1? Wenn nicht: Ist der Zukauf ein Ertrag oder ein Aufwand?");
   else if (/mast/.test(t) && ks.includes("ertrag")) q.push("Mastvieh wird verkauft. Darf das unterjährig auf Klasse 1? Wenn nicht: Bringt der Verkauf einen Ertrag oder einen Aufwand?");
@@ -5040,17 +5100,19 @@ function tFrage(c) {
 }
 // Stufe 2 (vor dem Prüfen): welche Konten – aber nicht, auf welcher Seite
 function tKontenTipp(c) {
-  return `Betroffen sind <b>${c.soll}</b> und <b>${c.haben}</b>.<br>` + [c.soll, c.haben].map(k => {
+  const r = c.kind === "afa" && c.afa || c.kind === "mm" ? `${c.kind === "afa" ? "Rechnung: Anschaffungswert ÷ Nutzungsdauer, ab 01.07. nur die Hälfte." : "Rechnung: Inventur minus Buchbestand."}<br>` : "";
+  return r + `Betroffen sind <b>${c.soll}</b> und <b>${c.haben}</b>.<br>` + [c.soll, c.haben].map(k => {
     const a = tArt(k), kl = tKl(k);
-    const frage = kl === "aufwand" || kl === "ertrag" ? "Auf welcher Seite steht das immer?" : "Wird es bei diesem Fall mehr oder weniger?";
+    const frage = kl === "aufwand" || kl === "ertrag" ? (c.kind === "mm" ? `Wird der ${kl === "ertrag" ? "Ertrag" : "Aufwand"} dadurch größer oder kleiner?` : "Auf welcher Seite steht das normalerweise?") : "Wird es bei diesem Fall mehr oder weniger?";
     return `• ${k} ist ${a[0]}. ${frage}`;
   }).join("<br>");
 }
 // Stufe 3: Lösungsweg mit Begründung
 function tLoesung(c) {
-  const zeile = (k, side) => `• <b>${k}</b> – ${tArt(k)[0].replace(/^ein(e|en)? |^das /, "")}: ${tWas(k, side)} → <b>${tSide(side)}</b>`;
+  const zeile = (k, side) => `• <b>${k}</b> – ${tArt(k)[0].replace(/^ein(e|en)? |^das /, "")}: ${tWas(k, side, c)} → <b>${tSide(side)}</b>`;
   const beleg = { K: "K, weil bar bezahlt wird", B: "B, weil das Geld über die Bank geht", ER: "ER, weil wir eine Rechnung bekommen (Kauf auf Ziel)", AR: "AR, weil wir eine Rechnung schreiben (Verkauf auf Ziel)" }[c.beleg];
-  return `${zeile(c.soll, "s")}<br>${zeile(c.haben, "h")}<br>Buchungssatz: <b>${c.soll} an ${c.haben} ${fmt(c.betrag)} €</b>` + (beleg ? `<br>Beleg: ${beleg}.` : "");
+  const r = tRechnung(c);
+  return (r ? r + "<br>" : "") + `${zeile(c.soll, "s")}<br>${zeile(c.haben, "h")}<br>Buchungssatz: <b>${c.soll} an ${c.haben} ${fmt(c.betrag)} €</b>` + (beleg ? `<br>Beleg: ${beleg}.` : "");
 }
 // Erklärt den Unterschied zwischen dem gebuchten Konto x und dem richtigen Konto y
 function tKontrast(x, y, side) {
@@ -5072,7 +5134,7 @@ function tKontrast(x, y, side) {
 }
 // Fehlerarten: Name, Merkregel, Kurz-Check (Denkanstoß-Frage mit sofortiger Rückmeldung)
 const T_CAT = {
-  seite: { name: "Soll und Haben verwechselt", regel: "Erst fragen: Wird das Konto <b>mehr oder weniger</b>? Aktivkonten (0, 1, 2): mehr → Soll. Passivkonten (3, 9 EK): mehr → Haben. Aufwand immer Soll, Ertrag immer Haben.",
+  seite: { name: "Soll und Haben verwechselt", regel: "Erst fragen: Wird das Konto <b>mehr oder weniger</b>? Aktivkonten (0, 1, 2): mehr → Soll. Passivkonten (3, 9 EK): mehr → Haben. Aufwand → Soll, Ertrag → Haben.",
     quiz: [{ q: "Die Molkerei überweist Milchgeld. Auf welcher Seite steht das bei <b>2 Bank</b>?", o: ["Soll", "Haben"], a: 0, w: "Bank ist ein Aktivkonto und wird mehr → Soll." },
       { q: "Wir bekommen eine Rechnung, zahlen aber erst später. Auf welcher Seite steht das bei <b>3 Verbindlichkeiten</b>?", o: ["Soll", "Haben"], a: 1, w: "Verbindlichkeiten sind ein Passivkonto und werden mehr → Haben." }] },
   klasse1: { name: "Klasse 1 unterjährig bebucht", regel: "Klasse 1 (Vieh &amp; Vorräte) ruht während des Jahres. Zukauf → 5-7, Verkauf → 4. Erst zum Jahresende kommt der Mehr- oder Minderwert.",
@@ -5149,16 +5211,19 @@ function tDiag(c, nr, E) {
   }
   if (E.some(e => !e.konto)) return { cat: "konto", was: `Fall (${nr}) steht in einem Konto ohne Namen.`, warum: "Benenne zuerst das Konto, dann buchst du hinein." };
   const sH = E.find(e => tSame(e.konto, S) && e.side === "h"), hS = E.find(e => tSame(e.konto, H) && e.side === "s");
+  if (sH && hS && c.kind === "mm") return { cat: "mm", frage: ["Ist bei der Inventur mehr oder weniger da als im Buch?"], was: `Du hast <b>${S}</b> und <b>${H}</b> genau verkehrt gebucht – Mehrwert und Minderwert verwechselt?`, warum: `Inventur ${fmt(c.mm.inv)} € ${tMmDiff(c.mm) > 0 ? "&gt;" : "&lt;"} Buchbestand ${fmt(c.mm.buch)} € → ${tMmDiff(c.mm) > 0 ? "Mehrwert: das Klasse-1-Konto wird mehr → Soll." : "Minderwert: das Klasse-1-Konto wird weniger → Haben."}` };
   if (sH && hS) return { cat: "seite", frage: [`Frag dich bei beiden Konten: Wird <b>${S}</b> bei diesem Fall mehr oder weniger? Und <b>${H}</b>?`], was: `Du hast <b>${S}</b> im Haben und <b>${H}</b> im Soll gebucht – genau verkehrt.`, warum: `${S} ist ${tArt(S)[0]}. ${tArt(S)[1]}<br>${H} ist ${tArt(H)[0]}. ${tArt(H)[1]}` };
   if (sH || hS) {
     const k = sH ? S : H, e = sH || hS, richtig = sH ? "s" : "h";
-    return { cat: "seite", frage: [`Wird <b>${k}</b> bei diesem Fall mehr oder weniger? Und was für ein Konto ist es: Aktiv, Passiv, Aufwand oder Ertrag?`], was: `<b>${k}</b> steht bei dir im ${tSide(e.side)}.`, warum: `${k} ist ${tArt(k)[0]}. Hier gilt: ${tWas(k, richtig)}. ${tArt(k)[1]}` };
+    return { cat: "seite", frage: [`Wird <b>${k}</b> bei diesem Fall mehr oder weniger? Und was für ein Konto ist es: Aktiv, Passiv, Aufwand oder Ertrag?`], was: `<b>${k}</b> steht bei dir im ${tSide(e.side)}.`, warum: `${k} ist ${tArt(k)[0]}. Hier gilt: ${tWas(k, richtig, c)}. ${tArt(k)[1]}` };
   }
   const fehlt = [!sOk && { k: S, side: "s" }, !hOk && { k: H, side: "h" }].filter(Boolean);
   const falsch = E.filter(e => !tSame(e.konto, S) && !tSame(e.konto, H));
   if (falsch.length && fehlt.length) {
     const f = falsch[0], soll = fehlt.find(x => x.side === f.side) || fehlt[0];
-    const k = tKontrast(f.konto, soll.k, soll.side);
+    let k = tKontrast(f.konto, soll.k, soll.side);
+    if (c.kind === "mm" && k.cat === "erfolg") k = { cat: "mm", warum: `${c.mm ? (c.mm.art === "selbsterzeugt" ? "Selbsterzeugt" : "Zugekauft") : "Hier"} → Gegenkonto <b>${soll.k}</b>. Merke: selbsterzeugt über 4 Betriebserträge, zugekauft über 5-7 Betriebsaufwand.` };
+    if (c.kind === "afa" && k.cat === "konto" && tKl(f.konto) !== "anlage") k = { cat: "afa", warum: `AfA: Die Anlage verliert Wert → <b>5-7 Betriebsaufwand</b> an <b>${c.haben}</b>.` };
     return { cat: k.cat, was: `Du hast <b>${f.konto}</b> gebucht. Gesucht ist ein anderes Konto.`, warum: k.warum };
   }
   return { cat: "einmal", was: `Fall (${nr}) steht nur in einem Konto${E.length > 1 ? " bzw. zweimal auf derselben Seite" : ""}.`, warum: T_CAT.einmal.regel };
@@ -5171,7 +5236,8 @@ function tutorTipBtn(idx) {
   return `<button type="button" class="tutor-tip-btn no-print" onclick="tutorTip(${idx})" title="Tipp vom Tutor">🤔 Tipp</button><div class="tutor-tip no-print" id="tt_${idx}" hidden></div>`;
 }
 function tutorTip(idx) {
-  const sc = generateScenario(state.seed), c = sc.casesMod3[idx], key = `${state.seed}-${state.level}-${idx}`;
+  const cs = tCasesNow(), c = cs && cs[idx], key = `${state.module}-${state.seed}-${state.level}-${idx}`;
+  if (!c) return;
   const max = state.checked ? 3 : 2;
   const st = Math.min((tTipStage[key] || 0) + 1, max);
   if (st > (tTipStage[key] || 0)) { tTipStage[key] = st; state.tutorTips = (state.tutorTips || 0) + 1; }
@@ -5199,17 +5265,22 @@ function tutorAfterCheck(silent) {
   const cats = {}, add = c => { if (c) cats[c] = (cats[c] || 0) + 1; };
   let faelle = "";
   let nFalsch = 0, nFaelle = 0;
-  if (state.module === 3) {
-    const cases = generateScenario(state.seed).casesMod3, E = tStudentEntries();
+  const cases = tCasesNow();
+  if (cases) {
+    const E = tStudentEntries(), eigene = new Set();
     nFaelle = cases.length;
     cases.forEach((c, i) => {
-      const nr = i + 1, d = tDiag(c, nr, E[nr]);
-      const bel = document.getElementById(`m3_b_${i}`);
+      const nr = i + 1, cd = tCalcDiag(c);
+      const bd = tDiag(c, nr, E[nr]);
+      const d = cd ? (bd && bd.cat !== "fehlt" ? { ...bd, was: cd.was + " " + bd.was, warum: cd.warum + "<br>" + bd.warum } : cd) : bd;
+      if (cd) add(cd.cat);
+      if (bd && bd.cat !== "fehlt") add(bd.cat); // vergessen = unvollständig, kein Denkfehler-Muster
+      [c.calcId, c.belegId].forEach(x => x && eigene.add(x));
+      const bel = c.belegId && document.getElementById(c.belegId);
       const belFalsch = bel && bel.value && bel.value !== c.beleg;
       if (belFalsch) add("beleg");
       if (!d && !belFalsch) return;
       nFalsch++;
-      if (d && d.cat !== "fehlt") add(d.cat); // vergessen = unvollständig, kein Denkfehler-Muster
       const was = [d && d.was, belFalsch && `Beleg: Du hast <b>${bel.value}</b> gewählt.`].filter(Boolean).join(" ");
       const warum = [d && d.warum, belFalsch && T_CAT.beleg.regel].filter(Boolean).join("<br>");
       faelle += `<div class="tutor-fall" data-stufe="0">
@@ -5221,6 +5292,8 @@ function tutorAfterCheck(silent) {
         <button type="button" class="tt-more" onclick="tutorStep(this)">💭 Denkanstoß</button>
       </div>`;
     });
+    // übrige Felder (z. B. Bilanz, AB, Salden in Modul 7) zählen für das Fehlermuster mit
+    document.querySelectorAll("#workspace .fb-hint:not(.fb-ok)").forEach(h => { if (!h.closest(".bk-msg") && !eigene.has(h.dataset.for)) add(tCatFromHint(h.textContent)); });
   } else {
     document.querySelectorAll("#workspace .fb-hint:not(.fb-ok)").forEach(h => add(tCatFromHint(h.textContent)));
   }
@@ -5233,14 +5306,14 @@ function tutorAfterCheck(silent) {
   }
   let h = `<div class="tutor-head">🧑‍🏫 <b>Dein Tutor</b><span class="tutor-sub">erklärt, warum – nach festen Regeln, ohne KI</span></div>`;
   if (!top.length && nFalsch) {
-    h += `<p>Bei <b>${nFalsch} von ${nFaelle}</b> Geschäftsfällen fehlt noch etwas. Unten hilft dir der Tutor Fall für Fall.</p><div class="tutor-faelle-kopf">Fall für Fall – tippe dich Schritt für Schritt zur Lösung:</div>${faelle}`;
+    h += `<p>Bei <b>${nFalsch} von ${nFaelle}</b> Fällen fehlt noch etwas. Unten hilft dir der Tutor Fall für Fall.</p><div class="tutor-faelle-kopf">Fall für Fall – tippe dich Schritt für Schritt zur Lösung:</div>${faelle}`;
   } else if (!top.length) {
     const last = prev[prev.length - 1], lastTop = last && Object.entries(last.c || {}).sort((a, b) => b[1] - a[1])[0];
     h += `<p>💪 Kein Fehlermuster in diesem Versuch.${lastTop && T_CAT[lastTop[0]] ? ` Letztes Mal war es noch „${T_CAT[lastTop[0]].name}“ – diesmal nicht mehr!` : ""}</p>`;
   } else {
     const [cat, n] = top[0], info = T_CAT[cat] || T_CAT.konto;
     const haupt = n > 1 || top.length === 1 ? `Am häufigsten: <b>${info.name}</b>${n > 1 ? ` (${n}×)` : ""}.` : `Verschiedene Fehler. Fang hier an: <b>${info.name}</b>.`;
-    if (state.module === 3) h += `<p>Bei <b>${nFalsch} von ${nFaelle}</b> Geschäftsfällen ist etwas schiefgegangen. ${haupt}</p>`;
+    if (cases && nFalsch) h += `<p>Bei <b>${nFalsch} von ${nFaelle}</b> Fällen ist etwas schiefgegangen. ${haupt}</p>`;
     else h += `<p>${haupt}</p>`;
     const wieder = prev.filter(x => x.c && x.c[cat]).length;
     if (wieder) h += `<div class="tutor-muster">🔁 <b>Muster erkannt:</b> „${info.name}“ ist dir ${wieder === prev.length && wieder === 1 ? "auch in deiner letzten Übung" : `auch in ${wieder} von deinen letzten ${prev.length} Übungen`} passiert.</div>`;
@@ -5248,7 +5321,7 @@ function tutorAfterCheck(silent) {
     const qz = info.quiz && info.quiz[(hist.length) % info.quiz.length];
     if (qz) h += `<div class="tutor-quiz" data-a="${qz.a}" data-w="${qz.w.replace(/"/g, "&quot;")}"><span class="tt-lbl">🎯 Kurz-Check</span>${qz.q}<div class="tq-opts">${qz.o.map((o, i) => `<button type="button" onclick="tutorQuiz(this, ${i})">${o}</button>`).join("")}</div><div class="tq-fb"></div></div>`;
     if (faelle) h += `<div class="tutor-faelle-kopf">Fall für Fall – tippe dich Schritt für Schritt zur Lösung:</div>${faelle}`;
-    if (state.module !== 3) h += `<div class="tt-note">In dieser Testversion erklärt der Tutor in Modul 3 jeden Geschäftsfall einzeln.</div>`;
+    if (!cases) h += `<div class="tt-note">Fall für Fall erklärt dir der Tutor in Modul 3, 4 und 7.</div>`;
   }
   h += `<div class="tutor-actions"><button type="button" class="btn-outline" onclick="restartAttempt(true)">↺ Gleiches Beispiel nochmal versuchen</button></div>`;
   box.innerHTML = h; box.hidden = false;
@@ -5417,7 +5490,7 @@ function checkAll(silent) {
   entry.musterloesung = state.solUsed ? "ja" : "nein";
   entry.mode = "Übung";
   entry.dauer_min = Math.max(0, Math.round((Date.now() - (state.renderedAt || Date.now())) / 60000));
-  entry.version = "v5.1";
+  entry.version = "v5.2";
   entry.tutor_tipps = state.tutorTips || 0;
   if (state.exam) {
     entry.mode = "Schularbeit";
@@ -6094,10 +6167,10 @@ function updateFillBar() {
     chk.innerHTML = done ? `📊<span class="fb-lbl"> Ergebnis</span>` : "✓ Prüfen";
     chk.title = done ? "Zum Ergebnis springen" : "Alles prüfen & Punkte senden";
     const tip = document.getElementById("fbTip");
-    const m3 = state.module === 3;
+    const m3 = !!(typeof tCasesNow === "function" && tCasesNow() && document.querySelector("#workspace .tutor-tip-btn")); // v5.2: Tutor-Tipp in Modul 3, 4, 7
     tip.hidden = done && !m3;
     tip.innerHTML = m3 ? `🤔<span class="fb-lbl"> Tipp</span>` : `🔎<span class="fb-lbl"> Leeres Feld</span>`;
-    tip.title = m3 ? "Tipp zum nächsten Geschäftsfall" : "Zum nächsten leeren Feld springen";
+    tip.title = m3 ? "Tipp zum nächsten Fall" : "Zum nächsten leeren Feld springen";
   });
 }
 function fbFlash(msg) {
@@ -6113,18 +6186,19 @@ function fbGoto(el, focus) {
 }
 // 🤔 Tipp: Modul 3 = Tutor-Tipp zum ersten Geschäftsfall, der noch nicht fertig gebucht ist; sonst zum nächsten leeren Feld
 function barTip() {
-  if (state.module === 3) {
+  const tcs = typeof tCasesNow === "function" && tCasesNow();
+  if (tcs && document.querySelector("#workspace .tutor-tip-btn")) {
     if (state.checked) { fbGoto(document.getElementById("tutorBox") || document.getElementById("resultBanner")); return; }
-    const sc = generateScenario(state.seed), n = sc.casesMod3.length;
+    const n = tcs.length;
     const soll = {}, ist = {};
-    if (BK && BK.module === 3) Object.values(BK.exp).forEach(a => a.forEach(e => { soll[e.nr] = (soll[e.nr] || 0) + 1; }));
+    if (BK && BK.module === state.module) Object.values(BK.exp).forEach(a => a.forEach(e => { soll[e.nr] = (soll[e.nr] || 0) + 1; }));
     document.querySelectorAll("#workspace .bk-row").forEach(r => {
       const nr = parseInt(r.querySelector(".bk-nr").value, 10), amt = r.querySelector(".bk-amt");
       if (nr && amt && amt.value.trim()) ist[nr] = (ist[nr] || 0) + 1;
     });
     let idx = -1;
     for (let i = 0; i < n; i++) if ((ist[i + 1] || 0) < (soll[i + 1] || 2)) { idx = i; break; }
-    if (idx < 0) { fbFlash("👍 Alle Fälle gebucht – jetzt prüfen!"); return; }
+    if (idx < 0) { const e = countEmptyFields(); if (e.first) { fbGoto(e.first, true); return; } fbFlash("👍 Alle Fälle gebucht – jetzt prüfen!"); return; }
     tutorTip(idx);
     fbGoto(document.getElementById("tt_" + idx));
     return;
