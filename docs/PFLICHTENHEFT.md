@@ -1,14 +1,14 @@
 ---
 title: "Pflichtenheft: Interaktive Lernplattform „Doppelte Buchführung (RAK-L)“"
-subtitle: "Spezifikation, Systemarchitektur & Wiederherstellungsplan · Version 5.0"
+subtitle: "Spezifikation, Systemarchitektur & Wiederherstellungsplan · Version 5.1"
 author: "DI (FH) Martin Steiner · LLA Weitau · UFRW 2. Klasse"
-date: "18.12.2026 · beschreibt den Live-Stand v4.5 (Commit fb1969e, inkl. M7-Fix)"
+date: "01.01.2027 · beschreibt den Live-Stand v5.1 (Commit 6569795)"
 lang: de-AT
 ---
 
 # 0. Zweck dieses Dokuments und Notfallplan
 
-Dieses Pflichtenheft beschreibt die Lernplattform so vollständig, dass sie bei einem technischen Problem **von Claude wiederhergestellt oder neu aufgebaut** werden kann. Es ersetzt die Version 4.0 (Stand 13.12.2026), die den heutigen Funktionsumfang nicht mehr abbildet.
+Dieses Pflichtenheft beschreibt die Lernplattform so vollständig, dass sie bei einem technischen Problem **von Claude wiederhergestellt oder neu aufgebaut** werden kann. Es ersetzt die Version 4.0 (Stand 13.12.2026). Fassung 5.1 (01.01.2027) ergänzt alles, was seit v4.5 live gegangen ist: Bedienung (v4.6), Fortschritt je Stufe und Ausfüll-Leiste (v4.7), wechselnde Geschäftsfälle in Modul 7 (v4.8), Zufallsstart (v4.9), Tutor (v5.0) und Bedienbalken (v5.1).
 
 **Wichtigste Regel für jeden Neuaufbau:** Die **Beispiel-Nummern** (z. B. `M7-S3-2484`) sind im Unterricht auf Ausdrucken, in QR-Codes und in Schularbeiten in Verwendung. Ein Neuaufbau ist erst dann fertig, wenn **jede Nummer wieder genau dieselben Zahlen** liefert. Das wird mit den Fingerabdrücken in Anhang A geprüft.
 
@@ -17,7 +17,7 @@ Dieses Pflichtenheft beschreibt die Lernplattform so vollständig, dass sie bei 
 | Ort | Inhalt | Zweck |
 |---|---|---|
 | GitHub-Repository `WeitauUFRW/ufrw`, Branch `main` | `index.html` (= live), `.nojekyll`, `README.md`, ab v5.0 auch `docs/`, `apps-script/`, `quellen/`, `tools/` | Hauptquelle; jede Version ist in der Git-Historie abrufbar |
-| Claude-Projektordner `pflichtenheft/wiederherstellung/` und `Sicherung_Lernplattform_v4.5.zip` | Kopie des ganzen Repos (Stand v4.5) inkl. `index.html`, `Code.gs` v4, Sprint- und Landkarten-Quelle, Fingerabdruck-Skript | zweite Sicherung, falls GitHub nicht erreichbar ist |
+| Claude-Projektordner `pflichtenheft/wiederherstellung/` und `Sicherung_Lernplattform_v5.1.zip` | Kopie des ganzen Repos (Stand v5.1) inkl. `index.html`, `Code.gs` v4, Sprint- und Landkarten-Quelle, Fingerabdruck-Skript | zweite Sicherung, falls GitHub nicht erreichbar ist |
 | Martins eigener PC / OneDrive (empfohlen) | dieselben Dateien als ZIP | dritte Sicherung, unabhängig von Claude und GitHub |
 | Google-Tabelle „UFRW 2. Klasse – Übungsprotokoll“ | alle Schülerergebnisse, Einstellungen (PIN, Schwellen, Prüf-Schlüssel) | Daten; das Script dazu steht im Repo unter `apps-script/Code.gs` |
 
@@ -30,7 +30,7 @@ Claude setzt `index.html` auf den letzten guten Commit zurück (neuer Commit, ke
 Neues Repository anlegen (öffentlich, Name `ufrw` unter dem Konto `WeitauUFRW`, damit die Adresse `https://weitauufrw.github.io/ufrw/` gleich bleibt). Dateien aus der Sicherung (0.1) hochladen, `.nojekyll` nicht vergessen, Pages aktivieren: *Settings → Pages → Deploy from a branch → main / (root)*. Ändert sich die Adresse, müssen `PUBLIC_URL` in `index.html` und alle verteilten QR-Codes angepasst werden.
 
 **Stufe C – Code ist verloren, nur dieses Pflichtenheft existiert:**
-Neuaufbau nach Abschnitt 1–17. Zahlen-Generatoren exakt nach Abschnitt 5 umsetzen, danach mit `tools/fingerabdruck.js` alle 120 Fingerabdrücke aus Anhang A vergleichen. Abweichung = Fehler, solange nicht alle übereinstimmen.
+Neuaufbau nach Abschnitt 1–17. Zahlen-Generatoren exakt nach Abschnitt 5 umsetzen, danach mit `tools/fingerabdruck.js` alle 135 Fingerabdrücke aus Anhang A vergleichen. Abweichung = Fehler, solange nicht alle übereinstimmen.
 
 ## 0.3 Auftrag an Claude (zum Einfügen in einen neuen Chat)
 
@@ -48,7 +48,7 @@ Neuaufbau nach Abschnitt 1–17. Zahlen-Generatoren exakt nach Abschnitt 5 umset
 
 | Baustein | Umsetzung |
 |---|---|
-| Plattform | **eine einzige Datei `index.html`** (ca. 430 KB): HTML + CSS + JavaScript, keine externen Bibliotheken oder Schriften, keine Build-Werkzeuge |
+| Plattform | **eine einzige Datei `index.html`** (ca. 560 KB): HTML + CSS + JavaScript, keine externen Bibliotheken oder Schriften, keine Build-Werkzeuge |
 | Eingebettet | QR-Code-Erzeugung `qrcode-generator 1.4.4` (MIT, Kazuhiko Arase) direkt im Code; Buchungs-Sprint und Landkarte als eigene HTML-Dokumente in den Konstanten `SPRINT_HTML` und `LANDKARTE_HTML`, angezeigt per `<iframe srcdoc>` |
 | Hosting | GitHub Pages aus Repo `WeitauUFRW/ufrw`, Branch `main`, Ordner `/`; `.nojekyll` vorhanden |
 | Online-Adresse | `https://weitauufrw.github.io/ufrw/` (Konstante `PUBLIC_URL`, wird für QR-Codes und Links verwendet, egal von wo die Datei geöffnet wird) |
@@ -95,7 +95,10 @@ Neuaufbau nach Abschnitt 1–17. Zahlen-Generatoren exakt nach Abschnitt 5 umset
 
 - **Kopfleiste:** Logo (eingebettetes PNG), Titel, Hinweis „🚧 PILOTPROJEKT“, Design-Auswahl, Schüler-Name, Knöpfe „📱 QR & Link“, „🖨️ Drucken“, nur am Lehrer-Gerät „📈 Ergebnisse“ und „📊 Lehrer“.
 - **Startseite** (Adresse ohne `#`): Karte „Mein Lernstand“ (Rang, XP, Balken, Abzeichen M1–M8, Übungsziel-Zeile) und **Kacheln** in der Reihenfolge `MOD_ORDER = [1, 2, 9, 3, 4, 5, 6, 10, 7, 8]` mit Status (✔ %, %, 🏅 Sprint).
-- **Modulseite:** Kopf „← Übersicht“ · Modultitel · „Weiter zu Modul X →“ (letztes: „Zur Übersicht ✔“), darunter Stufen-Knöpfe (1 Basis, 2 Standard, 3 Profi), Beispiel-Nr., „🎲 Neues Beispiel“, „🔢 Nr. laden“, Merkbox, Übung, Aktionsleiste: „✓ Alles prüfen & Punkte senden“, „🔑 Musterlösung Ein/Aus“, „↺ Eingaben zurücksetzen & neu starten“, „Weiter →“, „🐞 Problem melden“.
+- **Hinweis „Neu in der Lernplattform“:** einmal pro Gerät nach einem Update (`NEWS_VERSION`, derzeit „5.1“, gemerkt in `ufrw_news`), nur für Schüler, die schon angemeldet waren; nicht für neue Schüler und nicht in der Schularbeit.
+- **Modulseite:** Kopf „← Übersicht“ · Modultitel · „Weiter zu Modul X →“ (letztes: „Zur Übersicht ✔“), darunter Stufen-Knöpfe (1 Basis, 2 Standard, 3 Profi), Beispiel-Nr., „🎲 Neues Beispiel“, „🔢 Nr. laden“, Merkbox, Übung, Aktionsleiste: „✓ Alles prüfen & Punkte senden“, „🔑 Musterlösung Ein/Aus“, „↺ Eingaben zurücksetzen & neu starten“, „Weiter →“, „🐞 Problem melden“. Das Ergebnis-Banner steht über diesen Knöpfen; nach dem Prüfen springt die Seite dorthin.
+- **Modulkarten und Stufen-Knöpfe** zeigen den Bestwert je Stufe, z. B. „Stufe 1 ✓ 92 % · Stufe 2 60 % · Stufe 3 –“ (✓ ab Übungsziel-Schwelle).
+- **Bedienbalken unten (v5.1, `#fillBar`)**: bleibt beim Scrollen am unteren Rand: ← Übersicht · „x von y Feldern ausgefüllt“ (zählt nur ausgefüllt, nie richtig; grün bei vollem Blatt) · 🤔 Tipp (M3: Tutor-Tipp zum ersten nicht fertig gebuchten Fall; sonst 🔎 springt zum nächsten leeren Feld) · 🎲 Neues Beispiel (Rückfrage, wenn schon etwas ausgefüllt ist) · 🖨️ Drucken · ✓ Prüfen (danach 📊 Ergebnis). Handy bis 600 px nur Symbole, bis 380 px nur „x / y“ ohne Drucken; bei offener Tastatur ausgeblendet. Schularbeit: nur Stand + Prüfen. Nicht im Druck, nicht im Sprint, nicht auf der Startseite.
 
 ## 4.2 Adressen (Hash)
 
@@ -108,7 +111,9 @@ Neuaufbau nach Abschnitt 1–17. Zahlen-Generatoren exakt nach Abschnitt 5 umset
 | `#sa-m7-s2-50-x12345` | Schularbeit (Abschnitt 10) |
 | leer | Startseite |
 
-Browser-Zurück funktioniert (`pushState`/`popstate`). Neues Zufallsbeispiel: Nummer `1000 + floor(random × 8999)`.
+Browser-Zurück funktioniert (`pushState`/`popstate`).
+
+**Welche Nummer beim Öffnen (v4.9):** Wird ein Modul über Kachel, „Weiter“, Abzeichen oder `#modulN` geöffnet, zieht es eine **zufällige** Nummer (`randomSeedFor`): Modul 7 fünfstellig `10000 + floor(random × 90000)`, alle anderen `1000 + floor(random × 8999)`. Gibt es für Modul + Stufe einen angefangenen, noch nicht geprüften Entwurf, wird dieser fortgesetzt. Feste Nummern über Link/QR, „Nr. laden“ und Schularbeit bleiben unverändert. „🎲 Neues Beispiel“ zieht nach derselben Regel.
 
 ## 4.3 Anmeldung, Tastatur, Design
 
@@ -157,7 +162,8 @@ function v8sort(a, cmp) {
 | Modul 2 | `seed + 222` | 6 von 9 aktiven Konten |
 | Modul 5 | `seed + 555` | alle Beträge M5 |
 | Modul 6 | `seed + 666`, Mastvieh `seed + 6061` | Endbestände, Auswahl Stufe 1 |
-| Modul 7 | `seed + 777`, Mastvieh `seed + 7071` | Gesamtbeispiel |
+| Modul 7 (4-stellig) | `seed + 777`, Mastvieh `seed + 7071` | Gesamtbeispiel, alter Generator `renderModule7` |
+| Modul 7 (ab 10000) | `seed + 7700` | neuer Generator `renderModule7V` (v4.8) |
 | Modul 8 | `seed + 888` | 11 Konten-Vorlagen, Auswahl 4 bzw. 6 |
 | Landkarte | `mulberry32(seed * 2654435761 % 4294967296)` | eigener Generator in `quellen/landkarte.html` |
 
@@ -166,6 +172,7 @@ function v8sort(a, cmp) {
 ## 5.3 Code-System
 
 - Format **`M{Modul}-S{Stufe}-{Nummer}`**, z. B. `M8-S1-1001`. Gleiche Nummer = gleiche Zahlen für alle Schüler, in jedem Browser, am Bildschirm und im Druck.
+- **Modul 7 hat zwei Nummernbereiche (v4.8):** 1000–9999 = bisheriger Generator (alle ausgeteilten Nummern), 10000–99999 = `renderModule7V` mit wechselnden Geschäftsfällen. Schularbeit-Links mit „x“ rechnen weiter 4-stellig. Dieser Trick (neuer Nummernbereich statt Generator ändern) ist das Muster für mehr Vielfalt in anderen Modulen.
 - Die Stufe verändert nur, wie viel vorgegeben ist, nicht die Grunddaten (Ausnahme: Kontenauswahl in M6 und M8).
 - Landkarte: eigene Nummern `#1234` (Stufe 2 „Mit Zahlen“); auch diese dürfen sich nie ändern (40.000 Nummern wurden beim Umbau verglichen).
 
@@ -221,6 +228,8 @@ Allgemein: **Stufe 1 Basis** = Konten vorgegeben, Fokus-Dropdowns, Hilfen, genau
 4. **Kontenblatt**: alle Bestandskonten (AB selbst eintragen) und Erfolgskonten + 9 Privat in **einem** Raster ohne Zwischenüberschriften; hier werden die Fälle (1)–(12) gebucht (Konten benannt). Druck: 14 Konten, 3 nebeneinander, 1 A4-Seite.
 5. Abschluss: 9 GuV und 9 Eigenkapital, dann 9 SBK als Probe (Soll = Haben).
 
+Die Musterlösung zeigt in Schritt 3 die Buchungssätze der Fälle (PR 8). **Fünfstellige Nummern (`renderModule7V`):** 9 Geschäftsfälle aus Pools (Anlagenkauf, Erträge, Aufwände, Tilgung, Zinsen, Privat, Kundenzahlung …) in gemischter Reihenfolge, Inventurposten mit wechselnden Bezeichnungen und Stückzahlen, Abschlussfälle AfA Maschinen (meist + AfA Gebäude) und 1–2 Mehr-/Minderwerte bei Vorräten oder Mastvieh, selbst erzeugt oder zugekauft; ca. jedes 10. Beispiel endet mit Verlust. Die Auswahl wird so gezogen, dass Schritt 4 im Druck auf eine A4-Seite passt (Zeilenmaß ≤ 17). Geprüft: 240 Beispiele mit Musterlösung = 100 %, 9 SBK geht immer auf.
+
 ## Modul 8 – Training: T-Konten saldieren
 
 - Pool aus 11 T-Konten-Vorlagen aller Klassen (Kassa, Bank, Forderungen, Maschinen, Vorräte, Verbindlichkeiten, Aufwand mit Gutschrift Lagerhaus, Finanz, Erträge, Privat, Eigenkapital), Strom +888. Stufe 1: 4 Konten, Stufe 2/3: 6 Konten.
@@ -246,10 +255,20 @@ Aufklappbare Box „💡 Merkbox“ mit 3–4 Regeln und einem Mini-Beispiel (kl
 - **Stufe 2 Mit Zahlen:** Zufallsbetrieb (1–4 Konten Klasse 0, Maschinen immer, 1 Vorräte oder + 1 Vieh, 2 Bank, 3, 8 Zinsen, 7–15 Fälle), Schalter Gewinn-/Verlust-Jahr, Betrag fliegt als Chip, Pfeile blau Eröffnung / schwarz gestrichelt GF-Paar / rot Abschluss. Druck **„🖨️ Mit Zahlen (A3)“** auf genau 1 A3-Seite (nur in Stufe 2).
 - Kein Senden, kein Übungsziel. Eingebettet startet Stufe 1, `#1234` öffnet Stufe 2. Übernimmt das Night-Design der Plattform.
 
+# 7a. Tutor (v5.0, regelbasiert, ohne KI)
+
+Martin 21.12.: ein kostenloser „Tutor“ **ohne KI-Schnittstelle** (kein Datenabfluss, keine Kosten). Er erklärt, **warum** etwas falsch ist, statt nur zu korrigieren. Alle Texte sind fest im Code hinterlegt; der Schüler kann keine Rückfragen stellen.
+
+- **Vor dem Prüfen (Modul 3):** Knopf „🤔 Tipp“ je Geschäftsfall, gestuft: 1. Denkanstoß-Frage, 2. betroffene Konten + Kontoart (ohne Seite), 3. Lösungsweg erst nach dem Prüfen. Die Zahl der genutzten Tipps wird als `tutor_tipps` mitgesendet; **Tipps kosten derzeit keine Punkte.**
+- **Nach dem Prüfen:** Tutor-Kasten unter dem Ergebnis-Banner. In Modul 3 je falschem Fall eine Diagnose (Soll/Haben vertauscht, falsches Konto mit Kontrast-Regel, Fall vergessen, Betrag/Komma, Beleg) mit Knöpfen „Denkanstoß → Warum? → Lösungsweg“, dazu eine Merkregel und eine Kurz-Check-Frage zur häufigsten Fehlerart sowie „Gleiches Beispiel nochmal“. In den anderen Modulen wird die Fehlerart aus den roten 💡-Hinweisen abgeleitet und mit Merkregel angezeigt.
+- **Fehlermuster:** über die letzten 30 Übungen aller Module, nur lokal im Gerät (`ufrw_tutor`). „Fehlt/vergessen“ zählt nicht als Muster. Der Tutor erscheint nicht im Druck und nicht in der Schularbeit; die Punkte bleiben unverändert.
+- Offen: Tipps mit Punktabzug? Ausführlicher Fall-für-Fall-Tutor auch für Modul 4 und 7 (wird als Testversion gebaut, noch nicht live)? Lehrer-Übersicht der Fehlermuster?
+
 # 8. Prüfen, Feedback und Punkte
 
 ## 8.1 Ablauf „Alles prüfen“
 
+- **Rückfrage vor dem Prüfen (v4.6, `checkAllAsk`):** Sind noch Felder leer (auch fehlende Buchungen in T-Konten), kommt „✋ Noch nicht fertig? Es sind noch X Felder leer“ mit „✏️ Weiter ausfüllen“ (springt zum ersten leeren Feld) oder „Trotzdem prüfen“. Abbrechen sendet nichts. In der Schularbeit gilt weiter die eigene Abgabe-Rückfrage.
 - Alle Felder mit `data-exp` (Lösung) und `data-type` (`num`, `acc`, `txt`) werden geprüft, dazu `bkCheck` und `m5GuvCheck`. Ergebnis: „x von y Feldern richtig (p %)“; ab 75 % grünes Banner, 100 % ohne Musterlösung → Konfetti.
 - **Felder, die leer bleiben sollen** (Lösung 0 bzw. leer), zählen nur, wenn etwas Falsches eingetragen ist.
 - **Pro Übungsversuch nur einmal prüfen und senden** (Martin 14.12.): danach sind alle Felder gesperrt, Knopf „✔ Geprüft & gesendet“; neuer Versuch nur über „↺ Eingaben zurücksetzen & neu starten“.
@@ -275,7 +294,7 @@ Unter jedem falschen Feld **ein kurzer roter 💡-Hinweis** (`fbHint`): vertausc
 
 ## 8.6 Musterlösung und Sperre
 
-„🔑 Musterlösung Ein/Aus“ zeigt unter jedem Feld „Lösung: …“. Wer sie **vor** dem Prüfen öffnet, bekommt **0 Wertungspunkte** und der Versuch zählt nicht für das Übungsziel. Die Sperre gilt pro Modul + Nummer dauerhaft im Gerät (`ufrw_solseen`, max. 500 Einträge), auch nach Neuladen.
+„🔑 Musterlösung Ein/Aus“ fragt vor dem Prüfen nach („sonst 0 Punkte“, v4.6; auch „Zurücksetzen“ nutzt dieses Fenster) und zeigt unter jedem Feld „Lösung: …“. Wer sie **vor** dem Prüfen öffnet, bekommt **0 Wertungspunkte** und der Versuch zählt nicht für das Übungsziel. Die Sperre gilt pro Modul + Nummer dauerhaft im Gerät (`ufrw_solseen`, max. 500 Einträge), auch nach Neuladen.
 
 ## 8.7 Entwürfe
 
@@ -283,7 +302,7 @@ Jede Eingabe wird nach 300 ms lokal gespeichert (`ufrw_draft_<Code>`, max. 40 ne
 
 # 9. Lernstand, Übungsziel und Rang
 
-- **Lernstand** (`ufrw_mastery`, je Modul `bestPct`, `attempts`): Abzeichen 🔒 offen, ⚡ geübt, 🏅 gemeistert (Bestwert ≥ Schwelle, ohne Musterlösung).
+- **Lernstand** (`ufrw_mastery`, je Modul `bestPct`, `attempts`, ab v4.7 zusätzlich je Stufe `lv[stufe] = {best, att}`; Bestwert nur ohne Musterlösung, nie aus der Schularbeit; alte Ergebnisse einmalig aus `ufrw_logs` übernommen, Flag `ufrw_lvmig`): Abzeichen 🔒 offen, ⚡ geübt, 🏅 gemeistert (Bestwert ≥ Schwelle, ohne Musterlösung).
 - **Übungsziel (Mitarbeits-Bonus):** alle 8 Module mind. einmal ≥ **80 %** ohne Musterlösung **und** Sprint-Rekord ≥ **15 Punkte**. Schwellen kommen aus dem Blatt „Einstellungen“ (B1 %, B2 Sprint) per GET, Fallback 80/15; Lehrer kann sie im Lehrer-Fenster ändern.
 - **Rang** aus XP = Summe der Bestwerte (max. 800): 🌱 Neuling 0, 📒 Lehrling 100, 🧮 Buchhalter 250, 📊 Bilanz-Profi 450, 👑 Abschluss-Meister 650.
 - Alles nur lokal am Gerät, kein Vergleich mit anderen Schülern.
@@ -305,7 +324,7 @@ Jede Eingabe wird nach 300 ms lokal gespeichert (`ufrw_draft_<Code>`, max. 40 ne
 ## 12.1 Senden (POST, `mode: "no-cors"`, JSON im Body)
 
 **Übung / Schularbeit** (nach „Alles prüfen“):
-`timestamp, student ("2A-Simon H."), klasse, name, module ("Modul 3"), modul (3), level ("Stufe 1"), stufe (1), code, correct, total, pct ("85%"), prozent (85), points (0 bei Musterlösung), musterloesung ("ja"/"nein"), mode ("Übung"/"Schularbeit"), dauer_min, version`
+`timestamp, student ("2A-Simon H."), klasse, name, module ("Modul 3"), modul (3), level ("Stufe 1"), stufe (1), code, correct, total, pct ("85%"), prozent (85), points (0 bei Musterlösung), musterloesung ("ja"/"nein"), mode ("Übung"/"Schularbeit"), dauer_min, tutor_tipps (v5.0), version ("v5.1")`
 
 **Sprint:** wie oben mit `module "Sprint", modul 9, mode "Sprint", code "SPRINT-S2-60s", points = Punkte, rekord, zeit_s`.
 **Einstellungen:** `{mode:"Einstellungen", schwelle, sprint, student:"LEHRER"}`.
@@ -358,34 +377,37 @@ GET ohne Parameter → `{schwelle, sprint}`; `?aktion=ergebnisse&pin=` → `{ok,
 | `ufrw_sa_<Link>_<Name>` | Schularbeit: Start, Antworten, abgegeben |
 | `ufrw_logs` | lokales Protokoll (max. 100) |
 | `ufrw_reports` | Zähler Meldungen pro Tag |
+| `ufrw_tutor` | Fehlermuster der letzten 30 Übungen |
+| `ufrw_news` | zuletzt gezeigter Hinweis „Neu“ |
+| `ufrw_lvmig` | Übernahme der Stufen-Bestwerte erledigt |
 | `ufrw_teacher`, `ufrw_webapp`, `ufrw_pin` | nur Lehrer-Gerät |
 
 # 16. Qualitätssicherung und Tests
 
-- **Fingerabdrücke:** `tools/fingerabdruck.js` (Node + Playwright/Chromium) öffnet `index.html` lokal, fängt alle Anfragen an script.google.com ab, erzeugt für 8 Module × 3 Stufen × 5 Nummern (1001, 1038, 1689, 2484, 4711) eine SHA-256-Prüfsumme über alle Lösungswerte (`data-exp`, T-Konten-Lösung, 9-GuV-Lösung). Ergebnis muss Anhang A entsprechen. Vor jedem Live-Gang laufen lassen, wenn Generatoren betroffen sein könnten.
+- **Fingerabdrücke:** `tools/fingerabdruck.js` (Node + Playwright/Chromium) öffnet `index.html` lokal, fängt alle Anfragen an script.google.com ab, erzeugt für 8 Module × 3 Stufen × 5 Nummern (1001, 1038, 1689, 2484, 4711) und zusätzlich Modul 7 × 3 Stufen × 5 fünfstellige Nummern (10001, 24840, 55555, 77777, 99999) – zusammen 135 – eine SHA-256-Prüfsumme über alle Lösungswerte (`data-exp`, T-Konten-Lösung, 9-GuV-Lösung). Ergebnis muss Anhang A entsprechen. Vor jedem Live-Gang laufen lassen, wenn Generatoren betroffen sein könnten.
 - **Lösbarkeit:** automatischer Test füllt alle Lösungen ein → 100 %; leeres Blatt → 0 Punkte (bisher 960 Kombinationen geprüft).
 - **Druck:** Probedrucke als PDF mit Chromium (`page.pdf`, A4), Seitenzahl je Modul prüfen.
-- **Handy:** Ansicht 390 px Breite prüfen.
+- **Handy:** Ansichten 320 px und 390 px prüfen: kein Feld darf rechts hinausragen (v4.6), Bedienbalken darf nichts verdecken.
 - Tests vor jedem `checkAll`: `state.checked = false` setzen und `ufrw_draft_*` löschen, sonst greift die Einmal-Sperre.
 
 # 17. Arbeitsregeln für Änderungen
 
 1. **Beispiel-Nummern nie ändern** (Abschnitt 5). Neue Zufallsinhalte nur mit neuem Strom.
 2. **Keine doppelten Eingaben:** was im T-Konto gebucht wird, nicht nochmal extra abfragen. Rechenfelder (AfA, Mehr-/Minderwert) bleiben.
-3. **Live nur mit Martins Freigabe:** Branch → Pull Request → Freigabe → Merge auf `main`. Neue Ideen zuerst als eigenständiger Prototyp im Projektordner zeigen.
+3. **Live nur mit Martins Freigabe:** Branch → Pull Request → Freigabe → Merge auf `main`. Größere neue Ideen zuerst als eigenständige Testversion (Artifact, sendet nichts) zeigen. Kleine Änderungen darf Martin direkt live freigeben (so bei v4.9), immer nach bestandener Fingerabdruck-Prüfung.
 4. **Versionsnummer** bei jeder Veröffentlichung anheben (Payload `version`, Druckkopf, Hinweis-Pille) und Fingerabdrücke prüfen.
 5. **Wenig Text** für die Schüler, Hinweise kurz, Sprache Deutsch (Österreich), Beträge `de-AT` mit zwei Nachkommastellen.
 6. Dieses Pflichtenheft bei jeder größeren Änderung mitführen (Abschnitt + Datum).
 
-# 18. Offene Punkte und bekannte Schwächen (Stand 18.12.2026)
+# 18. Offene Punkte und bekannte Schwächen (Stand 01.01.2027)
 
-- **Versionsanzeige uneinheitlich:** gesendet wird `v4.5`, Druckkopf und Hinweis-Pille zeigen noch `v4.3`.
+- **Versionsanzeige uneinheitlich:** gesendet wird `v5.1`, die Hinweis-Pille im Kopf zeigt `v4.7`, der Druckkopf `v4.3`, Meldungen senden `v4.5`, Sprint und Einstellungen `v4.3`. Beim nächsten Update an einer Stelle (Konstante) zusammenführen.
 - **Lösungen stehen im Quelltext** (`data-exp`), technisch versierte Schüler könnten sie lesen.
-- Kontonummer als Pflicht? (derzeit nein) · Safari-Druck ungetestet · Druckknöpfe der Landkarte nur für Lehrer? · Vorschlag „Version einfrieren“ (Unterordner `/ufrw/v4.5/` als feste Kopie) noch nicht umgesetzt · Theorie-/Quiz-Pilot Modul 5 offen.
+- Kontonummer als Pflicht? (derzeit nein) · Safari-Druck ungetestet · Druckknöpfe der Landkarte nur für Lehrer? · Vorschlag „Version einfrieren“ (Unterordner `/ufrw/v5.1/` als feste Kopie) noch nicht umgesetzt · Theorie-/Quiz-Pilot Modul 5 offen · Tutor-Fragen (Abschnitt 7a) offen · täglicher Meldungs-Prüflauf pausiert, bis Script v4 bereitgestellt und der Schlüssel aus B6 übergeben ist · toter Code `generateScenario.casesMod6`.
 
-# Anhang A – Fingerabdrücke (Stand v4.5, M7-Zeilen aktualisiert 18.12.2026: Minderwert-Fix und Musterlösung der Fälle in M7, PR #8)
+# Anhang A – Fingerabdrücke (Stand v5.1, Commit 6569795)
 
-Prüfsumme (erste 12 Zeichen SHA-256) und in Klammern Anzahl der Eingabefelder. Stufe 2 und 3 haben in M1 dieselben Lösungswerte, darum gleiche Prüfsumme.
+Prüfsumme (erste 12 Zeichen SHA-256) und in Klammern Anzahl der Eingabefelder. Stufe 2 und 3 haben in M1 und M7 dieselben Lösungswerte, darum gleiche Prüfsumme. Seit v4.5 haben sich nur die 15 M7-Werte geändert (Minderwert-Fix, PR 8); v4.6 bis v5.1 ließen alle Zahlen unverändert.
 
 | Code-Gruppe | 1001 | 1038 | 1689 | 2484 | 4711 |
 |---|---|---|---|---|---|
@@ -413,6 +435,14 @@ Prüfsumme (erste 12 Zeichen SHA-256) und in Klammern Anzahl der Eingabefelder. 
 | M8-S1 | `52d18241d35c` (28) | `5c76efe2828a` (28) | `5babfd47f880` (28) | `545c7b27b83b` (28) | `78f881a87fe4` (28) |
 | M8-S2 | `8c5bb1e5e7ec` (42) | `7d6577356138` (42) | `6b0f7394e422` (42) | `4240185c61f1` (42) | `d790690c5567` (42) |
 | M8-S3 | `d8a922a3e18c` (30) | `59a41cc5db58` (30) | `5d88cada250d` (30) | `a0c5b9f89326` (30) | `becbcd09da40` (30) |
+
+Modul 7, fünfstellige Nummern (Generator `renderModule7V`, ab v4.8):
+
+| Code-Gruppe | 10001 | 24840 | 55555 | 77777 | 99999 |
+|---|---|---|---|---|---|
+| M7-S1 | `38ec06a4d493` (135) | `844aff926984` (135) | `223bfc977fc5` (136) | `d888862e6010` (136) | `ee69260b0ba8` (136) |
+| M7-S2 | `a990c3e02346` (208) | `75173636e54b` (208) | `1ad106f07fe9` (209) | `7a169ba74315` (209) | `160c2adfaa63` (209) |
+| M7-S3 | `a990c3e02346` (208) | `75173636e54b` (208) | `1ad106f07fe9` (209) | `7a169ba74315` (209) | `160c2adfaa63` (209) |
 
 # Anhang B – Ankerwerte zum Nachrechnen von Hand
 

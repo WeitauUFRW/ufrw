@@ -718,5 +718,95 @@
   "hash": "becbcd09da40",
   "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
   "bilanzsumme": 725500
+ },
+ "M7-S1-10001": {
+  "felder": 135,
+  "hash": "38ec06a4d493",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 744700
+ },
+ "M7-S1-24840": {
+  "felder": 135,
+  "hash": "844aff926984",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 741300
+ },
+ "M7-S1-55555": {
+  "felder": 136,
+  "hash": "223bfc977fc5",
+  "betrieb": "Erbhof Kitzbüheler Horn – Fam. Unterrainer",
+  "bilanzsumme": 639000
+ },
+ "M7-S1-77777": {
+  "felder": 136,
+  "hash": "d888862e6010",
+  "betrieb": "Bergbauernhof Wieser (Kirchdorf in Tirol)",
+  "bilanzsumme": 676100
+ },
+ "M7-S1-99999": {
+  "felder": 136,
+  "hash": "ee69260b0ba8",
+  "betrieb": "Bergbauernhof Wieser (Kirchdorf in Tirol)",
+  "bilanzsumme": 691500
+ },
+ "M7-S2-10001": {
+  "felder": 208,
+  "hash": "a990c3e02346",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 744700
+ },
+ "M7-S2-24840": {
+  "felder": 208,
+  "hash": "75173636e54b",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 741300
+ },
+ "M7-S2-55555": {
+  "felder": 209,
+  "hash": "1ad106f07fe9",
+  "betrieb": "Erbhof Kitzbüheler Horn – Fam. Unterrainer",
+  "bilanzsumme": 639000
+ },
+ "M7-S2-77777": {
+  "felder": 209,
+  "hash": "7a169ba74315",
+  "betrieb": "Bergbauernhof Wieser (Kirchdorf in Tirol)",
+  "bilanzsumme": 676100
+ },
+ "M7-S2-99999": {
+  "felder": 209,
+  "hash": "160c2adfaa63",
+  "betrieb": "Bergbauernhof Wieser (Kirchdorf in Tirol)",
+  "bilanzsumme": 691500
+ },
+ "M7-S3-10001": {
+  "felder": 208,
+  "hash": "a990c3e02346",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 744700
+ },
+ "M7-S3-24840": {
+  "felder": 208,
+  "hash": "75173636e54b",
+  "betrieb": "Bio-Milchviehbetrieb Sonnleitner (St. Johann)",
+  "bilanzsumme": 741300
+ },
+ "M7-S3-55555": {
+  "felder": 209,
+  "hash": "1ad106f07fe9",
+  "betrieb": "Erbhof Kitzbüheler Horn – Fam. Unterrainer",
+  "bilanzsumme": 639000
+ },
+ "M7-S3-77777": {
+  "felder": 209,
+  "hash": "7a169ba74315",
+  "betrieb": "Bergbauernhof Wieser (Kirchdorf in Tirol)",
+  "bilanzsumme": 676100
+ },
+ "M7-S3-99999": {
+  "felder": 209,
+  "hash": "160c2adfaa63",
+  "betrieb": "Bergbauernhof Wieser (Kirchdorf in Tirol)",
+  "bilanzsumme": 691500
  }
 }

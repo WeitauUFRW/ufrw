@@ -11,13 +11,17 @@ const path = require('path');
 const datei = path.resolve(process.argv[2] || 'index.html');
 const vergleich = process.argv.includes('--vergleich');
 const SEEDS = [1001, 1038, 1689, 2484, 4711];
+const SEEDS_M7V = [10001, 24840, 55555, 77777, 99999]; // ab v4.8: 5-stellige Nummern in Modul 7 (eigener Generator)
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.route(/script\.google/, r => r.fulfill({ status: 200, body: '{}' })); // nie echte Daten senden
   await page.goto('file://' + datei + '#m1-s1-1001');
   const out = {};
-  for (const m of [1, 2, 3, 4, 5, 6, 7, 8]) for (const s of [1, 2, 3]) for (const seed of SEEDS) {
+  const liste = [];
+  for (const m of [1, 2, 3, 4, 5, 6, 7, 8]) for (const s of [1, 2, 3]) for (const seed of SEEDS) liste.push([m, s, seed]);
+  for (const s of [1, 2, 3]) for (const seed of SEEDS_M7V) liste.push([7, s, seed]);
+  for (const [m, s, seed] of liste) {
     const d = await page.evaluate(([m, s, seed]) => {
       state.module = m; state.level = s; state.seed = seed; renderWorkspace();
       const exp = [...document.querySelectorAll('#workspace [data-exp]')].map(e => (e.id || '') + '=' + e.dataset.exp);
